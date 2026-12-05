@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { KalenderEventRow, KalenderKind } from "@/lib/kalender-events";
@@ -394,6 +395,11 @@ export function AdminKalenderClient({ initial, missing = false }: { initial: Kal
                           {noCoords ? <p className="ev-warn">Ohne Koordinaten: erscheint nicht auf der Karte</p> : null}
                         </div>
                         <div className="ev-actions">
+                          {row.kind === "turnier" ? (
+                            <Link className="ap-btn ap-btn--primary ap-btn--sm" href={`/admin/posts/story?event=${row.id}`}>
+                              Post erstellen
+                            </Link>
+                          ) : null}
                           {row.info_url ? (
                             <a className="ap-btn ap-btn--ghost ap-btn--sm" href={row.info_url} target="_blank" rel="noopener noreferrer">
                               Turnierseite

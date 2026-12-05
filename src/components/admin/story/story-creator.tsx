@@ -1,12 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconClose, IconDownload, IconPlus, IconTrash } from "@/components/admin/admin-icons";
-import { chfCompact, dateCh } from "@/components/admin/admin-ui";
+import { dateCh } from "@/components/admin/admin-ui";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
-import { EMPTY_PHOTO, FORMAT_SIZE, STORY_EXAMPLE, StoryPage, storyCss, type StoryData, type StoryFormat, type StoryPhoto } from "./story-slides";
+import { EMPTY_PHOTO, FORMAT_SIZE, SAFE, STORY_EXAMPLE, StoryPage, storyCss, type StoryData, type StoryFormat, type StoryPhoto } from "./story-slides";
 
 export type PrizeOption = { id: string; tournament: string; tour: string | null; event_date: string; placement: string | null; amount_chf: number };
+
+/** Vorbefüllung aus Kalender oder Preisgeld. source merkt sich, für welches Turnier der Entwurf ist. */
+export type StoryPrefill = Pick<StoryData, "tournament" | "tour" | "place" | "dates" | "result" | "resultLabel" | "prize"> & { source: string };
+
+type Draft = StoryData & { source?: string };
 
 const DRAFT_KEY = "mg-story-draft-v1";
 const PAGES = [1, 2, 3] as const;
@@ -33,22 +39,35 @@ async function compress(file: File): Promise<string> {
   }
 }
 
-function loadDraft(): StoryData {
+/** Gespeicherten Entwurf laden. Mit Vorbefüllung: denselben Turnier-Entwurf weiterführen, sonst frisch mit den Turnierdaten starten. */
+function loadDraft(prefill: StoryPrefill | null): Draft {
+  let d: Draft | null = null;
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return STORY_EXAMPLE;
-    const d = JSON.parse(raw) as StoryData;
-    return { ...STORY_EXAMPLE, ...d, photos: (d.photos ?? STORY_EXAMPLE.photos) as StoryData["photos"] };
+    if (raw) d = JSON.parse(raw) as Draft;
   } catch {
-    return STORY_EXAMPLE;
+    d = null;
   }
+  if (prefill) {
+    if (d && d.source === prefill.source) return { ...STORY_EXAMPLE, ...d, photos: (d.photos ?? STORY_EXAMPLE.photos) as StoryData["photos"] };
+    const { source, ...fields } = prefill;
+    return { ...STORY_EXAMPLE, ...fields, source, photos: [{ ...EMPTY_PHOTO }, { ...EMPTY_PHOTO }, { ...EMPTY_PHOTO }] };
+  }
+  return d ? { ...STORY_EXAMPLE, ...d, photos: (d.photos ?? STORY_EXAMPLE.photos) as StoryData["photos"] } : STORY_EXAMPLE;
 }
 
-export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: PrizeOption[] }) {
-  const [data, setData] = useState<StoryData>(STORY_EXAMPLE);
+function loadDraftFresh(prefill: StoryPrefill): Draft {
+  const { source, ...fields } = prefill;
+  return { ...STORY_EXAMPLE, ...fields, source, photos: [{ ...EMPTY_PHOTO }, { ...EMPTY_PHOTO }, { ...EMPTY_PHOTO }] };
+}
+
+export function StoryCreator({ gallery, prizes, prefill = null }: { gallery: string[]; prizes: PrizeOption[]; prefill?: StoryPrefill | null }) {
+  const router = useRouter();
+  const [data, setData] = useState<Draft>(STORY_EXAMPLE);
   const [ready, setReady] = useState(false);
   const [page, setPage] = useState<1 | 2 | 3>(1);
   const [format, setFormat] = useState<StoryFormat>("story");
+  const [showSafe, setShowSafe] = useState(true);
   const size = FORMAT_SIZE[format];
   const [picker, setPicker] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -59,11 +78,11 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
   // Entwurf laden (einmal) und speichern; hochgeladene Bilder bleiben nur in dieser Sitzung
   useEffect(() => {
     const t = setTimeout(() => {
-      setData(loadDraft());
+      setData(loadDraft(prefill));
       setReady(true);
     }, 0);
     return () => clearTimeout(t);
-  }, []);
+  }, [prefill]);
   useEffect(() => {
     if (!ready) return;
     try {
@@ -95,19 +114,9 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
       return { ...d, photos };
     });
 
+  /** Turnier aus den Preisgeldern wählen: lädt die Seite mit Kalender- und Preisgeld-Daten vorbefüllt */
   function fromPrize(id: string) {
-    const p = prizes.find((x) => x.id === id);
-    if (!p) return;
-    const placement = (p.placement ?? "").replace(/^Rang\s*/i, "").replace(/\.$/, "").trim();
-    setData((d) => ({
-      ...d,
-      tournament: p.tournament,
-      tour: p.tour ?? d.tour,
-      dates: dateCh(p.event_date),
-      result: placement || d.result,
-      resultLabel: placement === "1" ? "Sieg" : "Rang",
-      prize: p.amount_chf > 0 ? chfCompact(p.amount_chf) : "",
-    }));
+    if (id) router.push(`/admin/posts/story?prize=${id}`);
   }
 
   async function download(pages: (1 | 2 | 3)[], fmts: StoryFormat[] = [format]) {
@@ -163,7 +172,7 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
         description="Pro Turnier drei Seiten im Branding (Resultat, Zahlen, Kulissen), als Instagram-Story und als Feed-Karussell. Inhalt anpassen, als PNG herunterladen, posten."
         actions={
           <>
-            <button type="button" className="ap-btn ap-btn--ghost" onClick={() => { setData(STORY_EXAMPLE); setPage(1); }}>
+            <button type="button" className="ap-btn ap-btn--ghost" onClick={() => { setData(prefill ? loadDraftFresh(prefill) : STORY_EXAMPLE); setPage(1); }}>
               Neu beginnen
             </button>
             <button type="button" className="ap-btn ap-btn--secondary" disabled={Boolean(busy)} onClick={() => download([1, 2, 3])}>
@@ -185,7 +194,17 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
           ))}
         </div>
         <span className="ap-hint">{size.w} × {size.h} px · {format === "story" ? "für Instagram Stories" : "für den Feed als Karussell mit drei Bildern"}</span>
+        <label className="fin-check">
+          <input type="checkbox" id="sc-safe" checked={showSafe} onChange={(e) => setShowSafe(e.target.checked)} /> Safe Areas zeigen
+        </label>
       </div>
+      {showSafe ? (
+        <p className="sc-safe-note">
+          {format === "story"
+            ? `Schraffiert: hier liegen Profilzeile, Fortschrittsbalken und Antwortfeld von Instagram (oben ${SAFE.story.top} px, unten ${SAFE.story.bottom} px). Text und Logo bleiben innerhalb der gestrichelten Linie. Nur Vorschau, nicht im PNG.`
+            : `Schraffiert: diesen Rand schneidet Instagram im Profilraster (3:4) ab. Text und Logo bleiben innerhalb der gestrichelten Linie (${SAFE.feed.side} px Rand). Nur Vorschau, nicht im PNG.`}
+        </p>
+      ) : null}
 
       {/* Vorschau: drei Seiten nebeneinander */}
       <section className="sc-strip" ref={stripRef} aria-label="Vorschau">
@@ -195,6 +214,7 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
               <div data-story-page={n} style={{ transform: `scale(${scale})`, transformOrigin: "0 0", width: size.w, height: size.h }}>
                 <StoryPage data={data} page={n} format={format} />
               </div>
+              {showSafe ? <SafeOverlay format={format} /> : null}
             </button>
             <div className="sc-frame-foot">
               <span>{n} · {PAGE_NAME[n]}</span>
@@ -319,6 +339,29 @@ export function StoryCreator({ gallery, prizes }: { gallery: string[]; prizes: P
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Instagram-Zonen über der Vorschau (liegt ausserhalb von .st, landet also nie im PNG) */
+function SafeOverlay({ format }: { format: StoryFormat }) {
+  const { w, h } = FORMAT_SIZE[format];
+  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
+  if (format === "story") {
+    return (
+      <span className="sc-safe" aria-hidden="true">
+        <i className="sc-safe-zone" style={{ top: 0, height: pct(SAFE.story.top - 24, h) }} />
+        <i className="sc-safe-zone" style={{ bottom: 0, height: pct(SAFE.story.bottom - 24, h) }} />
+        <b className="sc-safe-box" style={{ top: pct(SAFE.story.top, h), bottom: pct(SAFE.story.bottom, h), left: pct(SAFE.story.side, w), right: pct(SAFE.story.side, w) }} />
+      </span>
+    );
+  }
+  const crop = (w - (h * 3) / 4) / 2; // 3:4-Ausschnitt im Profilraster
+  return (
+    <span className="sc-safe" aria-hidden="true">
+      <i className="sc-safe-zone" style={{ left: 0, top: 0, bottom: 0, width: pct(crop, w) }} />
+      <i className="sc-safe-zone" style={{ left: "auto", right: 0, top: 0, bottom: 0, width: pct(crop, w) }} />
+      <b className="sc-safe-box" style={{ top: pct(SAFE.feed.side, h), bottom: pct(SAFE.feed.side, h), left: pct(SAFE.feed.side, w), right: pct(SAFE.feed.side, w) }} />
+    </span>
   );
 }
 

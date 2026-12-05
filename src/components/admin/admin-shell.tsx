@@ -175,9 +175,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
       match: (p) => p === "/admin",
     },
     { href: "/admin/newsletter", label: "Newsletter", icon: <IconMail />, match: (p) => p.startsWith("/admin/newsletter") },
-    { href: "/admin/posts", label: "Posts", icon: <IconFile />, match: (p) => p.startsWith("/admin/posts") && !p.startsWith("/admin/posts/story") },
     { href: "/admin/posts/story", label: "Post-Creator", icon: <IconCopy />, match: (p) => p.startsWith("/admin/posts/story") },
-    { href: "/admin/sponsors", label: "Logos Website", icon: <IconExternal />, match: (p) => p.startsWith("/admin/sponsors") },
     {
       href: "/admin/finanzen/kontakte",
       label: "Gönner und Sponsoren",
@@ -218,8 +216,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
       : [
           { label: "Übersicht", hrefs: ["/admin"] },
           { label: "Saison", hrefs: ["/admin/kalender", "/admin/turnier"] },
-          { label: "Kommunikation", hrefs: ["/admin/goenner/inbox", "/admin/newsletter", "/admin/posts", "/admin/posts/story"] },
-          { label: "Website", hrefs: ["/admin/sponsors"] },
+          { label: "Kommunikation", hrefs: ["/admin/goenner/inbox", "/admin/newsletter", "/admin/posts/story"] },
         ];
 
   /** Die wichtigsten Aktionen, immer in Reichweite. */
@@ -235,11 +232,11 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
         ]
       : [
           { href: "/admin/kalender", label: "Termin", icon: <IconCalendar size={16} />, primary: true },
-          { href: "/admin/posts/new", label: "Post", icon: <IconFile size={16} />, primary: true },
+          { href: "/admin/posts/story", label: "Post", icon: <IconFile size={16} />, primary: true },
           { href: "/admin/goenner/inbox", label: "Anfragen", icon: <IconInbox size={16} /> },
           { href: "/admin/newsletter", label: "Newsletter", icon: <IconMail size={16} /> },
           { href: "/admin/turnier", label: "Turnier", icon: <IconFlag size={16} /> },
-          { href: "/admin/posts/story", label: "Story", icon: <IconCopy size={16} /> },
+          { href: "/admin/finanzen/kontakte", label: "Gönner", icon: <IconUsers size={16} /> },
         ];
 
   const dockHrefs = DOCK_HREFS[mode];

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
 import { GOENNER_FINANCE_START_YEAR } from "@/lib/goenner-finance";
@@ -482,6 +483,9 @@ export function AdminPrizeMoneyClient({ rows, tableMissing, loadError }: Props) 
                   </td>
                   <td className="ap-col-actions">
                     <div className="ap-row-actions">
+                      <Link className="ap-btn ap-btn--primary ap-btn--sm" href={`/admin/posts/story?prize=${r.id}`}>
+                        Post
+                      </Link>
                       <button
                         type="button"
                         className="ap-btn ap-btn--secondary ap-btn--sm"

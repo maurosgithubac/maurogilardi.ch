@@ -1795,3 +1795,34 @@
   justify-content: center;
   gap: 8px 16px;
 }
+
+/* Safe Areas über der Vorschau (nur Anzeige) */
+.sc-safe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sc-safe-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: repeating-linear-gradient(135deg, rgb(215 25 32 / 30%) 0 6px, rgb(215 25 32 / 8%) 6px 12px);
+}
+
+.sc-safe-box {
+  position: absolute;
+  border: 1.5px dashed rgb(255 255 255 / 85%);
+  outline: 1.5px dashed rgb(18 19 20 / 55%);
+  outline-offset: -3px;
+  border-radius: 4px;
+}
+
+.sc-safe-note {
+  margin: -8px auto 0;
+  max-width: 760px;
+  text-align: center;
+  font-size: var(--ap-fs-caption);
+  color: var(--ap-muted);
+}

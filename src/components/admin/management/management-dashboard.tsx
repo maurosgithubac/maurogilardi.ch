@@ -58,11 +58,11 @@ export function ManagementDashboard({
 
   const shortcuts = [
     { href: "/admin/kalender", label: "Termin erfassen", icon: <IconCalendar size={18} /> },
-    { href: "/admin/posts/new", label: "Neuer Post", icon: <IconFile size={18} /> },
+    { href: "/admin/posts/story", label: "Post erstellen", icon: <IconFile size={18} /> },
     { href: "/admin/newsletter", label: "Newsletter-Kontakt", icon: <IconMail size={18} /> },
     { href: "/admin/turnier", label: "Gönnerturnier", icon: <IconFlag size={18} /> },
     { href: "/admin/goenner/inbox", label: "Anfragen", icon: <IconInbox size={18} /> },
-    { href: "/admin/sponsors", label: "Logos Website", icon: <IconUsers size={18} /> },
+    { href: "/admin/finanzen/kontakte", label: "Gönner und Sponsoren", icon: <IconUsers size={18} /> },
   ];
 
   return (
@@ -174,8 +174,8 @@ export function ManagementDashboard({
         {/* Posts */}
         <section className="ap-card mgm-card">
           <header className="fin-card-head">
-            <h2 className="ap-card-title">Posts</h2>
-            <Link href="/admin/posts/new" className="fin-link"><IconPlus size={14} /> Neu</Link>
+            <h2 className="ap-card-title">Blog</h2>
+            <Link href="/admin/posts/story" className="fin-link"><IconPlus size={14} /> Post erstellen</Link>
           </header>
           {posts.length === 0 ? (
             <p className="ap-hint">Noch keine Posts.</p>
@@ -183,14 +183,14 @@ export function ManagementDashboard({
             <ul className="fin-list">
               {posts.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/admin/posts/${p.id}`}>{p.title}</Link>
+                  <a href={`/blog/${p.slug}`} target="_blank" rel="noopener noreferrer">{p.title}</a>
                   <span className="fin-list-sub">{dateCh(p.created_at)}</span>
                   <b><span className={`ap-pill ap-pill--${p.published ? "ok" : "muted"}`}>{p.published ? "online" : "Entwurf"}</span></b>
                 </li>
               ))}
             </ul>
           )}
-          <Link href="/admin/posts" className="fin-link">Alle Posts <IconArrowRight size={14} /></Link>
+          <a href="/blog" target="_blank" rel="noopener noreferrer" className="fin-link">Blog auf der Website <IconArrowRight size={14} /></a>
         </section>
 
         {/* Community */}

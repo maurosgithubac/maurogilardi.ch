@@ -35,7 +35,7 @@ export async function renderStoryPng(pageHtml: string): Promise<Buffer> {
   const srcs = [...new Set([...body.matchAll(/<img[^>]*?src="([^"]+)"/g)].map((m) => m[1]))];
   for (const src of srcs) body = body.split(`src="${src}"`).join(`src="${await embedSrc(src)}"`);
   const css = storyCss(await fontData("PlayfairDisplay-Regular.ttf"), await fontData("PlayfairDisplay-Bold.ttf"));
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#121314}${css}</style></head><body>${body}</body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#121314}${css}.st-seg{visibility:hidden}</style></head><body>${body}</body></html>`;
 
   const localChrome = process.env.INVOICE_CHROME_PATH?.trim();
   const browser = await puppeteer.launch({
