@@ -140,12 +140,13 @@ export function AdminRechnungenClient({
       const res = await fetch("/api/admin/rechnungen/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, link: { source, key: recipientKey } }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error ?? "PDF konnte nicht erstellt werden.");
       }
+      const recorded = res.headers.get("X-Invoice-Recorded") === "1";
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -155,7 +156,12 @@ export function AdminRechnungenClient({
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage({ kind: "ok", text: "PDF heruntergeladen. Es wurde nichts versendet." });
+      setMessage({
+        kind: "ok",
+        text: recorded
+          ? "PDF heruntergeladen und im Rechnungsverlauf gespeichert. Es wurde nichts versendet."
+          : "PDF heruntergeladen. Es wurde nichts versendet.",
+      });
     } catch (e) {
       setMessage({ kind: "error", text: e instanceof Error ? e.message : "PDF konnte nicht erstellt werden." });
     } finally {

@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MgLogo } from "@/components/brand/mg-logo";
 import { AdminLogoutButton } from "@/components/admin-logout-button";
 import {
   IconAccount,
   IconCalendar,
+  IconCheck,
+  IconClock,
   IconClose,
   IconCopy,
+  IconDownload,
   IconExternal,
+  IconFile,
+  IconMail,
   IconFlag,
   IconInbox,
   IconOverview,
@@ -42,8 +47,63 @@ type Props = {
 
 const INBOX_POLL_MS = 60_000;
 
+/** Zwei getrennte Oberflächen: Management (Termine, Turnier, Anfragen, Newsletter, Posts) und Finanzen (alles mit Geld). Gleiche Daten, eigene Navigation. */
+export type AdminMode = "betrieb" | "finanzen";
+
+const FIN_PREFIXES = ["/admin/finanzen", "/admin/rechnungen", "/admin/budget", "/admin/preisgelder"];
+
+export function modeOf(path: string): AdminMode {
+  // Gönner-Konto (Zahlungen, Beiträge) gehört zu Finanzen, die Anfragen-Inbox zum Management
+  if (path.startsWith("/admin/goenner/") && !path.startsWith("/admin/goenner/inbox")) return "finanzen";
+  return FIN_PREFIXES.some((p) => path.startsWith(p)) ? "finanzen" : "betrieb";
+}
+
+const LAST_PATH_KEY = "ap-last-path-";
+
 /** Diese Bereiche liegen im Handy-Dock. Alles andere steckt unter „Mehr“. */
-const DOCK_HREFS = ["/admin", "/admin/goenner/inbox", "/admin/kalender", "/admin/rechnungen", "/admin/budget"];
+const DOCK_HREFS: Record<AdminMode, string[]> = {
+  betrieb: ["/admin", "/admin/kalender", "/admin/goenner/inbox", "/admin/newsletter"],
+  finanzen: ["/admin/finanzen", "/admin/finanzen/kontakte", "/admin/finanzen/rechnungsverlauf", "/admin/budget"],
+};
+
+/** Schalter Betrieb / Finanzen. Merkt sich pro Oberfläche die zuletzt offene Seite. */
+function ModeSwitch({ mode, path, compact = false }: { mode: AdminMode; path: string; compact?: boolean }) {
+  const router = useRouter();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_PATH_KEY + mode, path);
+    } catch {
+      // Speicher gesperrt: Standardseiten nutzen
+    }
+  }, [mode, path]);
+
+  /** Beim Wechsel zur zuletzt offenen Seite der anderen Oberfläche springen */
+  function go(target: AdminMode, e: React.MouseEvent<HTMLAnchorElement>) {
+    if (target === mode || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    try {
+      const last = localStorage.getItem(LAST_PATH_KEY + target);
+      if (last && modeOf(last) === target) {
+        e.preventDefault();
+        router.push(last);
+      }
+    } catch {
+      // Standardlink nutzen
+    }
+  }
+
+  return (
+    <div className={`ap-mode${compact ? " ap-mode--compact" : ""}`} data-mode={mode} role="group" aria-label="Oberfläche wählen">
+      <span className="ap-mode-knob" aria-hidden="true" />
+      <Link href="/admin" onClick={(e) => go("betrieb", e)} className="ap-mode-btn" aria-current={mode === "betrieb" ? "true" : undefined}>
+        Management
+      </Link>
+      <Link href="/admin/finanzen" onClick={(e) => go("finanzen", e)} className="ap-mode-btn" aria-current={mode === "finanzen" ? "true" : undefined}>
+        Finanzen
+      </Link>
+    </div>
+  );
+}
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
@@ -88,6 +148,7 @@ function useInboxCounts(initial: InboxCounts | undefined) {
 export function AdminShell({ children, inbox, next, currentPath }: Props) {
   const routerPath = usePathname();
   const path = currentPath ?? routerPath ?? "";
+  const mode = modeOf(path);
   const [moreOpen, setMoreOpen] = useState(false);
   const counts = useInboxCounts(inbox);
 
@@ -113,50 +174,78 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
       icon: <IconOverview />,
       match: (p) => p === "/admin",
     },
+    { href: "/admin/newsletter", label: "Newsletter", icon: <IconMail />, match: (p) => p.startsWith("/admin/newsletter") },
+    { href: "/admin/posts", label: "Posts", icon: <IconFile />, match: (p) => p.startsWith("/admin/posts") && !p.startsWith("/admin/posts/story") },
+    { href: "/admin/posts/story", label: "Post-Creator", icon: <IconCopy />, match: (p) => p.startsWith("/admin/posts/story") },
+    { href: "/admin/sponsors", label: "Logos Website", icon: <IconExternal />, match: (p) => p.startsWith("/admin/sponsors") },
     {
-      href: "/admin#mitglieder",
-      label: "Mitglieder",
+      href: "/admin/finanzen/kontakte",
+      label: "Gönner und Sponsoren",
       icon: <IconUsers />,
-      match: (p) => p.startsWith("/admin/goenner") && !p.startsWith("/admin/goenner/inbox"),
+      match: (p) => p.startsWith("/admin/finanzen/kontakte") || (p.startsWith("/admin/goenner/") && !p.startsWith("/admin/goenner/inbox")),
     },
+    { href: "/admin/finanzen/rechnungsverlauf", label: "Rechnungsverlauf", icon: <IconClock />, match: (p) => p.startsWith("/admin/finanzen/rechnungsverlauf") },
     {
       href: "/admin/goenner/inbox",
-      label: "Eingänge",
+      label: "Anfragen",
       icon: <IconInbox />,
       match: (p) => p.startsWith("/admin/goenner/inbox"),
       badge: inboxBadge,
     },
     { href: "/admin/preisgelder", label: "Preisgelder", icon: <IconTrophy />, match: (p) => p.startsWith("/admin/preisgelder") },
     { href: "/admin/turnier", label: "Gönnerturnier", icon: <IconFlag />, match: (p) => p.startsWith("/admin/turnier") },
-    { href: "/admin/kalender", label: "Kalender", icon: <IconCalendar />, match: (p) => p.startsWith("/admin/kalender") },
-    { href: "/admin/rechnungen", label: "Rechnungen", icon: <IconCopy />, match: (p) => p.startsWith("/admin/rechnungen") },
+    { href: "/admin/kalender", label: "Termine", icon: <IconCalendar />, match: (p) => p.startsWith("/admin/kalender") },
+    { href: "/admin/rechnungen", label: "Rechnung erstellen", icon: <IconCopy />, match: (p) => p.startsWith("/admin/rechnungen") },
     { href: "/admin/budget", label: "Budget", icon: <IconFlag />, match: (p) => p.startsWith("/admin/budget") },
+    { href: "/admin/finanzen", label: "Cockpit", icon: <IconOverview />, match: (p) => p === "/admin/finanzen" },
+    { href: "/admin/finanzen/matrix", label: "Gönner-Matrix", icon: <IconUsers />, match: (p) => p.startsWith("/admin/finanzen/matrix") },
+    { href: "/admin/finanzen/zahlungen", label: "Zahlungen", icon: <IconCheck />, match: (p) => p.startsWith("/admin/finanzen/zahlungen") },
   ];
 
   const accountItems: NavItem[] = [
     { href: "/admin/settings", label: "Konto", icon: <IconAccount />, match: (p) => p.startsWith("/admin/settings") },
   ];
 
-  /** Bereiche der Seitenleiste: jeder Bereich bündelt seine Unterkapitel. */
-  const groups: { label: string; hrefs: string[] }[] = [
-    { label: "Dashboard", hrefs: ["/admin"] },
-    { label: "Gönner", hrefs: ["/admin#mitglieder", "/admin/goenner/inbox", "/admin/rechnungen"] },
-    { label: "Finanzen", hrefs: ["/admin/preisgelder", "/admin/budget"] },
-    { label: "Turnier und Termine", hrefs: ["/admin/turnier", "/admin/kalender"] },
-  ];
+  /** Bereiche der Seitenleiste je Oberfläche: jeder Bereich bündelt seine Unterkapitel. */
+  const groups: { label: string; hrefs: string[] }[] =
+    mode === "finanzen"
+      ? [
+          { label: "Übersicht", hrefs: ["/admin/finanzen"] },
+          { label: "Kontakte und Beiträge", hrefs: ["/admin/finanzen/kontakte", "/admin/finanzen/matrix", "/admin/finanzen/zahlungen"] },
+          { label: "Rechnungen", hrefs: ["/admin/rechnungen", "/admin/finanzen/rechnungsverlauf"] },
+          { label: "Saison", hrefs: ["/admin/budget", "/admin/preisgelder"] },
+        ]
+      : [
+          { label: "Übersicht", hrefs: ["/admin"] },
+          { label: "Saison", hrefs: ["/admin/kalender", "/admin/turnier"] },
+          { label: "Kommunikation", hrefs: ["/admin/goenner/inbox", "/admin/newsletter", "/admin/posts", "/admin/posts/story"] },
+          { label: "Website", hrefs: ["/admin/sponsors"] },
+        ];
 
   /** Die wichtigsten Aktionen, immer in Reichweite. */
-  const quick: { href: string; label: string; icon: React.ReactNode; primary?: boolean }[] = [
-    { href: "/admin/rechnungen", label: "Rechnung", icon: <IconCopy size={16} />, primary: true },
-    { href: "/admin/budget", label: "Ausgabe", icon: <IconPlus size={16} />, primary: true },
-    { href: "/admin/kalender", label: "Termin", icon: <IconCalendar size={16} /> },
-    { href: "/admin/preisgelder", label: "Preisgeld", icon: <IconTrophy size={16} /> },
-    { href: "/admin/goenner/inbox", label: "Eingänge", icon: <IconInbox size={16} /> },
-    { href: "/admin/turnier", label: "Turnier", icon: <IconUsers size={16} /> },
-  ];
+  const quick: { href: string; label: string; icon: React.ReactNode; primary?: boolean }[] =
+    mode === "finanzen"
+      ? [
+          { href: "/admin/rechnungen", label: "Rechnung", icon: <IconCopy size={16} />, primary: true },
+          { href: "/admin/budget", label: "Ausgabe", icon: <IconPlus size={16} />, primary: true },
+          { href: "/admin/finanzen/rechnungsverlauf", label: "Verlauf", icon: <IconClock size={16} /> },
+          { href: "/admin/preisgelder", label: "Preisgeld", icon: <IconTrophy size={16} /> },
+          { href: "/admin/finanzen/kontakte", label: "Zahlung", icon: <IconUsers size={16} /> },
+          { href: "/admin/finanzen/zahlungen", label: "Export", icon: <IconDownload size={16} /> },
+        ]
+      : [
+          { href: "/admin/kalender", label: "Termin", icon: <IconCalendar size={16} />, primary: true },
+          { href: "/admin/posts/new", label: "Post", icon: <IconFile size={16} />, primary: true },
+          { href: "/admin/goenner/inbox", label: "Anfragen", icon: <IconInbox size={16} /> },
+          { href: "/admin/newsletter", label: "Newsletter", icon: <IconMail size={16} /> },
+          { href: "/admin/turnier", label: "Turnier", icon: <IconFlag size={16} /> },
+          { href: "/admin/posts/story", label: "Story", icon: <IconCopy size={16} /> },
+        ];
 
-  const dockItems = items.filter((i) => DOCK_HREFS.includes(i.href));
-  const moreItems = [...items.filter((i) => !DOCK_HREFS.includes(i.href)), ...accountItems];
+  const dockHrefs = DOCK_HREFS[mode];
+  const dockItems = dockHrefs.map((h) => items.find((i) => i.href === h)).filter((i): i is NavItem => Boolean(i));
+  const inMode = new Set(groups.flatMap((g) => g.hrefs));
+  const moreItems = [...items.filter((i) => inMode.has(i.href) && !dockHrefs.includes(i.href)), ...accountItems];
   const moreActive = moreItems.some((i) => i.match(path));
 
   function renderItem(item: NavItem) {
@@ -181,7 +270,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
   }
 
   return (
-    <div className="ap-shell">
+    <div className={`ap-shell ap-shell--${mode}`}>
       <a href="#ap-main" className="ap-skip">
         Zum Inhalt springen
       </a>
@@ -198,18 +287,10 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
           </span>
         </Link>
 
-        <Link href="/admin/settings" className="ap-side-card ap-side-switch">
-          <span className="ap-side-initials" aria-hidden="true">
-            MG
-          </span>
-          <span className="ap-side-switch-text">
-            <span>Gönner-Admin</span>
-            <strong>Mauro Gilardi Golf</strong>
-          </span>
-          <span className="ap-side-chevron" aria-hidden="true">
-            ›
-          </span>
-        </Link>
+        <div className="ap-side-card ap-side-modecard">
+          <ModeSwitch mode={mode} path={path} />
+          <p className="ap-side-modehint">{mode === "finanzen" ? "Beiträge, Rechnungen, Zahlungen, Budget" : "Termine, Turnier, Anfragen, Newsletter, Posts"}</p>
+        </div>
 
         <nav className="ap-side-card ap-nav" aria-label="Bereiche">
           {groups.map((g) => (
@@ -246,6 +327,12 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
         </section>
 
         <div className="ap-side-foot">
+          <Link href="/admin/settings" className={`ap-nav-item ap-nav-item--quiet${path.startsWith("/admin/settings") ? " is-active" : ""}`}>
+            <span className="ap-nav-icon">
+              <IconAccount />
+            </span>
+            <span className="ap-nav-label">Konto</span>
+          </Link>
           <a href="/" target="_blank" rel="noopener noreferrer" className="ap-nav-item ap-nav-item--quiet">
             <span className="ap-nav-icon">
               <IconExternal />
@@ -261,8 +348,8 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
       <header className="ap-mobilebar">
         <Link href="/admin" className="ap-mobilebar-brand" aria-label="Admin Übersicht">
           <MgLogo withName={false} className="ap-brand-mark" />
-          <span>Gönner-Admin</span>
         </Link>
+        <ModeSwitch mode={mode} path={path} compact />
         <a href="/" target="_blank" rel="noopener noreferrer" className="ap-mobilebar-ext" aria-label="Zur Website (öffnet in neuem Tab)">
           <IconExternal size={18} />
         </a>

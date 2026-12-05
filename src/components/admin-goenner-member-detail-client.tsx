@@ -259,7 +259,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
       />
 
       <AdminPageHeader
-        back={{ href: "/admin#liste", label: "Übersicht" }}
+        back={{ href: "/admin/finanzen/kontakte", label: "Gönner und Sponsoren" }}
         eyebrow={member.organization ? `${memberCategoryLabel(cat)}, ${member.organization}` : memberCategoryLabel(cat)}
         title={member.name}
         description={

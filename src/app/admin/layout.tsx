@@ -9,6 +9,7 @@ import "./admin-page-invoices.css";
 import "./admin-page-events.css";
 import "./admin-page-misc.css";
 import "./admin-budget.css";
+import "./admin-finance.css";
 
 export const metadata: Metadata = {
   robots: {
