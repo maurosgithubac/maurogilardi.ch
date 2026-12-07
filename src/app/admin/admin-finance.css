@@ -2052,3 +2052,88 @@
     display: none;
   }
 }
+
+/* ═══════════ Handy: Unterseiten ═══════════ */
+@media (max-width: 640px) {
+  /* Segment-Schalter (z. B. Gönner-Matrix): seitlich wischen statt über den Rand laufen */
+  .ap-segment {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ap-segment::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ap-segment-btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* Budget: Knopf «Ausgabe erfassen» einzeilig und kompakt über dem Dock */
+  .bt-fab {
+    min-height: 52px;
+    padding: 0 24px 0 20px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    max-width: calc(100% - 32px);
+  }
+
+  .bt-fab span {
+    font-size: 1.35rem;
+  }
+}
+
+/* Budget-Knopf zentrieren ohne transform: die Einblend-Animation (ap-rise) überschreibt transform
+   und schob den Knopf sonst halb aus dem Bild. */
+.bt-fab {
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin-inline: auto;
+  transform: none;
+}
+
+.bt-fab:hover {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 640px) {
+  /* Filterzeile: Karte darf nicht breiter werden als der Bildschirm */
+  .fin-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fin-filter-row {
+    min-width: 0;
+  }
+
+  /* Segment volle Breite (wischbar), Suche volle Breite */
+  .fin-filter-row > .ap-segment {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .fin-filter-row > .fin-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Seiten nie breiter als der Bildschirm: breite Inhalte (Jahres-Schalter usw.) wischen statt schieben */
+  .ap-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ap-page-head,
+  .ap-page-head-text,
+  .ap-page-actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

@@ -29,6 +29,8 @@ import type { UpcomingEvent } from "@/lib/kalender-upcoming";
 type NavItem = {
   href: string;
   label: string;
+  /** Kurzer Name fürs Handy-Dock (lange Namen überlappen dort sonst) */
+  short?: string;
   icon: React.ReactNode;
   match: (path: string) => boolean;
   /** Rot = neu/ungelesen, grau = offen */
@@ -179,10 +181,11 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
     {
       href: "/admin/finanzen/kontakte",
       label: "Gönner und Sponsoren",
+      short: "Kontakte",
       icon: <IconUsers />,
       match: (p) => p.startsWith("/admin/finanzen/kontakte") || (p.startsWith("/admin/goenner/") && !p.startsWith("/admin/goenner/inbox")),
     },
-    { href: "/admin/finanzen/rechnungsverlauf", label: "Rechnungsverlauf", icon: <IconClock />, match: (p) => p.startsWith("/admin/finanzen/rechnungsverlauf") },
+    { href: "/admin/finanzen/rechnungsverlauf", label: "Rechnungsverlauf", short: "Verlauf", icon: <IconClock />, match: (p) => p.startsWith("/admin/finanzen/rechnungsverlauf") },
     {
       href: "/admin/goenner/inbox",
       label: "Anfragen",
@@ -375,7 +378,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
                       </span>
                     ) : null}
                   </span>
-                  <span className="ap-dock-label">{item.label}</span>
+                  <span className="ap-dock-label">{item.short ?? item.label}</span>
                 </Link>
               </li>
             );
