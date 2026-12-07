@@ -194,7 +194,7 @@ export function ManagementDashboard({
         </section>
 
         {/* Community */}
-        <section className="ap-card mgm-card">
+        <section className="ap-card mgm-card mgm-card--community">
           <header className="fin-card-head">
             <h2 className="ap-card-title">Community</h2>
           </header>
@@ -203,11 +203,11 @@ export function ManagementDashboard({
             <li><b>{community.sponsor}</b><span>Sponsoren</span></li>
             <li><b>{community.partner}</b><span>Partner</span></li>
           </ul>
-          <p className="ap-hint">Beiträge und Zahlungsstand pro Kontakt: <Link href="/admin/finanzen/kontakte" className="fin-link">Finanzen → Gönner und Sponsoren</Link></p>
+          <p className="ap-hint mgm-community-hint">Beiträge und Zahlungsstand pro Kontakt: <Link href="/admin/finanzen/kontakte" className="fin-link">Finanzen → Gönner und Sponsoren</Link></p>
         </section>
 
         {/* Kurzbefehle */}
-        <section className="ap-card mgm-card">
+        <section className="ap-card mgm-card mgm-card--shortcuts">
           <h2 className="ap-card-title">Kurzbefehle</h2>
           <ul className="mgm-shortcuts">
             {shortcuts.map((s) => (

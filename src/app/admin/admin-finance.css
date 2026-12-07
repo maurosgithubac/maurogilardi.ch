@@ -1826,3 +1826,229 @@
   font-size: var(--ap-fs-caption);
   color: var(--ap-muted);
 }
+
+/* ═══════════ Handy: Schalter Management / Finanzen ═══════════ */
+/* Beide Hälften gleich breit und breit genug für „Management“, damit nichts über den Knopf hinausläuft. */
+@media (max-width: 1023.98px) {
+  .ap-mode--compact {
+    width: 240px;
+    flex: none;
+  }
+
+  .ap-mode--compact .ap-mode-btn {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .ap-mode--compact {
+    width: 212px;
+    margin-right: 4px;
+  }
+
+  .ap-mode--compact .ap-mode-btn {
+    padding: 0 12px;
+    font-size: 0.74rem;
+  }
+}
+
+/* ═══════════ Handy: Management-Dashboard, ruhig und kompakt ═══════════ */
+@media (max-width: 640px) {
+  .mgm-page {
+    gap: 12px;
+  }
+
+  /* Kopf: Begrüssung links, kleiner Termin-Knopf rechts, ohne Beschreibung */
+  .mgm-page .ap-page-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 2px;
+  }
+
+  .mgm-page .ap-page-head-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mgm-page .ap-page-head .ap-h1 {
+    font-size: 1.6rem;
+  }
+
+  .mgm-page .ap-page-desc {
+    display: none;
+  }
+
+  .mgm-page .ap-page-actions {
+    flex: none;
+    width: auto;
+  }
+
+  .mgm-page .ap-page-actions .ap-btn {
+    width: auto;
+    min-height: 44px;
+    padding: 0 20px 0 16px;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+
+  /* Text-Links in den Kartenköpfen als kleine Knöpfe mit Luft um die Schrift */
+  .mgm-page .fin-card-head .fin-link,
+  .mgm-page .mgm-next .fin-link,
+  .mgm-page .mgm-card > .fin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--ap-sunken);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mgm-page .mgm-card > .fin-link {
+    justify-self: start;
+    margin-top: 6px;
+  }
+
+  .mgm-page .mgm-card--ink .fin-card-head .fin-link {
+    background: rgb(255 255 255 / 10%);
+  }
+
+  /* Status-Pillen: etwas höher, mehr Luft seitlich */
+  .mgm-page .ap-pill {
+    min-height: 28px;
+    padding: 0 12px;
+    line-height: 1;
+  }
+
+  .mgm-page .fin-list b {
+    padding-left: 10px;
+  }
+
+  /* Karten: flach, feine Linie statt Schatten */
+  .mgm-page .ap-card {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--ap-hair);
+    box-shadow: none;
+  }
+
+  .mgm-page .ap-card-title {
+    font-size: 1rem;
+  }
+
+  .mgm-page .fin-card-head {
+    margin-bottom: 4px;
+  }
+
+  .mgm-grid {
+    gap: 12px;
+  }
+
+  /* Nächster Termin: kleine Zahl links, Name rechts */
+  .mgm-hero {
+    gap: 14px;
+  }
+
+  .mgm-next-row {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .mgm-count {
+    width: 56px;
+    height: 56px;
+    box-shadow: none;
+  }
+
+  .mgm-count span {
+    font-size: 1.35rem;
+  }
+
+  .mgm-count small {
+    font-size: 0.625rem;
+  }
+
+  .mgm-next-name {
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+
+  .mgm-next-meta {
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+  }
+
+  /* Weitere Termine: schlichte Liste ohne Balken */
+  .mgm-line {
+    gap: 0;
+    border-top: 1px solid var(--ap-hair);
+  }
+
+  .mgm-line li {
+    grid-template-areas: "name meta";
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ap-hair);
+  }
+
+  .mgm-line li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .mgm-line-bar {
+    display: none;
+  }
+
+  .mgm-line-name {
+    font-size: 0.875rem;
+  }
+
+  /* Gönnerturnier und Newsletter: kleinere Zahlen */
+  .mgm-t-title {
+    font-size: 1.1rem;
+  }
+
+  .mgm-t-stats {
+    margin-top: 4px;
+  }
+
+  .mgm-t-stats dd {
+    font-size: 1.05rem;
+  }
+
+  .mgm-big {
+    font-size: 2.1rem;
+  }
+
+  /* Community: eine ruhige Zeile mit drei Zahlen */
+  .mgm-community {
+    margin: 0;
+  }
+
+  .mgm-community li {
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  .mgm-community b {
+    font-size: 1.4rem;
+  }
+
+  .mgm-community-hint {
+    display: none;
+  }
+
+  /* Kurzbefehle: auf dem Handy über Dock und „Mehr“ erreichbar */
+  .mgm-card--shortcuts {
+    display: none;
+  }
+}
