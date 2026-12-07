@@ -22,9 +22,9 @@ export default async function AdminGoennerInboxPage({ searchParams }: { searchPa
   return (
     <div className="ap-page">
       <AdminPageHeader
-        eyebrow="Gönner"
-        title="Eingänge"
-        description="Anfragen aus dem Gönner-Formular. Neue sind rot markiert, bis du sie öffnest oder bearbeitest. Änderungen speicherst du pro Zeile; Status «Bezahlt» legt Gönner und Zahlung an."
+        eyebrow="Management"
+        title="Anfragen"
+        description="Anfragen aus dem Gönner-Formular. Neue bleiben markiert, bis du sie öffnest. Status «Bezahlt» legt Gönner und Zahlung an."
       />
       {error ? (
         <p className="ap-banner ap-banner--warn">Anfragen konnten nicht geladen werden.</p>

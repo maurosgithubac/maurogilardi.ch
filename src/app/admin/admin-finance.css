@@ -2056,22 +2056,49 @@
 /* ═══════════ Handy: Unterseiten ═══════════ */
 @media (max-width: 640px) {
   /* Segment-Schalter (z. B. Gönner-Matrix): seitlich wischen statt über den Rand laufen */
+  /* Segment-Schalter: auf dem Handy einzelne Chips, die umbrechen (kein seitliches Wischen) */
   .ap-segment {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 6px;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .ap-segment::-webkit-scrollbar {
-    display: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
   }
 
   .ap-segment-btn {
-    flex: none;
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--ap-surface);
+    box-shadow: inset 0 0 0 1px var(--ap-hair);
     white-space: nowrap;
+  }
+
+  .ap-segment-btn[aria-pressed="true"],
+  .ap-segment-btn[aria-current="true"],
+  .ap-segment-btn[aria-current="page"],
+  .ap-segment-btn[aria-selected="true"] {
+    box-shadow: none;
+  }
+
+  /* Budget: Monate als Raster statt Wischzeile */
+  .bt-months {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .bt-months button {
+    min-width: 0;
+    padding: 0 4px;
+  }
+
+  .bt-months button:first-child {
+    grid-column: 1 / -1;
   }
 
   /* Budget: Knopf «Ausgabe erfassen» einzeilig und kompakt über dem Dock */
@@ -2135,5 +2162,418 @@
   .ap-page-actions {
     min-width: 0;
     max-width: 100%;
+  }
+}
+
+/* ═══════════ Handy: Finanzen-Dock und Seitentitel ═══════════ */
+@media (max-width: 1023.98px) {
+  /* Finanzen: aktiver Dock-Punkt in Tinte wie Schalter und Seitenleiste */
+  .ap-shell--finanzen .ap-dock-item.is-active {
+    background: #fff;
+    color: var(--ap-ink);
+  }
+
+  .ap-dock-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Seitentitel kompakter, lange Titel brechen sauber um */
+  .ap-page-head .ap-h1 {
+    font-size: 1.6rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ═══════════ Handy: nichts breiter als der Bildschirm ═══════════ */
+@media (max-width: 640px) {
+  /* Raster-Container mit wischbaren Kindern (Segmente) dürfen nicht mitwachsen */
+  .ib-wrap,
+  .ib-toolbar,
+  .fin-hero,
+  .fin-grid,
+  .fin-grid--3,
+  .mgm-grid {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .ib-toolbar > *,
+  .ib-wrap > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Cockpit «Wer zahlt was»: Tabelle in Bildschirmbreite, Zahlen kompakt */
+  .fin-cat {
+    table-layout: fixed;
+    font-size: 0.84rem;
+  }
+
+  .fin-cat th:first-child,
+  .fin-cat td:first-child {
+    width: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .fin-cat {
+    font-size: 0.8rem;
+  }
+
+  .fin-cat th.ap-num,
+  .fin-cat td.ap-num {
+    width: 76px;
+    padding-left: 10px;
+  }
+
+  .fin-cat th.ap-num:nth-child(2),
+  .fin-cat td.ap-num:nth-child(2) {
+    width: 34px;
+    padding-left: 6px;
+  }
+}
+
+/* Gönner-Matrix auf dem Handy: jede Zeile eine Karte, Jahre als Kästchen nebeneinander */
+@container ap (max-width: 760px) {
+  .fin-matrix-wrap {
+    overflow-x: visible;
+  }
+
+  .fin-matrix {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .fin-matrix tbody tr {
+    grid-template-columns: repeat(var(--yrs, 5), minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .fin-matrix tbody td.fin-mx-name {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-width: 0;
+    padding-bottom: 4px;
+  }
+
+  .fin-matrix tbody td:first-child {
+    min-width: 0;
+  }
+
+  .fin-matrix tbody td.fin-mx-td {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 0;
+  }
+
+  .fin-matrix tbody td.fin-mx-td::before {
+    content: attr(data-year);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ap-muted);
+  }
+
+  .fin-matrix tbody td.fin-mx-td .fin-cell {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .fin-matrix tbody td.fin-mx-total,
+  .fin-matrix tbody td.fin-mx-open {
+    grid-column: 1 / -1;
+  }
+
+  .fin-matrix tfoot {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Gönner-Detail: Kennzahlen passen auch auf kleinen Handys */
+  .mb-kpi {
+    min-width: 0;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .mb-kpi dd {
+    min-width: 0;
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Gestapelte Tabellen auf dem Handy: keine Zell-Linien, nur eine Linie pro Eintrag */
+@container ap (max-width: 760px) {
+  .ap-table tbody td {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .fin-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 14px 16px;
+  }
+
+  .fin-table tbody td {
+    padding: 0 !important;
+    min-height: 0;
+  }
+}
+
+@container ap (max-width: 760px) {
+  /* Lange Inhalte (E-Mail, Turniernamen) brechen um statt über die Nachbarspalte zu laufen */
+  .ap-table tbody td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fin-table tbody td.ap-row-title {
+    grid-column: 1 / -1;
+  }
+
+  /* Aktionen (Post, Bearbeiten, Löschen) in eine eigene Zeile, Name bekommt die volle Breite */
+  .ap-table--prize tbody td.ap-cell-name {
+    grid-column: 1 / -1;
+  }
+
+  .ap-table--prize tbody td.ap-col-actions {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    order: 10;
+    justify-self: start;
+    padding-top: 6px;
+  }
+
+  .ap-table--prize tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* Gestapelte Tabellen: ruhige, dichte Karten (Label links, Wert rechts) */
+@container ap (max-width: 760px) {
+  .ap-table tbody tr {
+    gap: 6px 12px;
+    padding: 16px;
+  }
+
+  .ap-table tbody td[data-label] {
+    min-height: 0;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .ap-table tbody td[data-label]::before {
+    font-size: 0.75rem;
+  }
+
+  .ap-table tbody td.ap-cell-name {
+    padding-bottom: 6px !important;
+  }
+}
+
+/* Gönnerturnier: Klinik, Runde, Essen nebeneinander statt untereinander */
+@container ap (max-width: 760px) {
+  .ap-table--tournament tbody tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ap-table--tournament tbody td,
+  .ap-table.ap-table--tournament tbody td.ap-cell-name,
+  .ap-table.ap-table--tournament tbody td.ap-col-actions {
+    grid-column: 1 / -1;
+  }
+
+  .ap-table--tournament tbody td[data-label="Klinik"],
+  .ap-table--tournament tbody td[data-label="Runde"],
+  .ap-table--tournament tbody td[data-label="Essen"] {
+    grid-column: auto;
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    text-align: left;
+  }
+}
+
+/* ═══════════ Anfragen: Kennzahlen wie auf den Finanzen-Seiten ═══════════ */
+.ib-kpi-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--ap-s-4) var(--ap-s-5);
+  border: 0;
+  border-radius: var(--ap-radius-card);
+  background: var(--ap-surface);
+  box-shadow: var(--ap-sh-1);
+  color: var(--ap-ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.ib-kpi-card {
+  cursor: pointer;
+  transition: box-shadow var(--ap-dur-fast) var(--ap-ease);
+}
+
+button.ib-kpi-card:hover {
+  box-shadow: var(--ap-sh-2);
+}
+
+button.ib-kpi-card[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ap-ink);
+}
+
+button.ib-kpi-card:focus-visible {
+  outline: none;
+  box-shadow: var(--ap-focus);
+}
+
+.ib-kpi-card.is-alert {
+  background: var(--ap-red);
+  color: #fff;
+}
+
+.ib-kpi-card.is-alert[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%);
+}
+
+.ib-kpi-card-label {
+  font-size: var(--ap-fs-caption);
+  font-weight: 600;
+  color: var(--ap-muted);
+}
+
+.ib-kpi-card-num {
+  font-family: var(--ap-display);
+  font-size: clamp(1.4rem, 1rem + 0.9vw, 2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ib-kpi-card-sub {
+  font-size: var(--ap-fs-caption);
+  color: var(--ap-muted);
+}
+
+.ib-kpi-card.is-alert .ib-kpi-card-label,
+.ib-kpi-card.is-alert .ib-kpi-card-sub {
+  color: rgb(255 255 255 / 82%);
+}
+
+.ib-filters .ib-toolbar {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .ib-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ib-kpi-card {
+    padding: 14px 16px;
+    border: 1px solid var(--ap-hair);
+    box-shadow: none;
+  }
+
+  .ib-kpi-card.is-alert {
+    border-color: transparent;
+  }
+
+  .ib-filters {
+    padding: 16px;
+    border: 1px solid var(--ap-hair);
+    box-shadow: none;
+  }
+
+  .ib-filters .ib-sort,
+  .ib-filters .ib-search {
+    flex: 1 1 100%;
+  }
+}
+
+.ib-kpi-card-num .ap-countup {
+  font: inherit;
+  color: inherit;
+}
+
+/* Anfragen auf dem Handy: kompakte Karten wie die anderen Listen.
+   Felder bleiben bearbeitbar, sehen aber aus wie Text (Label links, Wert rechts). */
+@container (max-width: 639.98px) {
+  .ib-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 14px 16px;
+  }
+
+  .ib-id {
+    padding-right: 48px;
+    margin-bottom: 6px;
+  }
+
+  .ib-f {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+  }
+
+  .ib-f::before {
+    flex: none;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ap-muted);
+  }
+
+  .ib-row .ap-cell-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 8px;
+    background: transparent;
+    text-align: right;
+    font-size: 0.875rem;
+  }
+
+  .ib-row .ap-cell-input:focus-visible {
+    text-align: left;
+  }
+
+  .ib-row .ap-status-select {
+    width: auto;
+    height: 32px;
+  }
+
+  .ib-f--date .ap-cell-input {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  /* Menü «…» oben rechts, «Speichern» nur wenn etwas geändert wurde */
+  .ib-act {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    grid-column: auto;
+  }
+
+  .ib-row:not(.is-dirty) .ib-act .ap-btn--primary {
+    display: none;
+  }
+
+  .ib-row.is-dirty .ib-act {
+    position: static;
+    justify-content: flex-end;
+    margin-top: 8px;
   }
 }

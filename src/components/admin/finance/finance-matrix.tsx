@@ -128,7 +128,7 @@ export function FinanceMatrix({ data, initialStatus }: { data: FinanceData; init
 
       <section className="ap-card ap-card--flush">
         <div className="ap-table-wrap fin-matrix-wrap">
-          <table className="ap-table fin-matrix">
+          <table className="ap-table fin-matrix" style={{ "--yrs": years.length } as React.CSSProperties}>
             <thead>
               <tr>
                 <th>Kontakt</th>
@@ -143,12 +143,12 @@ export function FinanceMatrix({ data, initialStatus }: { data: FinanceData; init
               ) : (
                 rows.map((r) => (
                   <tr key={r.member.id} className={r.member.active ? "" : "is-inactive"}>
-                    <td>
+                    <td className="fin-mx-name">
                       <Link href={`/admin/goenner/${r.member.id}`} className="ap-row-title">{r.member.name}</Link>
                       <span className="ap-row-sub">{tierTitle(r.member.membership_id)}{r.lastPaid ? ` · zuletzt ${dateCh(r.lastPaid)}` : ""}</span>
                     </td>
                     {r.cells.map((c) => (
-                      <td key={c.year} className="fin-mx-td">
+                      <td key={c.year} className="fin-mx-td" data-year={c.year}>
                         <span
                           className={`fin-cell fin-cell--${c.state}`}
                           title={`${c.year}: ${STATE_LABEL[c.state]} · Soll ${chf(c.soll)} · bezahlt ${chf(c.ist)}${c.count > 1 ? ` in ${c.count} Zahlungen` : ""}`}
@@ -157,8 +157,8 @@ export function FinanceMatrix({ data, initialStatus }: { data: FinanceData; init
                         </span>
                       </td>
                     ))}
-                    <td className="ap-num">{chfCompact(r.total)}</td>
-                    <td className={`ap-num${r.openNow + r.arrears > 0 ? " fin-strong fin-err" : ""}`}>{r.openNow + r.arrears > 0 ? chfCompact(r.openNow + r.arrears) : "—"}</td>
+                    <td className="ap-num fin-mx-total" data-label="Total">{chfCompact(r.total)}</td>
+                    <td data-label="Offen" className={`ap-num fin-mx-open${r.openNow + r.arrears > 0 ? " fin-strong fin-err" : ""}`}>{r.openNow + r.arrears > 0 ? chfCompact(r.openNow + r.arrears) : "—"}</td>
                   </tr>
                 ))
               )}

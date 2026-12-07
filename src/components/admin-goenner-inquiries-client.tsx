@@ -453,41 +453,36 @@ export function AdminGoennerInquiriesClient({
         }}
       />
 
-      <div className="ib-kpis ap-stagger" role="group" aria-label="Eingänge in Zahlen">
-        <div className="ib-kpi ib-kpi--hero">
-          <span className="ib-kpi-label">Summe bezahlt</span>
-          <strong className="ib-kpi-num">
-            <CountUp value={totalChf} format={(n) => chfCompact(n === totalChf ? n : Math.round(n))} />
-          </strong>
-          <span className="ib-kpi-sub">
-            aus {paidRows.length} {paidRows.length === 1 ? "Anfrage" : "Anfragen"}
-          </span>
-        </div>
-        {kpiFilters.map((k) => (
+      {/* Kennzahlen im gleichen Stil wie Rechnungsverlauf und Finanzen */}
+      <div className="fin-kpi-row ib-kpi-row" role="group" aria-label="Anfragen in Zahlen">
+        {kpiFilters.slice(0, 3).map((k) => (
           <button
             key={k.id}
             type="button"
-            className={`ib-kpi ib-kpi--btn${k.tone ? ` is-${k.tone}` : ""}`}
+            className={`ib-kpi-card${k.id === "new" && k.value > 0 ? " is-alert" : ""}`}
             aria-pressed={filter === k.id}
             onClick={() => setFilter(k.id)}
           >
-            <span className="ib-kpi-label">{k.label}</span>
-            <strong className="ib-kpi-num">
+            <span className="ib-kpi-card-label">{k.label}</span>
+            <strong className="ib-kpi-card-num">
               <CountUp value={k.value} />
             </strong>
-            <span className="ib-kpi-sub">Liste zeigen</span>
+            <span className="ib-kpi-card-sub">
+              {k.id === "paid" ? `${chfCompact(totalChf)} total` : k.id === "new" ? "noch nicht geöffnet" : "in Bearbeitung"}
+            </span>
           </button>
         ))}
-        <div className="ib-kpi">
-          <span className="ib-kpi-label">100er offen</span>
-          <strong className="ib-kpi-num">
+        <div className="ib-kpi-card">
+          <span className="ib-kpi-card-label">100er offen</span>
+          <strong className="ib-kpi-card-num">
             <CountUp value={hundertOpen} />
           </strong>
-          <span className="ib-kpi-sub">nur Kontakt</span>
+          <span className="ib-kpi-card-sub">nur Kontakt</span>
         </div>
       </div>
 
-      <div className="ib-toolbar" role="search">
+      <section className="ap-card fin-filters ib-filters">
+      <div className="ib-toolbar fin-filter-row" role="search">
         <div className="ap-segment" role="group" aria-label="Liste filtern">
           {(
             [
@@ -554,6 +549,7 @@ export function AdminGoennerInquiriesClient({
           </button>
         ) : null}
       </div>
+      </section>
 
       {formError ? (
         <p className="ap-banner ap-banner--error" role="alert">
