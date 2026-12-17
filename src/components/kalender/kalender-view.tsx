@@ -173,7 +173,8 @@ export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
                           <strong>{ev.name}</strong>
                           <span>{ev.dates}</span>
                           <span className="kal-card__place">
-                            {ev.place}, {ev.country}
+                            {ev.place}
+                            {ev.country ? `, ${ev.country}` : ""}
                           </span>
                         </span>
                       </button>

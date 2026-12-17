@@ -5,7 +5,7 @@ Numbered scripts for the Supabase SQL Editor. **Higher number = newer. Newest fi
 ## Convention
 
 - Filename: `NNN_short_snake_name.sql` (3-digit zero-padded)
-- Next new prompt: take the highest existing number + 1 (currently next = `032_…`)
+- Next new prompt: take the highest existing number + 1 (currently next = `034_…`)
 - Jede neue Tabelle: `alter table … enable row level security;` direkt in derselben Datei setzen. Ohne RLS ist sie über den öffentlichen anon-Key lesbar.
 - Prefer additive migrations (`alter` / `create if not exists`) over rewriting older files when the DB may already be live
 - Keep a short header comment: what it does + which earlier number it assumes
@@ -45,3 +45,5 @@ Numbered scripts for the Supabase SQL Editor. **Higher number = newer. Newest fi
 | 029 | budget_subcategories (Unterkategorien, bestehende Einträge zugeordnet) |
 | 030 | tournament_archive (Turniere abschliessen und archivieren) |
 | 031 | security_hardening (RLS für newsletter_subscribers, anon ohne Tabellenrechte, Storage ohne Auflistung) |
+| 032 | invoices (Rechnungen mit Verlauf; Entwurf, noch nicht angewendet) |
+| 033 | kalender_hotelplanner_2027 (alle weiteren Turniere 2027, nur fehlende werden eingefügt) |
