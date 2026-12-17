@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
+import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import type { KalenderEvent, KalenderTotals } from "@/components/kalender/kalender-view";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
+import { HOME_COUNTRY_CODE } from "@/lib/country-flags";
 
 type Stop = {
   lon: number;
@@ -15,6 +16,10 @@ type Stop = {
   kind: "home" | "turnier" | "camp";
   legKm: number | null;
   url?: string;
+  /** Termin-ID und letzter Tag (bei Zuhause-Stopps leer) und Flaggen-Code */
+  id?: string;
+  end?: string;
+  code: string | null;
   /** Laufnummer unter den Turnieren und Camps (1 …), bei Zuhause-Stopps 0. */
   n: number;
 };
@@ -37,7 +42,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 /** Ein Stopp pro Ort: Wattwil, Turniere eines Blocks, kurz zurück nach Wattwil, nächster Block … zurück nach Wattwil. */
 function buildStops(events: KalenderEvent[]): Stop[] {
   const venues = events.filter((e) => e.lat != null && e.lon != null);
-  const home: Stop = { lon: HOME_BASE.lon, lat: HOME_BASE.lat, name: HOME_BASE.name, place: HOME_BASE.name, dates: "", kind: "home", legKm: null, n: 0 };
+  const home: Stop = { lon: HOME_BASE.lon, lat: HOME_BASE.lat, name: HOME_BASE.name, place: HOME_BASE.name, dates: "", kind: "home", legKm: null, n: 0, code: HOME_COUNTRY_CODE };
   const stops: Stop[] = [home];
   venues.forEach((e, i) => {
     stops.push({
@@ -49,6 +54,9 @@ function buildStops(events: KalenderEvent[]): Stop[] {
       kind: e.kind === "camp" ? "camp" : "turnier",
       legKm: e.legKm,
       url: e.url,
+      id: e.id,
+      end: e.end,
+      code: e.countryCode,
       n: i + 1,
     });
     if (e.homeAfterKm != null && i < venues.length - 1) stops.push({ ...home, legKm: e.homeAfterKm });
@@ -57,8 +65,56 @@ function buildStops(events: KalenderEvent[]): Stop[] {
   return stops;
 }
 
-export function KalenderJourney({ events, totals, homeName }: { events: KalenderEvent[]; totals: KalenderTotals; homeName: string }) {
+export function KalenderJourney({
+  events,
+  totals,
+  homeName,
+  flags,
+  nowEventId,
+  today,
+}: {
+  events: KalenderEvent[];
+  totals: KalenderTotals;
+  homeName: string;
+  flags: Record<string, string>;
+  /** Wo Mauro heute ist: Termin-ID, null = zuhause, undefined = noch unbekannt (Server). */
+  nowEventId: string | null | undefined;
+  today: string | null;
+}) {
   const stops = useMemo(() => buildStops(events), [events]);
+  const flagImgsRef = useRef<Record<string, HTMLImageElement>>({});
+  const [flagsLoaded, setFlagsLoaded] = useState(0);
+  // Stopp-Index der «Jetzt»-Markierung
+  const nowIndex = useMemo(() => {
+    if (nowEventId === undefined) return -1;
+    if (nowEventId === null) {
+      // Zuhause: der Wattwil-Halt nach dem zuletzt gespielten Block
+      let idx = 0;
+      stops.forEach((s, i) => {
+        if (s.kind === "home" && i > 0 && today && (stops[i - 1].end ?? "") < today) idx = i;
+      });
+      return idx;
+    }
+    return stops.findIndex((s) => s.id === nowEventId);
+  }, [stops, nowEventId, today]);
+
+  // Flaggen als Bilder laden, danach neu zeichnen
+  useEffect(() => {
+    let cancelled = false;
+    for (const [code, src] of Object.entries(flags)) {
+      if (flagImgsRef.current[code]) continue;
+      const img = new Image();
+      img.onload = () => {
+        if (cancelled) return;
+        flagImgsRef.current[code] = img;
+        setFlagsLoaded((n) => n + 1);
+      };
+      img.src = src;
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [flags]);
   const legs = Math.max(stops.length - 1, 1);
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -221,6 +277,56 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
         }
       });
 
+      // Flaggen: je Ort einmal, nur auf der sichtbaren Seite des Globus
+      const drawn = new Set<string>();
+      stops.forEach((s, i) => {
+        const img = s.code ? flagImgsRef.current[s.code] : undefined;
+        const key = `${s.lon},${s.lat}`;
+        if (!img || drawn.has(key)) return;
+        if (geoDistance([s.lon, s.lat], center) > Math.PI / 2 - 0.08) return;
+        const p = projection([s.lon, s.lat]);
+        if (!p) return;
+        drawn.add(key);
+        const visited = i <= k || (i === k + 1 && t >= 0.98);
+        const fw = 18;
+        const fh = 12;
+        const fx = p[0] + 7;
+        const fy = p[1] - fh - 6;
+        ctx.globalAlpha = visited || s.kind === "home" ? 1 : 0.55;
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillRect(fx - 1, fy - 1, fw + 2, fh + 2);
+        ctx.drawImage(img, fx, fy, fw, fh);
+        ctx.globalAlpha = 1;
+      });
+
+      // «Jetzt»: wo Mauro heute ist
+      if (nowIndex >= 0 && stops[nowIndex] && geoDistance([stops[nowIndex].lon, stops[nowIndex].lat], center) < Math.PI / 2 - 0.08) {
+        const np = projection([stops[nowIndex].lon, stops[nowIndex].lat]);
+        if (np) {
+          ctx.beginPath();
+          ctx.arc(np[0], np[1], 7, 0, Math.PI * 2);
+          ctx.strokeStyle = C.red;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(np[0], np[1], 13, 0, Math.PI * 2);
+          ctx.strokeStyle = C.redSoft;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.font = "700 10px system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          const label = "JETZT";
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = C.red;
+          ctx.fillRect(np[0] - tw - 26, np[1] - 8, tw + 10, 16);
+          ctx.fillStyle = C.paper;
+          ctx.fillText(label, np[0] - 21, np[1] + 0.5);
+          ctx.textAlign = "start";
+          ctx.textBaseline = "alphabetic";
+        }
+      }
+
       // Flugzeug-Marker auf der aktuellen Strecke
       const pos = projection(center);
       if (pos) {
@@ -273,7 +379,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
       ro.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [stops, legs]);
+  }, [stops, legs, nowIndex, flagsLoaded]);
 
   const current = stops[Math.min(active, stops.length - 1)];
   const venueCount = stops.filter((s) => s.kind !== "home").length;
@@ -298,7 +404,14 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
             {stops.map((s, i) => (
               <li key={i} className={`kj__stop${i === active ? " is-active" : ""}${i <= reached ? " is-done" : ""}`}>
                 <span className="kj__dot" aria-hidden="true" />
-                <span className="kj__stop-name">{s.kind === "home" ? homeName : s.place}</span>
+                <span className="kj__stop-name">
+                  {s.code && flags[s.code] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="kal-flag" src={flags[s.code]} alt="" width={18} height={12} />
+                  ) : null}
+                  {s.kind === "home" ? homeName : s.place}
+                  {i === nowIndex ? <span className="kj__now"> · Jetzt</span> : null}
+                </span>
               </li>
             ))}
           </ol>
@@ -330,7 +443,13 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
               <p className="kal-eyebrow">
                 {current.kind === "camp" ? "Trainingscamp" : "Turnier"} · {current.n} von {venueCount}
               </p>
-              <h2 className="kj__title">{current.name}</h2>
+              <h2 className="kj__title">
+                {current.code && flags[current.code] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="kal-flag kal-flag--lg" src={flags[current.code]} alt="" width={27} height={18} />
+                ) : null}
+                {current.name}
+              </h2>
               <p className="kj__meta">{current.dates}</p>
               <p className="kj__meta">{current.place}</p>
               {current.legKm != null ? <p className="kj__leg">Etappe {Math.round(current.legKm).toLocaleString("de-CH")} km</p> : null}

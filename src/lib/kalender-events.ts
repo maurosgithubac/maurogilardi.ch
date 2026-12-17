@@ -2,6 +2,7 @@ import { formatPgtEventDateRange } from "@/content/pgtSeasonEvents";
 import { HOME_BASE, distanceKm } from "@/content/pgtVenueCoordinates";
 import { hotelplanner2027Events } from "@/content/hotelplanner2027";
 import { pgtVenueCoordinates } from "@/content/pgtVenueCoordinates";
+import { countryCode } from "@/lib/country-flags";
 import type { KalenderEvent, KalenderTotals } from "@/components/kalender/kalender-view";
 
 export type KalenderKind = "turnier" | "camp";
@@ -140,6 +141,7 @@ export function buildSeason(rows: KalenderEventRow[]): { events: KalenderEvent[]
       dates: formatPgtEventDateRange({ id: r.id, name: r.name, where: r.location, start: r.start_date, end: r.end_date }),
       place: r.location,
       country: r.country,
+      countryCode: countryCode(r.country),
       lat: r.lat,
       lon: r.lon,
       legKm: leg,

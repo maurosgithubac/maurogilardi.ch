@@ -6,6 +6,8 @@ import { HOTELPLANNER_2027_SEASON_LABEL } from "@/content/hotelplanner2027";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 import { buildSeason, fallbackRows, selectKalenderRows, type KalenderEventRow } from "@/lib/kalender-events";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { HOME_COUNTRY_CODE } from "@/lib/country-flags";
+import { flagDataUrls } from "@/lib/country-flags-server";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
 import "@/styles/pages/kalender.css";
@@ -34,6 +36,7 @@ async function loadRows(): Promise<KalenderEventRow[]> {
 export default async function KalenderPage() {
   const rows = await loadRows();
   const { events, totals } = buildSeason(rows);
+  const flags = flagDataUrls([HOME_COUNTRY_CODE, ...events.map((e) => e.countryCode)]);
 
   return (
     <div className="mg-page site-page kalender-page">
@@ -48,7 +51,7 @@ export default async function KalenderPage() {
           imageAlt={seoImageAlts.progolfTour}
         />
 
-        <KalenderView events={events} totals={totals} homeName={HOME_BASE.name} seasonLabel={HOTELPLANNER_2027_SEASON_LABEL} />
+        <KalenderView events={events} totals={totals} homeName={HOME_BASE.name} seasonLabel={HOTELPLANNER_2027_SEASON_LABEL} flags={flags} />
       </main>
       <SiteFooter />
     </div>
