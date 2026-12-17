@@ -464,6 +464,25 @@
   font-size: 13px;
 }
 
+/* Ende eines Reiseblocks: danach kurz nach Hause */
+.kal-card__home {
+  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mg-ink);
+  font-weight: 600;
+}
+
+.kal-card__home::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--mg-red);
+  flex: none;
+}
+
 .kal-card__meta a {
   color: var(--mg-red);
   text-decoration: underline;
@@ -763,4 +782,140 @@
   .kal-next__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Flaggen (Turnierkarten und Statusanzeige) */
+.kal-flag {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  object-fit: cover;
+}
+
+.kal-flag--lg {
+  width: 27px;
+  height: 18px;
+  margin-right: 12px;
+  vertical-align: 0;
+}
+
+/* «Wo ich gerade bin» */
+.kal-now {
+  padding-top: clamp(28px, 4vw, 48px);
+  background: var(--mg-paper);
+}
+
+.kal-now--pending {
+  min-height: 150px;
+}
+
+.kal-now__inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-block: 22px;
+  padding-inline: 24px;
+  border-radius: 20px;
+  background: var(--mg-surface);
+  box-shadow: 0 1px 0 var(--mg-line);
+}
+
+.kal-now.is-away .kal-now__inner {
+  background: var(--mg-ink);
+  color: var(--mg-paper);
+}
+
+.kal-now__pulse {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mg-muted);
+}
+
+.kal-now.is-away .kal-now__pulse {
+  background: var(--mg-red);
+}
+
+.kal-now.is-away .kal-now__pulse::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--mg-red);
+  animation: kal-now-pulse 1.8s ease-out infinite;
+}
+
+@keyframes kal-now-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.kal-now__text {
+  min-width: 0;
+}
+
+.kal-now__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.kal-now__state {
+  color: var(--mg-red);
+}
+
+.kal-now.is-away .kal-now__state {
+  color: var(--mg-red-on-dark);
+}
+
+.kal-now__sub {
+  color: var(--mg-muted);
+  letter-spacing: 0.08em;
+}
+
+.kal-now.is-away .kal-now__sub,
+.kal-now.is-away .kal-now__detail {
+  color: rgba(250, 249, 246, 0.7);
+}
+
+.kal-now__title {
+  margin: 8px 0 4px;
+  font-family: var(--mg-font-display);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.15;
+}
+
+.kal-now__detail {
+  margin: 0;
+  font-size: 14px;
+  color: var(--mg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kal-now.is-away .kal-now__pulse::after {
+    animation: none;
+  }
+}
+
+.kj__now {
+  color: var(--mg-red-on-dark);
+  font-weight: 700;
 }

@@ -4,6 +4,9 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { KalenderScrollFx } from "@/components/kalender/kalender-scroll";
 import { KalenderJourney } from "@/components/kalender/kalender-journey";
 import { KalenderNextBanner } from "@/components/kalender/kalender-next";
+import { KalenderNow } from "@/components/kalender/kalender-now";
+import { HOME_COUNTRY_CODE } from "@/lib/country-flags";
+import { whereabouts } from "@/lib/kalender-whereabouts";
 import { GlobeArcs, type GlobeFocus, type GlobeItem } from "@/components/globe/globe-arcs";
 import { classifySeason, daysBetween, todayIso, type EventStatus, type SeasonStatus } from "@/lib/season-status";
 
@@ -15,6 +18,8 @@ export type KalenderEvent = {
   dates: string;
   place: string;
   country: string;
+  /** ISO-Code für die Flagge, null wenn das Land unbekannt ist. */
+  countryCode: string | null;
   lat: number | null;
   lon: number | null;
   /** Luftlinie vom vorherigen Halt (Heimatort oder vorheriges Turnier). */
@@ -22,6 +27,8 @@ export type KalenderEvent = {
   fromPlace: string;
   kind: "turnier" | "camp";
   url?: string;
+  /** Danach kurz nach Hause: Luftlinie der Heimreise, sonst null. */
+  homeAfterKm: number | null;
 };
 
 export type KalenderTotals = {
@@ -30,6 +37,8 @@ export type KalenderTotals = {
   chainKm: number;
   returnKm: number;
   totalKm: number;
+  /** Heimreisen zwischen den Blöcken (ohne die Rückreise am Saisonende). */
+  homeTrips: number;
   longest: { km: number; name: string; from: string; to: string } | null;
 };
 
@@ -38,6 +47,8 @@ type Props = {
   totals: KalenderTotals;
   homeName: string;
   seasonLabel: string;
+  /** Flaggen als Data-URL, nach ISO-Code. */
+  flags: Record<string, string>;
 };
 
 const MONTHS = [
@@ -74,12 +85,16 @@ const serverToday = () => null;
 
 const formatKm = (km: number) => `${Math.round(km).toLocaleString("de-CH")} km`;
 
-export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
+export function KalenderView({ events, totals, homeName, seasonLabel, flags }: Props) {
   // Erst im Browser bekannt (Datum des Besuchers), serverseitig null.
   const today = useSyncExternalStore(subscribeClock, readToday, serverToday);
   const [focus, setFocus] = useState<GlobeFocus | null>(null);
 
   const status = useMemo(() => (today ? classifySeason(events, today) : null), [events, today]);
+  const now = useMemo(
+    () => (today ? whereabouts(events, today, homeName, HOME_COUNTRY_CODE) : null),
+    [events, today, homeName],
+  );
 
   const globeItems: GlobeItem[] = useMemo(
     () =>
@@ -132,9 +147,10 @@ export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
   return (
     <>
       <KalenderScrollFx onActive={handleActive} />
+      <KalenderNow now={now} flags={flags} />
       <KalenderNextBanner events={events} today={today} />
 
-      <KalenderJourney events={events} totals={totals} homeName={homeName} />
+      <KalenderJourney events={events} totals={totals} homeName={homeName} flags={flags} nowEventId={now ? now.eventId : undefined} today={today} />
       <section className="kal-calendar" aria-label="Turnierkalender">
         <div className="mg-container">
           {events.length === 0 ? (
@@ -173,6 +189,10 @@ export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
                           <strong>{ev.name}</strong>
                           <span>{ev.dates}</span>
                           <span className="kal-card__place">
+                            {ev.countryCode && flags[ev.countryCode] ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img className="kal-flag" src={flags[ev.countryCode]} alt="" width={18} height={12} />
+                            ) : null}
                             {ev.place}, {ev.country}
                           </span>
                         </span>
@@ -181,6 +201,11 @@ export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
                         {ev.legKm !== null ? (
                           <span>
                             Etappe {formatKm(ev.legKm)} ab {ev.fromPlace}
+                          </span>
+                        ) : null}
+                        {ev.homeAfterKm !== null ? (
+                          <span className="kal-card__home">
+                            Danach kurz nach Hause, {homeName} ({formatKm(ev.homeAfterKm)})
                           </span>
                         ) : null}
                         {ev.url ? (
