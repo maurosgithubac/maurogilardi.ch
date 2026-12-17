@@ -34,10 +34,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const supabase = await createSupabaseUserServerClient();
-  const { error } = await supabase
+  let { error } = await supabase
     .from("kalender_events")
     .update({ ...value, updated_at: new Date().toISOString() })
     .eq("id", id);
+  // Spalte home_after fehlt noch (Migration 033): ohne sie speichern
+  if (error && /home_after/.test(error.message)) {
+    const { home_after: _skip, ...rest } = value;
+    void _skip;
+    ({ error } = await supabase
+      .from("kalender_events")
+      .update({ ...rest, updated_at: new Date().toISOString() })
+      .eq("id", id));
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   revalidateTag(KALENDER_TAG, "max");

@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HOTELPLANNER_2027_SEASON_LABEL } from "@/content/hotelplanner2027";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
-import { buildSeason, fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
+import { buildSeason, fallbackRows, selectKalenderRows, type KalenderEventRow } from "@/lib/kalender-events";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
 import { buildPageMetadata } from "@/lib/seo/page-metadata";
@@ -24,13 +24,8 @@ export const revalidate = 300;
 /** Termine aus der Datenbank. Ist die Tabelle nicht erreichbar, bleibt die Seite mit dem bisherigen Stand sichtbar. */
 async function loadRows(): Promise<KalenderEventRow[]> {
   try {
-    const supabase = createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("kalender_events")
-      .select("id,name,start_date,end_date,location,country,lat,lon,kind,info_url")
-      .order("start_date", { ascending: true });
-    if (error || !data) return fallbackRows();
-    return data as KalenderEventRow[];
+    const { rows } = await selectKalenderRows(createSupabaseServerClient());
+    return rows ?? fallbackRows();
   } catch {
     return fallbackRows();
   }
@@ -48,7 +43,7 @@ export default async function KalenderPage() {
         <PageHero
           eyebrow={`${HOTELPLANNER_2027_SEASON_LABEL} · Kalender`}
           title="Eine Saison. Eine Linie um die Welt."
-          lead={`Turnier für Turnier, am Stück gespielt. Die Reise startet und endet in ${HOME_BASE.name}.`}
+          lead={`In Blöcken von rund vier Turnierwochen unterwegs, dazwischen kurz zu Hause in ${HOME_BASE.name}.`}
           image={seoImages.progolfTour}
           imageAlt={seoImageAlts.progolfTour}
         />

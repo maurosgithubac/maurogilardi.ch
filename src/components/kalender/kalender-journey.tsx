@@ -6,7 +6,18 @@ import { feature } from "topojson-client";
 import type { KalenderEvent, KalenderTotals } from "@/components/kalender/kalender-view";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 
-type Stop = { lon: number; lat: number; name: string; place: string; dates: string; kind: "home" | "turnier" | "camp"; legKm: number | null };
+type Stop = {
+  lon: number;
+  lat: number;
+  name: string;
+  place: string;
+  dates: string;
+  kind: "home" | "turnier" | "camp";
+  legKm: number | null;
+  url?: string;
+  /** Laufnummer unter den Turnieren und Camps (1 …), bei Zuhause-Stopps 0. */
+  n: number;
+};
 
 const C = {
   bg: "#0b0b0b",
@@ -23,20 +34,27 @@ const C = {
 const SAMPLES = 90;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/** Ein Stopp pro Ort: Wattwil, jedes Turnier, zurÃ¼ck nach Wattwil. */
+/** Ein Stopp pro Ort: Wattwil, Turniere eines Blocks, kurz zurück nach Wattwil, nächster Block … zurück nach Wattwil. */
 function buildStops(events: KalenderEvent[]): Stop[] {
   const venues = events.filter((e) => e.lat != null && e.lon != null);
-  const home: Stop = { lon: HOME_BASE.lon, lat: HOME_BASE.lat, name: HOME_BASE.name, place: HOME_BASE.name, dates: "", kind: "home", legKm: null };
-  const stops: Stop[] = venues.map((e) => ({
-    lon: e.lon as number,
-    lat: e.lat as number,
-    name: e.name,
-    place: e.place,
-    dates: e.dates,
-    kind: e.kind === "camp" ? "camp" : "turnier",
-    legKm: e.legKm,
-  }));
-  return [home, ...stops, { ...home, legKm: null }];
+  const home: Stop = { lon: HOME_BASE.lon, lat: HOME_BASE.lat, name: HOME_BASE.name, place: HOME_BASE.name, dates: "", kind: "home", legKm: null, n: 0 };
+  const stops: Stop[] = [home];
+  venues.forEach((e, i) => {
+    stops.push({
+      lon: e.lon as number,
+      lat: e.lat as number,
+      name: e.name,
+      place: e.place,
+      dates: e.dates,
+      kind: e.kind === "camp" ? "camp" : "turnier",
+      legKm: e.legKm,
+      url: e.url,
+      n: i + 1,
+    });
+    if (e.homeAfterKm != null && i < venues.length - 1) stops.push({ ...home, legKm: e.homeAfterKm });
+  });
+  stops.push({ ...home, legKm: null });
+  return stops;
 }
 
 export function KalenderJourney({ events, totals, homeName }: { events: KalenderEvent[]; totals: KalenderTotals; homeName: string }) {
@@ -108,9 +126,9 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
       const center = interp(e);
       projection.rotate([-center[0], -center[1]]);
       // Zoom: nah am Turnier hinein, in der Flugphase heraus
-      // Zoom: Wattwil-Turnier nahe Strecken kaum heraus, lange FlÃ¼ge weiter heraus. Weich Ã¼ber die ganze Etappe.
+      // Zoom: Wattwil-Turnier nahe Strecken kaum heraus, lange Flüge weiter heraus. Weich über die ganze Etappe.
       const legKm = stops[k + 1]?.legKm ?? 0;
-      // Standard ist die weite Ansicht; an den Turnieren zoomt er deutlich nÃ¤her heran.
+      // Standard ist die weite Ansicht; an den Turnieren zoomt er deutlich näher heran.
       const farZoom = legKm > 0 ? Math.max(0.82, 1 - Math.min(0.18, legKm / 9000)) : 0.95;
       const nearZoom = 1.4;
       // Strecken auf demselben Kontinent (unter ca. 2 500 km): fester Zoom, kein Herein- und Herauszoomen.
@@ -121,7 +139,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
       const cx = sizeRef.current.w / 2;
       const cy = sizeRef.current.h / 2;
 
-      // AtmosphÃ¤re: weicher Lichtrand um den Globus
+      // Atmosphäre: weicher Lichtrand um den Globus
       const halo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.22);
       halo.addColorStop(0, "rgba(250,249,246,0.16)");
       halo.addColorStop(0.45, "rgba(250,249,246,0.035)");
@@ -155,7 +173,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
         ctx.stroke();
       }
 
-      // Strecken: bereits gespielt (durchgezogen), aktuelle (wÃ¤chst), kommend (gestrichelt)
+      // Strecken: bereits gespielt (durchgezogen), aktuelle (wächst), kommend (gestrichelt)
       for (let j = 0; j < legs; j++) {
         const a = [stops[j].lon, stops[j].lat] as [number, number];
         const b = [stops[j + 1].lon, stops[j + 1].lat] as [number, number];
@@ -232,7 +250,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
       setReached((r) => (r === reachedNow ? r : reachedNow));
     };
 
-    // Sanft nachgleiten statt springen: die Ansicht folgt dem Scroll mit weicher DÃ¤mpfung.
+    // Sanft nachgleiten statt springen: die Ansicht folgt dem Scroll mit weicher Dämpfung.
     let cur = progress();
     let target = cur;
     let frame = 0;
@@ -258,10 +276,12 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
   }, [stops, legs]);
 
   const current = stops[Math.min(active, stops.length - 1)];
-  const ev = events.filter((e) => e.lat != null && e.lon != null)[Math.max(0, Math.min(active - 1, events.length - 1))];
+  const venueCount = stops.filter((s) => s.kind !== "home").length;
+  // Nächster Block nach einem Zwischenhalt zu Hause
+  const nextStop = current.kind === "home" ? stops.slice(active + 1).find((s) => s.kind !== "home") : undefined;
   const sectionHeight = `${(legs + 1) * 100}vh`;
 
-  if (stops.length <= 2) {
+  if (venueCount === 0) {
     return (
       <section className="kj kj--empty" aria-label="Reise">
         <p className="kal-empty">Noch keine Turniere mit Ort auf der Karte.</p>
@@ -278,7 +298,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
             {stops.map((s, i) => (
               <li key={i} className={`kj__stop${i === active ? " is-active" : ""}${i <= reached ? " is-done" : ""}`}>
                 <span className="kj__dot" aria-hidden="true" />
-                <span className="kj__stop-name">{i === 0 || i === stops.length - 1 ? homeName : s.place}</span>
+                <span className="kj__stop-name">{s.kind === "home" ? homeName : s.place}</span>
               </li>
             ))}
           </ol>
@@ -289,23 +309,33 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
         </div>
 
         <aside className="kj__card" aria-live="polite">
-          {active === 0 || active === stops.length - 1 ? (
+          {current.kind === "home" ? (
             <div className="kj__panel" key={`home-${active}`}>
-              <p className="kal-eyebrow">{active === 0 ? "Start" : "ZurÃ¼ck zuhause"}</p>
+              <p className="kal-eyebrow">{active === 0 ? "Start" : active === stops.length - 1 ? "Zurück zuhause" : "Kurz zuhause"}</p>
               <h2 className="kj__title">{homeName}</h2>
-              <p className="kj__meta">Gesamtstrecke: {Math.round(totals.totalKm).toLocaleString("de-CH")} km</p>
+              {active > 0 && active < stops.length - 1 ? (
+                <>
+                  {current.legKm != null ? <p className="kj__leg">Heimreise {Math.round(current.legKm).toLocaleString("de-CH")} km</p> : null}
+                  {nextStop ? <p className="kj__meta">Weiter ab {nextStop.dates}: {nextStop.place}</p> : null}
+                </>
+              ) : (
+                <p className="kj__meta">
+                  Gesamtstrecke: {Math.round(totals.totalKm).toLocaleString("de-CH")} km
+                  {totals.homeTrips > 0 ? ` · ${totals.homeTrips + 1} Reiseblöcke` : ""}
+                </p>
+              )}
             </div>
           ) : (
             <div className="kj__panel" key={`ev-${active}`}>
               <p className="kal-eyebrow">
-                {current.kind === "camp" ? "Trainingscamp" : "Turnier"} Â· {active} von {stops.length - 2}
+                {current.kind === "camp" ? "Trainingscamp" : "Turnier"} · {current.n} von {venueCount}
               </p>
               <h2 className="kj__title">{current.name}</h2>
               <p className="kj__meta">{current.dates}</p>
               <p className="kj__meta">{current.place}</p>
               {current.legKm != null ? <p className="kj__leg">Etappe {Math.round(current.legKm).toLocaleString("de-CH")} km</p> : null}
-              {ev?.url ? (
-                <a className="kj__link" href={ev.url} target="_blank" rel="noopener noreferrer">
+              {current.url ? (
+                <a className="kj__link" href={current.url} target="_blank" rel="noopener noreferrer">
                   Turnierseite
                 </a>
               ) : null}

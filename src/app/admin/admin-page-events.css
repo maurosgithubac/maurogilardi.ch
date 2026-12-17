@@ -268,6 +268,33 @@
   color: #8a5a00;
 }
 
+.admin-app .ev-home {
+  font-size: var(--ap-fs-label);
+  font-weight: 600;
+  color: var(--ap-ink);
+}
+
+.admin-app .ev-home-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ap-s-3);
+  padding: var(--ap-s-3) 0;
+  cursor: pointer;
+}
+
+.admin-app .ev-home-toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--ap-ink);
+}
+
+.admin-app .ev-home-toggle > span {
+  display: grid;
+  gap: 2px;
+}
+
 .admin-app .ev-actions {
   display: flex;
   flex-wrap: wrap;

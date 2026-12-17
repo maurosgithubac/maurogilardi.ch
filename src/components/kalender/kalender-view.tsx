@@ -22,6 +22,8 @@ export type KalenderEvent = {
   fromPlace: string;
   kind: "turnier" | "camp";
   url?: string;
+  /** Danach kurz nach Hause: Luftlinie der Heimreise, sonst null. */
+  homeAfterKm: number | null;
 };
 
 export type KalenderTotals = {
@@ -30,6 +32,8 @@ export type KalenderTotals = {
   chainKm: number;
   returnKm: number;
   totalKm: number;
+  /** Heimreisen zwischen den Blöcken (ohne die Rückreise am Saisonende). */
+  homeTrips: number;
   longest: { km: number; name: string; from: string; to: string } | null;
 };
 
@@ -181,6 +185,11 @@ export function KalenderView({ events, totals, homeName, seasonLabel }: Props) {
                         {ev.legKm !== null ? (
                           <span>
                             Etappe {formatKm(ev.legKm)} ab {ev.fromPlace}
+                          </span>
+                        ) : null}
+                        {ev.homeAfterKm !== null ? (
+                          <span className="kal-card__home">
+                            Danach kurz nach Hause, {homeName} ({formatKm(ev.homeAfterKm)})
                           </span>
                         ) : null}
                         {ev.url ? (

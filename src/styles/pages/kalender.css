@@ -464,6 +464,25 @@
   font-size: 13px;
 }
 
+/* Ende eines Reiseblocks: danach kurz nach Hause */
+.kal-card__home {
+  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mg-ink);
+  font-weight: 600;
+}
+
+.kal-card__home::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--mg-red);
+  flex: none;
+}
+
 .kal-card__meta a {
   color: var(--mg-red);
   text-decoration: underline;
