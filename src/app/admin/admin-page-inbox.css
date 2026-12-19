@@ -540,6 +540,12 @@
   padding-top: var(--ap-s-2);
 }
 
+.mb-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-s-2);
+}
+
 .mb-title {
   margin: 0;
   font-family: var(--ap-display);

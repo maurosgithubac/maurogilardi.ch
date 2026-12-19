@@ -459,6 +459,15 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
             <li>Status und Beträge für {year}</li>
           </ul>
         </div>
+        <div className="mb-head-actions">
+        <a className="ap-btn ap-btn--secondary" href="/api/admin/goenner-contacts?format=csv" download title="Alle Kontakte mit Kategorie und letztem Beitrag als CSV (Excel)">
+          <IconDownload size={16} />
+          Kontakte (Excel)
+        </a>
+        <a className="ap-btn ap-btn--secondary" href="/api/admin/goenner-contacts?format=vcf" download title="Alle Kontakte als vCard für Kontakte-App oder Outlook">
+          <IconDownload size={16} />
+          vCard
+        </a>
         <button
           type="button"
           className="ap-btn ap-btn--primary"
@@ -469,6 +478,7 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
           {showAdd ? null : <IconPlus />}
           {showAdd ? "Abbrechen" : "Eintrag hinzufügen"}
         </button>
+        </div>
       </div>
 
       {showAdd ? (
@@ -783,6 +793,22 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
                           },
                           ...mailItems(m),
                           ...invoicePdfItems(m),
+                          {
+                            kind: "action",
+                            label: "Kontakt exportieren (vCard)",
+                            icon: <IconDownload size={14} />,
+                            onSelect: () => {
+                              window.location.href = `/api/admin/goenner-contacts?format=vcf&id=${m.id}`;
+                            },
+                          },
+                          {
+                            kind: "action",
+                            label: "Kontakt exportieren (Excel)",
+                            icon: <IconDownload size={14} />,
+                            onSelect: () => {
+                              window.location.href = `/api/admin/goenner-contacts?format=csv&id=${m.id}`;
+                            },
+                          },
                           {
                             kind: "action",
                             label: "Löschen…",

@@ -24,7 +24,7 @@ import {
   type GoennerPaymentMethod,
   type GoennerPaymentRow,
 } from "@/lib/goenner-finance";
-import { IconFile, IconMail, IconTrash } from "@/components/admin/admin-icons";
+import { IconDownload, IconFile, IconMail, IconTrash } from "@/components/admin/admin-icons";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { CountUp } from "@/components/admin/ui/count-up";
 import { sendStandardMail, type StandardMailType } from "@/lib/admin-send-mail";
@@ -269,6 +269,24 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
         }
         actions={
           <>
+            <a
+              className="ap-btn ap-btn--secondary"
+              href={`/api/admin/goenner-contacts?format=vcf&id=${member.id}`}
+              download
+              title="Kontakt mit Kategorie und letztem Beitrag als vCard (Kontakte-App, Outlook)"
+            >
+              <IconDownload />
+              vCard
+            </a>
+            <a
+              className="ap-btn ap-btn--secondary"
+              href={`/api/admin/goenner-contacts?format=csv&id=${member.id}`}
+              download
+              title="Kontakt mit allen Angaben als CSV (Excel)"
+            >
+              <IconDownload />
+              Excel
+            </a>
             <button
               type="button"
               className="ap-btn ap-btn--secondary"
