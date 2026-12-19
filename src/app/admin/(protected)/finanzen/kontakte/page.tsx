@@ -3,6 +3,7 @@ import { AdminGoennerMembersClient, type StatusFilter } from "@/components/admin
 import type { CategoryFilter } from "@/components/admin/admin-ui";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { GOENNER_FINANCE_START_YEAR, type GoennerMemberRow, type GoennerPaymentRow } from "@/lib/goenner-finance";
+import { loadAmountChanges } from "@/lib/goenner-amounts";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,10 @@ export default async function AdminFinanzenKontaktePage({ searchParams }: { sear
   const bereich: CategoryFilter | undefined = sp.bereich === "goenner" || sp.bereich === "sponsor" || sp.bereich === "partner" ? sp.bereich : undefined;
 
   const supabase = await createSupabaseUserServerClient();
-  const [membersRes, paymentsRes] = await Promise.all([
+  const [membersRes, paymentsRes, changes] = await Promise.all([
     supabase.from("goenner_members").select("*").order("name", { ascending: true }),
     supabase.from("goenner_payments").select("*"),
+    loadAmountChanges(supabase),
   ]);
   const years: number[] = [];
   for (let i = current; i >= GOENNER_FINANCE_START_YEAR; i--) years.push(i);
@@ -47,6 +49,7 @@ export default async function AdminFinanzenKontaktePage({ searchParams }: { sear
         key={`${year}-${status ?? "all"}-${bereich ?? "all"}`}
         members={(membersRes.data as GoennerMemberRow[]) ?? []}
         payments={(paymentsRes.data as GoennerPaymentRow[]) ?? []}
+        changes={changes}
         year={year}
         initialStatus={status}
         initialCategory={bereich}

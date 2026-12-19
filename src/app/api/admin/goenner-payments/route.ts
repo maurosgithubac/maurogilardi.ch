@@ -54,6 +54,12 @@ export async function POST(request: Request) {
     }
   }
 
+  // Saison, für die die Zahlung gilt (z. B. im Dezember bezahlt für das Folgejahr). Ohne Angabe: Jahr des Datums.
+  const season = body.season == null || body.season === "" ? year : Number(body.season);
+  if (!Number.isInteger(season) || season < GOENNER_FINANCE_START_YEAR || season > year + 2) {
+    return NextResponse.json({ error: "Ungültige Saison." }, { status: 400 });
+  }
+
   const supabase = await createSupabaseUserServerClient();
   const { data, error } = await supabase
     .from("goenner_payments")
@@ -61,6 +67,7 @@ export async function POST(request: Request) {
       member_id,
       amount_chf: Math.round(amount * 100) / 100,
       paid_on,
+      ...(season !== year ? { year: season } : {}),
       membership_id,
       method,
       note: String(body.note || "").trim() || null,
@@ -70,7 +77,10 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const msg = /generated/i.test(error.message)
+      ? "Zahlungen für ein anderes Jahr gehen erst nach Migration 034 (supabase/034_sonderfaelle.sql)."
+      : error.message;
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 
   return NextResponse.json({ payment: data }, { status: 201 });

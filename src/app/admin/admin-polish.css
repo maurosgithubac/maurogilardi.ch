@@ -1,0 +1,365 @@
+/* admin-polish.css: letzte Ebene, wird zuletzt geladen.
+ * Sorgt dafür, dass in jeder Breite (Handy, Tablet, Laptop) nichts über Karten hinausläuft,
+ * nichts sich überlappt und Abstände einheitlich bleiben. Seitenspezifisches steht weiter unten.
+ */
+
+/* ——— Grundregeln ——— */
+
+/* Karten und Raster-Kinder dürfen schmaler werden als ihr Inhalt (sonst schieben sie das Layout auf) */
+.admin-app .ap-card,
+.admin-app .bt-card,
+.admin-app .pz-card,
+.admin-app .fin-grid > *,
+.admin-app .mgm-nl-top > *,
+.admin-app .mb-grid > *,
+.admin-app .mb-col {
+  min-width: 0;
+}
+
+.admin-app .ap-input,
+.admin-app .ap-select,
+.admin-app textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tabellen: Spalten passen sich dem Inhalt an. Wird es zu eng, scrollt die Tabelle
+   innerhalb ihrer Karte statt über den Rand hinaus oder in die Nachbarzelle. */
+.admin-app .ap-table {
+  table-layout: auto;
+}
+
+.admin-app .ap-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-app .ap-table .ap-pill,
+.admin-app .ap-table .ap-cat,
+.admin-app .ap-table td.ap-num,
+.admin-app .ap-table th.ap-num,
+.admin-app .ap-table .fin-nowrap {
+  white-space: nowrap;
+}
+
+.admin-app .ap-table th {
+  white-space: nowrap;
+}
+
+.admin-app .ap-table .ap-row-title {
+  overflow-wrap: anywhere;
+}
+
+/* Aktionsspalte bleibt kompakt und bricht nicht um (nur in der Tabellen-Ansicht, nicht in Karten) */
+.admin-app .ap-table td.ap-col-actions,
+.admin-app .ap-table td:last-child:has(> .ap-btn, > .ap-icon-btn, > .ap-row-actions) {
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* ——— Cockpit: «Wer zahlt was» ——— */
+.admin-app .fin-cat {
+  table-layout: auto;
+}
+
+.admin-app .fin-cat td:first-child a {
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.admin-app .fin-cat th.ap-num,
+.admin-app .fin-cat td.ap-num {
+  padding-left: 10px;
+}
+
+@container ap (max-width: 520px) {
+  .admin-app .fin-cat .fin-cat-count {
+    display: none;
+  }
+}
+
+/* ——— Cockpit: Offene Posten ——— */
+.admin-app .fin-table td .ap-pill + .ap-row-sub {
+  margin-top: 2px;
+}
+
+/* ——— Kurzbefehle (Management): gleich grosse Kacheln, Text bricht sauber ——— */
+.admin-app .mgm-shortcuts {
+  grid-auto-rows: 1fr;
+}
+
+.admin-app .mgm-shortcuts li {
+  display: flex;
+  min-width: 0;
+}
+
+.admin-app .mgm-shortcuts a {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.admin-app .mgm-shortcuts a > span[aria-hidden] {
+  flex: none;
+  display: inline-flex;
+}
+
+/* ——— Newsletter: Formular bleibt in der Karte ——— */
+.admin-app .mgm-form > *,
+.admin-app .mgm-form-row > * {
+  min-width: 0;
+}
+
+@container ap (max-width: 520px) {
+  .admin-app .mgm-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ——— Budget: Verteilung ——— */
+.admin-app .bt-stack span {
+  min-width: 2px;
+}
+
+.admin-app .bt-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+
+.admin-app .bt-legend-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-app .bt-legend-val {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Preisgelder: grosse Zahlen passen sich der Kartenbreite an ——— */
+.admin-app .pz-card {
+  container-type: inline-size;
+}
+
+.admin-app .pz-hero-num {
+  font-size: clamp(1.75rem, 15cqi, 3.75rem);
+  overflow-wrap: anywhere;
+}
+
+.admin-app .pz-best-num {
+  font-size: clamp(1.5rem, 13cqi, 3rem);
+}
+
+/* Legende: Bezeichnung oben, Betrag darunter, nichts übereinander */
+.admin-app .pz-legend li {
+  grid-template-columns: 10px minmax(0, 1fr);
+  grid-template-areas:
+    "dot label"
+    "dot val"
+    "dot sub";
+  row-gap: 1px;
+}
+
+.admin-app .pz-legend-val {
+  font-size: clamp(1rem, 7cqi, 1.25rem);
+  white-space: nowrap;
+}
+
+@container (max-width: 360px) {
+  .admin-app .pz-split {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+.admin-app .pz-dot {
+  align-self: start;
+  margin-top: 6px;
+}
+
+/* ——— Knöpfe «Text zu Icon»: .ap-btn--adapt zeigt den Text erst bei viel Platz ——— */
+.admin-app .ap-btn--adapt {
+  gap: 6px;
+}
+
+@media (max-width: 1499.98px) {
+  .admin-app .ap-btn--adapt {
+    padding-inline: 0.55rem;
+  }
+
+  .admin-app .ap-btn--adapt > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Preisgelder: lange Auszahlungs-Notiz darf umbrechen statt die Tabelle zu verbreitern */
+.admin-app .ap-table--prize .ap-row-sub {
+  white-space: normal;
+  max-width: 42ch;
+}
+
+/* ——— Checkbox-Labels: dürfen umbrechen (sonst laufen sie aus schmalen Karten) ——— */
+.admin-app .mgm-form .fin-check,
+.admin-app .ap-card .fin-check {
+  white-space: normal;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+.admin-app .fin-check > input[type="checkbox"] {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ——— Newsletter: Kennzahlen in der dunklen Karte, Zahl und Einheit bleiben zusammen ——— */
+.admin-app .mgm-nl-stats {
+  container-type: inline-size;
+}
+
+.admin-app .mgm-t-stats {
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  row-gap: 10px;
+}
+
+.admin-app .mgm-t-stats dd {
+  white-space: nowrap;
+  font-size: clamp(0.95rem, 7cqi, 1.25rem);
+}
+
+/* ——— Budget: Zusammenfassung nach verfügbarer Breite (nicht Fensterbreite) ——— */
+.admin-app .bt-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-app .bt-summary .bt-kpi-main,
+.admin-app .bt-summary .bt-flow {
+  grid-column: 1 / -1;
+}
+
+@container ap (min-width: 1150px) {
+  .admin-app .bt-summary {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+
+  .admin-app .bt-summary .bt-kpi-main,
+  .admin-app .bt-summary .bt-flow {
+    grid-column: auto;
+  }
+}
+
+@container ap (max-width: 480px) {
+  .admin-app .bt-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-app .bt-summary .bt-card {
+  container-type: inline-size;
+}
+
+.admin-app .bt-big {
+  font-size: clamp(1.8rem, 13cqi, 3.1rem);
+}
+
+.admin-app .bt-num {
+  font-size: clamp(1.2rem, 11cqi, 1.7rem);
+}
+
+/* ——— Kurzbefehle: Icon oben, Text darunter, ganze Wörter ——— */
+.admin-app .mgm-shortcuts {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.admin-app .mgm-shortcuts a {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  overflow-wrap: normal;
+  hyphens: manual;
+  word-break: normal;
+}
+
+/* ——— Cockpit «Offene Posten»: bei wenig Platz nur das Wichtigste ——— */
+@container ap (max-width: 1200px) {
+  .admin-app .fin-table .fin-col-detail {
+    display: none;
+  }
+}
+
+@container ap (max-width: 980px) {
+  .admin-app .fin-table .fin-col-tier {
+    display: none;
+  }
+}
+
+/* ——— Handy: Kopf-Knöpfe nebeneinander statt je volle Breite ——— */
+@container ap (max-width: 760px) {
+  .admin-app .ap-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Hauptaktion zuerst und breit, weitere Knöpfe darunter in ihrer natürlichen Breite */
+  .admin-app .ap-page-actions > .ap-btn--primary {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .admin-app .ap-page-actions > .ap-btn--secondary,
+  .admin-app .ap-page-actions > .ap-btn--ghost {
+    flex: none;
+    width: auto;
+  }
+}
+
+/* ——— Zahlungen: Summenzeile, Beträge kleben nie aneinander ——— */
+.admin-app .fin-sumline {
+  grid-template-columns: repeat(auto-fit, minmax(11.5em, 1fr));
+  column-gap: var(--ap-s-5);
+}
+
+.admin-app .fin-sumline dd {
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+}
+
+/* ——— Kontaktseite: Sonderfälle ohne doppelten Innenabstand ——— */
+.admin-app .mb-special .mb-special-grid,
+.admin-app .mb-special .mb-special-form,
+.admin-app .mb-special .mb-special-list {
+  padding-inline: 0;
+}
+
+.admin-app .mb-special .mb-special-grid,
+.admin-app .mb-special .mb-special-form {
+  padding-bottom: 0;
+}
+
+.admin-app .mb-special .mb-special-done,
+.admin-app .mb-special > .ap-banner {
+  margin-inline: 0;
+}
+
+@container ap (max-width: 760px) {
+  .admin-app .ap-table td.ap-col-actions,
+  .admin-app .ap-table td:last-child:has(> .ap-btn, > .ap-icon-btn, > .ap-row-actions) {
+    width: auto;
+  }
+}
+
+/* ——— Rechnung erstellen: Felder oben bündig, auch wenn eines einen Hinweis darunter hat ——— */
+.admin-app .iv-grid {
+  align-items: start;
+}

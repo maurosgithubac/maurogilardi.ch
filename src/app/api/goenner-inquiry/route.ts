@@ -12,7 +12,7 @@ import { createResendClient } from "@/lib/resend";
 import { readEnv } from "@/lib/env";
 import { runNewsletterSubscribe } from "@/lib/newsletter-subscribe";
 import type { CreateEmailOptions } from "resend";
-import { nextInvoiceNumber, sendInvoiceMail, sendReceiptMail, type GoennerMailRow } from "@/lib/goenner-mails";
+import { sendInvoiceMail, sendReceiptMail, type GoennerMailRow } from "@/lib/goenner-mails";
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -177,8 +177,7 @@ export async function POST(request: Request) {
 
   try {
     const supabase = createSupabaseServerClient();
-    const invoiceNumber =
-      paymentMethod === "rechnung" ? await nextInvoiceNumber(supabase) : null;
+    // Die Rechnungsnummer wird erst vergeben, wenn im Admin die Rechnung erstellt wird (keine Lücken im Zähler).
 
     const { data: inserted, error } = await supabase
       .from("goenner_inquiries")
@@ -193,7 +192,7 @@ export async function POST(request: Request) {
         message: message || null,
         amount_chf: lite ? membershipPriceChf(membership_id) : null,
         payment_method: paymentMethod,
-        invoice_number: invoiceNumber,
+        invoice_number: null,
       })
       .select("id,membership_id,name,email,street,postal_code,city,payment_method,invoice_number")
       .single();

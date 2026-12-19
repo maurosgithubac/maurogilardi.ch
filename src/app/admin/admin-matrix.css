@@ -1,0 +1,499 @@
+/* admin-matrix.css: «Zahlungen pro Kontakt» (Präfix pm-).
+ * Überblick mit Total und Säulen pro Saison, darunter eine Farbfeld-Tabelle:
+ * je kräftiger das Rot, desto höher der Betrag. Name bleibt beim seitlichen Scrollen stehen.
+ */
+
+.admin-app .pm-page {
+  --pm-red: 215 25 32;
+}
+
+/* ——— Überblick ——— */
+.admin-app .pm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: var(--ap-s-6, 40px);
+  align-items: end;
+  padding: var(--ap-s-6, 32px);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(var(--pm-red) / 7%), transparent 55%),
+    var(--ap-surface);
+}
+
+.admin-app .pm-hero-label {
+  margin: 0;
+  font-size: var(--ap-fs-label);
+  font-weight: 600;
+  color: var(--ap-muted);
+}
+
+.admin-app .pm-hero-num {
+  margin: 6px 0 0;
+  font-family: var(--ap-display);
+  font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.8rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-app .pm-hero-cur {
+  font-size: 0.45em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ap-muted);
+  vertical-align: 0.6em;
+}
+
+.admin-app .pm-hero-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: start;
+  gap: var(--ap-s-3) var(--ap-s-6, 32px);
+  margin: var(--ap-s-5) 0 0;
+}
+
+.admin-app .pm-hero-facts dt {
+  font-size: var(--ap-fs-caption);
+  color: var(--ap-muted);
+}
+
+.admin-app .pm-hero-facts dd {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-app .pm-trend {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--ap-r-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+.admin-app .pm-trend.is-up {
+  background: rgb(29 122 62 / 12%);
+  color: #1d7a3e;
+}
+
+.admin-app .pm-trend.is-down {
+  background: rgb(var(--pm-red) / 10%);
+  color: rgb(var(--pm-red));
+}
+
+/* Säulen pro Saison */
+.admin-app .pm-cols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--ap-s-3);
+  height: 170px;
+}
+
+.admin-app .pm-col {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  min-width: 0;
+}
+
+.admin-app .pm-col-val {
+  font-size: var(--ap-fs-caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-ink);
+}
+
+.admin-app .pm-col-bar {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 46px;
+  height: 100%;
+  margin: 6px 0;
+  border-radius: 10px;
+  background: var(--ap-sunken);
+  overflow: hidden;
+}
+
+.admin-app .pm-col-bar i {
+  display: block;
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #3a3a3a, var(--ap-ink));
+  transform-origin: bottom;
+  animation: pm-grow 760ms var(--ap-ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.admin-app .pm-col.is-now .pm-col-bar i {
+  background: linear-gradient(180deg, rgb(var(--pm-red) / 80%), rgb(var(--pm-red)));
+  box-shadow: 0 8px 18px -8px rgb(var(--pm-red) / 70%);
+}
+
+.admin-app .pm-col.is-next .pm-col-bar i {
+  background: repeating-linear-gradient(135deg, rgb(var(--pm-red) / 55%) 0 6px, rgb(var(--pm-red) / 30%) 6px 12px);
+}
+
+.admin-app .pm-col-year {
+  font-size: var(--ap-fs-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-app .pm-col.is-now .pm-col-year {
+  color: rgb(var(--pm-red));
+}
+
+.admin-app .pm-col-n {
+  font-size: 0.68rem;
+  color: var(--ap-muted);
+  white-space: nowrap;
+}
+
+@keyframes pm-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ——— Legende ——— */
+.admin-app .pm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: var(--ap-s-4) var(--ap-s-5) var(--ap-s-3);
+  font-size: var(--ap-fs-caption);
+  color: var(--ap-muted);
+}
+
+.admin-app .pm-legend-scale {
+  width: 120px;
+  height: 10px;
+  border-radius: var(--ap-r-pill);
+  background: linear-gradient(90deg, rgb(var(--pm-red) / 10%), rgb(var(--pm-red) / 90%));
+}
+
+.admin-app .pm-legend-max {
+  margin-left: auto;
+}
+
+/* ——— Tabelle ——— */
+.admin-app .pm-card {
+  overflow: hidden;
+}
+
+.admin-app .pm-wrap {
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--ap-hair);
+}
+
+.admin-app .ap-table.pm-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.admin-app .pm-table thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: var(--ap-head);
+}
+
+.admin-app .pm-table th,
+.admin-app .pm-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--ap-hair);
+}
+
+.admin-app .pm-table tbody tr:hover td {
+  background: var(--ap-hover);
+}
+
+.admin-app .pm-table tbody tr:hover .pm-name {
+  background: var(--ap-hover);
+}
+
+.admin-app .pm-table tr.is-inactive .pm-who-name {
+  color: var(--ap-muted);
+}
+
+/* Name: bleibt beim seitlichen Scrollen stehen */
+.admin-app .pm-table .pm-name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 13rem;
+  max-width: 16rem;
+  padding-left: var(--ap-s-5);
+  padding-right: var(--ap-s-4);
+  text-align: left;
+  background: var(--ap-surface);
+  box-shadow: 1px 0 0 var(--ap-hair);
+}
+
+.admin-app .pm-table thead .pm-name,
+.admin-app .pm-table tfoot .pm-name {
+  background: var(--ap-head);
+}
+
+.admin-app .pm-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-app .pm-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--ap-sunken);
+  color: var(--ap-ink);
+}
+
+.admin-app .pm-avatar--sponsor {
+  background: var(--ap-ink);
+  color: #fff;
+}
+
+.admin-app .pm-avatar--partner {
+  background: rgb(var(--pm-red) / 12%);
+  color: rgb(var(--pm-red));
+}
+
+.admin-app .pm-who-text {
+  display: grid;
+  min-width: 0;
+}
+
+.admin-app .pm-who-name {
+  overflow: hidden;
+  font-weight: 650;
+  color: var(--ap-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-app .pm-who:hover .pm-who-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-app .pm-who-sub {
+  overflow: hidden;
+  font-size: var(--ap-fs-caption);
+  color: var(--ap-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Jahresfelder */
+.admin-app .pm-yh {
+  min-width: 64px;
+  text-align: center !important;
+}
+
+.admin-app .pm-table .is-now {
+  background: rgb(var(--pm-red) / 3.5%);
+}
+
+.admin-app .pm-table thead .pm-yh.is-now {
+  color: rgb(var(--pm-red));
+}
+
+.admin-app .pm-cell {
+  text-align: center;
+}
+
+.admin-app .pm-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgb(var(--pm-red) / var(--a, 0.2));
+  color: rgb(120 14 18);
+  font-size: var(--ap-fs-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: transform var(--ap-dur-fast) var(--ap-ease), box-shadow var(--ap-dur-fast) var(--ap-ease);
+}
+
+.admin-app .pm-chip.is-strong {
+  color: #fff;
+}
+
+.admin-app .pm-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgb(var(--pm-red) / 60%);
+}
+
+.admin-app .pm-empty {
+  display: inline-block;
+  width: 58px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px dashed var(--ap-hair-strong);
+  opacity: 0.6;
+}
+
+/* Verlauf */
+.admin-app .pm-spark-h {
+  text-align: center;
+}
+
+.admin-app .pm-spark-c {
+  text-align: center;
+  padding-inline: 12px;
+}
+
+.admin-app .pm-spark {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.admin-app .pm-spark-area {
+  fill: rgb(var(--pm-red) / 10%);
+}
+
+.admin-app .pm-spark-line {
+  fill: none;
+  stroke: rgb(var(--pm-red));
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.admin-app .pm-spark-dot {
+  fill: rgb(var(--pm-red));
+}
+
+/* Total */
+.admin-app .pm-table .pm-total {
+  padding-right: var(--ap-s-5);
+  padding-left: var(--ap-s-4);
+  font-size: var(--ap-fs-body);
+  font-weight: 800;
+  color: var(--ap-ink);
+  white-space: nowrap;
+  box-shadow: inset 1px 0 0 var(--ap-hair);
+}
+
+.admin-app .pm-table tfoot th {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  background: var(--ap-head);
+  font-size: var(--ap-fs-label);
+  font-weight: 700;
+  color: var(--ap-ink);
+  border-bottom: 0;
+}
+
+.admin-app .pm-table tfoot .pm-sum {
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Die Karten-Ansicht für schmale Flächen gilt hier nicht: die Übersicht bleibt eine Tabelle */
+@container ap (max-width: 760px) {
+  .admin-app .ap-table.pm-table {
+    display: table;
+  }
+
+  .admin-app .pm-table thead {
+    display: table-header-group;
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    overflow: visible;
+  }
+
+  .admin-app .pm-table tbody {
+    display: table-row-group;
+  }
+
+  .admin-app .pm-table tfoot {
+    display: table-footer-group;
+  }
+
+  .admin-app .pm-table tr,
+  .admin-app .pm-table tbody tr {
+    display: table-row;
+    padding: 0;
+  }
+
+  .admin-app .pm-table th,
+  .admin-app .pm-table td,
+  .admin-app .pm-table tbody td {
+    display: table-cell;
+    min-height: 0;
+  }
+
+  .admin-app .pm-table .pm-name {
+    min-width: 10.5rem;
+    max-width: 12rem;
+    padding-left: var(--ap-s-4);
+  }
+
+  .admin-app .pm-avatar {
+    display: none;
+  }
+
+  .admin-app .pm-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ap-s-5);
+    padding: var(--ap-s-5);
+  }
+
+  .admin-app .pm-hero-facts {
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: var(--ap-s-3) var(--ap-s-5);
+  }
+
+  .admin-app .pm-cols {
+    height: 160px;
+    gap: 6px;
+  }
+
+  .admin-app .pm-col-n {
+    display: none;
+  }
+
+  .admin-app .pm-legend-max {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@container ap (min-width: 761px) and (max-width: 1100px) {
+  .admin-app .pm-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-app .pm-col-bar i,
+  .admin-app .pm-chip {
+    animation: none;
+    transition: none;
+  }
+}

@@ -4,10 +4,12 @@ import { isAdminSession } from "@/lib/admin-auth";
 import {
   GOENNER_FINANCE_START_YEAR,
   expectedAnnualChf,
+  expectedChfForYear,
   paymentsInYear,
   type GoennerMemberRow,
   type GoennerPaymentRow,
 } from "@/lib/goenner-finance";
+import { loadAmountChanges } from "@/lib/goenner-amounts";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 
 /** Zelle für Excel-CSV (Semikolon, Anführungszeichen escapen) */
@@ -45,6 +47,7 @@ export async function GET(request: Request) {
   }
 
   const allMembers = (members ?? []) as GoennerMemberRow[];
+  const changes = await loadAmountChanges(supabase);
   const yearPayments = (payments ?? []) as GoennerPaymentRow[];
 
   // Aktive Gönner + alle, die in diesem Jahr gezahlt haben
@@ -75,7 +78,7 @@ export async function GET(request: Request) {
   const lines = rows.map((m) => {
     const mine = paymentsInYear(yearPayments, m.id, year);
     const paid = mine.reduce((s, p) => s + Number(p.amount_chf || 0), 0);
-    const expected = m.active ? expectedAnnualChf(m) : 0;
+    const expected = m.active ? expectedChfForYear(m, year, changes) : 0;
     soll += expected;
     ist += paid;
     if (mine.length > 0) paidCount += 1;
@@ -85,7 +88,7 @@ export async function GET(request: Request) {
       memberCategoryLabel(m.category),
       contributionTypeLabel(m.contribution_type),
       inquiryTierLabel(m.membership_id),
-      chf(expectedAnnualChf(m)),
+      chf(expectedChfForYear(m, year, changes) || expectedAnnualChf(m)),
       chf(paid),
       mine.length > 0 ? "bezahlt" : "offen",
       mine.map((p) => p.paid_on).join(", "),

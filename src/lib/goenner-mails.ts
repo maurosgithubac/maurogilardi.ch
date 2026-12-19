@@ -1,5 +1,4 @@
 import QRCode from "qrcode";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CreateEmailOptions } from "resend";
 import { goennerMembershipTiers, inquiryTierShort, membershipPriceChf } from "@/content/goennerMemberships";
 import { readEnv } from "@/lib/env";
@@ -7,7 +6,7 @@ import { createResendClient } from "@/lib/resend";
 import { buildSwissQrPayload, readInvoiceBankConfig } from "@/lib/invoice-config";
 import { TWINT_PAYLINK_URL } from "@/lib/twint";
 
-/** Saison, für die Gönnerbeiträge gelten. Rechnungsnummern: GG-2027-0001, GG-2027-0002, … */
+/** Saison, für die Gönnerbeiträge standardmässig gelten. Rechnungsnummern vergibt lib/invoice-numbers.ts (RE-2026-0001 …). */
 export const GOENNER_INVOICE_YEAR = 2027;
 
 export type GoennerMailRow = {
@@ -52,21 +51,6 @@ export function invoicePurpose(row: Pick<GoennerMailRow, "invoice_number" | "mem
   return row.invoice_number
     ? `${row.invoice_number} · MG-${inquiryTierShort(row.membership_id)}`
     : `${tierTitle(row.membership_id)} · ${row.name.trim()}`;
-}
-
-/** Nächste freie Rechnungsnummer, z. B. GG-2027-0007. */
-export async function nextInvoiceNumber(supabase: SupabaseClient): Promise<string> {
-  const prefix = `GG-${GOENNER_INVOICE_YEAR}-`;
-  const { data } = await supabase
-    .from("goenner_inquiries")
-    .select("invoice_number")
-    .like("invoice_number", `${prefix}%`)
-    .order("invoice_number", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  const last = data?.invoice_number ? Number(String(data.invoice_number).slice(prefix.length)) : 0;
-  const next = (Number.isFinite(last) ? last : 0) + 1;
-  return `${prefix}${String(next).padStart(4, "0")}`;
 }
 
 /** Swiss-QR-Code als PNG, mit Betrag und Zahlungszweck vorausgefüllt. */

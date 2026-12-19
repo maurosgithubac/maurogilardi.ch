@@ -9,9 +9,13 @@ export type RechnungsStatus = "neu" | "bestand";
 
 export type VariantTexts = {
   subject: string;
+  /** Persönlicher Dank direkt nach «Hallo …» in der Mail */
+  thanks: string;
+  /** Ausblick nach dem Dank, z. B. «Ich freue mich, wenn du auch 2027 wieder an meiner Seite bist.» */
+  outlook: string;
   itemTitle: string;
+  /** Kurze, sachliche Einleitung im PDF. Der persönliche Dank steht nur in der Mail. */
   intro: string;
-  body: string;
   showGoennerNotice: boolean;
 };
 
@@ -35,13 +39,13 @@ export function variantTexts(params: {
   if (art === "goenner") {
     return {
       subject: `Danke für deine Unterstützung, ${first}`,
+      thanks:
+        "Ich danke dir vielmals für deine Unterstützung und dafür, dass du mich auf meinem Weg und in meiner Entwicklung begleitest. Ohne ein so unterstützendes Umfeld wäre es um einiges schwieriger, mich jedes Jahr weiterzuentwickeln. Hinter jedem Turnier stecken unzählige Stunden auf der Range, im Kraftraum und unterwegs, und zu wissen, dass Menschen wie du an mich glauben, trägt mich genau durch diese Tage. Dafür bin ich dir sehr dankbar.",
+      outlook: neu
+        ? `Ich freue mich sehr, dass du ab der Saison ${season} an meiner Seite bist.`
+        : `Ich freue mich, wenn du auch ${season} wieder an meiner Seite bist.`,
       itemTitle: `MG-Unterstützung · ${tier}`,
-      intro: neu
-        ? "Es freut mich sehr, dich in meiner Gönnervereinigung aufnehmen zu dürfen. Danke für deine Unterstützung auf meinem Weg auf die DP World Tour."
-        : `Schön, dass du auch in der Saison ${season} wieder Teil meiner Gönnervereinigung bleibst. Deine Treue bedeutet mir sehr viel, gerade in den intensiven Turnierwochen.`,
-      body: neu
-        ? "Die Rechnung als PDF ist dieser Mail angehängt. Ich freue mich, dich bald auf dem Golfplatz oder an meinem Gönnerturnier in Domat/Ems zu sehen."
-        : "Die Rechnung als PDF ist dieser Mail angehängt. Ich freue mich, dich auch in dieser Saison an meiner Seite zu haben und dich bald auf dem Golfplatz oder an meinem Gönnerturnier in Domat/Ems zu sehen.",
+      intro: `Rechnung für die Saison ${season}. Vielen Dank für deine Unterstützung.`,
       showGoennerNotice: true,
     };
   }
@@ -49,13 +53,13 @@ export function variantTexts(params: {
   if (art === "partner") {
     return {
       subject: `Zusammenarbeit ${season} · ${first}`,
+      thanks:
+        "Ich danke dir vielmals für deine Unterstützung und dafür, dass du mich auf meinem Weg und in meiner Entwicklung begleitest. Ohne Partner wie dich wäre es um einiges schwieriger, mich jedes Jahr weiterzuentwickeln und auf der Tour konkurrenzfähig zu bleiben. Viele kleine Fortschritte im Training und auf dem Platz sind nur möglich, weil ich mich auf ein starkes Umfeld verlassen kann. Dafür bin ich dir sehr dankbar.",
+      outlook: neu
+        ? `Ich freue mich sehr auf unsere Zusammenarbeit in der Saison ${season}.`
+        : `Ich freue mich, wenn du auch ${season} wieder an meiner Seite bist.`,
       itemTitle: `MG-Unterstützung · Saison ${season}`,
-      intro: neu
-        ? "Vielen Dank für dein Interesse an einer Partnerschaft mit mir. Ich freue mich sehr auf die Zusammenarbeit und darauf, gemeinsam etwas aufzubauen."
-        : "Schön, dass du mich auch in der kommenden Saison wieder unterstützt und mich auf meinem Weg begleitest. Deine Treue bedeutet mir sehr viel, gerade in den immer intensiver werdenden Turnierwochen.",
-      body: neu
-        ? "Die Rechnung als PDF ist dieser Mail angehängt. Gerne bespreche ich mit dir die Details und die Sichtbarkeit für dein Unternehmen."
-        : "Die Rechnung als PDF ist dieser Mail angehängt. Ich freue mich, dich in der kommenden Saison wieder an meiner Seite zu haben.",
+      intro: `Rechnung für die Saison ${season}. Vielen Dank für die Zusammenarbeit.`,
       showGoennerNotice: false,
     };
   }
@@ -63,11 +67,13 @@ export function variantTexts(params: {
   // Sponsoring
   return {
     subject: `Zusammenarbeit ${season} · ${first}`,
+    thanks:
+      "Ich danke dir vielmals für deine Unterstützung und dafür, dass du mich auf meinem Weg und in meiner Entwicklung begleitest. Ohne Sponsoren wie dich wäre es um einiges schwieriger, mich jedes Jahr weiterzuentwickeln. Turnierreisen, Training und Betreuung in diesem Umfang sind nur möglich, weil du an mich glaubst, und das spüre ich bei jedem Abschlag. Dafür bin ich dir sehr dankbar.",
+    outlook: neu
+      ? `Ich freue mich sehr auf eine erfolgreiche gemeinsame Saison ${season}.`
+      : `Ich freue mich, wenn du auch ${season} wieder als Sponsor an meiner Seite bist.`,
     itemTitle: `MG-Sponsoring · Saison ${season}`,
-    intro: neu
-      ? "Herzlichen Dank für dein Interesse an einem Sponsoring mit mir. Ich freue mich sehr, dass du dich für eine Zusammenarbeit entschieden hast. Dein Engagement ermöglicht es mir, meinen Weg auf die DP World Tour konsequent zu verfolgen, und ich gebe mein Bestes, damit sich die Partnerschaft für dich und dein Unternehmen lohnt."
-      : "Herzlichen Dank, dass du mich auch in der kommenden Saison als Sponsor begleitest. Deine Unterstützung ist für mich ein wichtiger Rückhalt, gerade in den immer intensiver werdenden Turnierwochen. Ich schätze unsere Zusammenarbeit sehr und freue mich auf eine weitere erfolgreiche Saison zusammen.",
-    body: "Die Rechnung als PDF ist dieser Mail angehängt. Gerne bespreche ich mit dir die Details und die Sichtbarkeit für dein Unternehmen.",
+    intro: `Rechnung für die Saison ${season}. Vielen Dank für die Zusammenarbeit.`,
     showGoennerNotice: false,
   };
 }

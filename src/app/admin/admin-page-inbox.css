@@ -725,6 +725,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.mb-chip-no {
+  font-size: var(--ap-fs-label);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-muted);
+}
+
 .mb-chip-since {
   font-size: var(--ap-fs-label);
   color: var(--ap-muted);
@@ -896,6 +903,30 @@
   transition: background-color var(--ap-dur-fast) var(--ap-ease);
 }
 
+.mb-inv .mb-pay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ap-s-1) var(--ap-s-3);
+}
+
+.mb-inv > .ap-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: var(--ap-s-2);
+}
+
+.mb-inv-no {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-ink);
+  text-decoration: none;
+}
+
+.mb-inv-no:hover {
+  text-decoration: underline;
+}
+
 .mb-pay:hover {
   background: var(--ap-hover);
 }
@@ -957,4 +988,386 @@
 .ib-row:has(.ib-pop),
 .ib-row:has([aria-expanded="true"]) {
   z-index: 20;
+}
+
+/* ——— Gönnerliste: Auswahl und Rechnungs-Entwürfe ——— */
+
+.mb-select,
+.mb-select-gap {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 var(--ap-s-2) 0 0;
+  vertical-align: -3px;
+}
+
+.mb-select {
+  accent-color: var(--ap-ink);
+  cursor: pointer;
+}
+
+.mb-select-gap {
+  display: inline-block;
+}
+
+.mb-table tr.is-selected td {
+  background: var(--ap-hover);
+}
+
+.mb-inv-btn {
+  gap: 4px;
+}
+
+.mb-batch {
+  position: sticky;
+  bottom: calc(var(--ap-s-3) + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ap-s-2) var(--ap-s-4);
+  margin-top: var(--ap-s-3);
+  padding: var(--ap-s-3) var(--ap-s-4);
+  border-radius: var(--ap-r-lg);
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  box-shadow: var(--ap-sh-2);
+}
+
+.mb-batch-count {
+  font-size: var(--ap-fs-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-batch-max {
+  opacity: 0.6;
+}
+
+.mb-batch-actions {
+  display: flex;
+  gap: var(--ap-s-2);
+}
+
+.mb-batch .ap-btn--ghost {
+  color: var(--ap-surface);
+}
+
+.mb-batch .ap-btn--primary {
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+}
+
+@media (max-width: 719px) {
+  .mb-inv-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .mb-batch {
+    left: 0;
+    right: 0;
+  }
+
+  .mb-batch-actions {
+    width: 100%;
+  }
+
+  .mb-batch-actions .ap-btn--primary {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* Rechnungs-Dialog */
+.iv-dialog-names {
+  margin: 0;
+  font-size: var(--ap-fs-label);
+  color: var(--ap-muted);
+  text-wrap: pretty;
+}
+
+.iv-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ap-s-2);
+  padding: var(--ap-s-3) var(--ap-s-4);
+  border-radius: var(--ap-r-lg);
+  background: var(--ap-sunken);
+  font-size: var(--ap-fs-label);
+  color: var(--ap-ink);
+}
+
+.ap-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ap-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ——— Kontaktseite: Sonderfälle ——— */
+.mb-special {
+  display: grid;
+  gap: var(--ap-s-3);
+}
+
+.mb-special-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ap-s-2);
+  padding: 0 var(--ap-s-5) var(--ap-s-4);
+}
+
+.mb-special-btn {
+  display: grid;
+  gap: 2px;
+  padding: var(--ap-s-3);
+  border: 1px solid var(--ap-hair);
+  border-radius: var(--ap-r);
+  background: var(--ap-surface);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--ap-dur-fast) var(--ap-ease), border-color var(--ap-dur-fast) var(--ap-ease);
+}
+
+.mb-special-btn:hover {
+  background: var(--ap-hover);
+}
+
+.mb-special-btn[aria-expanded="true"] {
+  border-color: var(--ap-ink);
+}
+
+.mb-special-title {
+  font-weight: 650;
+  color: var(--ap-ink);
+}
+
+.mb-special-sub {
+  font-size: var(--ap-fs-label);
+  color: var(--ap-muted);
+}
+
+.mb-special-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ap-s-3);
+  align-items: end;
+  padding: 0 var(--ap-s-5) var(--ap-s-4);
+}
+
+.mb-special-form > .ap-btn,
+.mb-special-form > .ap-hint {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.mb-special-list {
+  display: grid;
+  gap: var(--ap-s-2);
+  margin: 0;
+  padding: 0 var(--ap-s-5);
+  list-style: none;
+  font-size: var(--ap-fs-body);
+}
+
+.mb-special-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ap-s-3);
+}
+
+.mb-special-done {
+  margin: 0 var(--ap-s-5) var(--ap-s-4);
+  font-size: var(--ap-fs-label);
+  color: var(--ap-ok, #1d7a3e);
+}
+
+.mb-special > .ap-banner {
+  margin: 0 var(--ap-s-5) var(--ap-s-4);
+}
+
+.mb-pay-season {
+  font-weight: 650;
+  color: var(--ap-ink);
+}
+
+@media (max-width: 480px) {
+  .mb-special-grid,
+  .mb-special-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ——— Etiketten-Dialog: Bogen mit 21 Feldern (3 × 7) ——— */
+.lb-sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: min(240px, 100%);
+  padding: 8px;
+  border: 1px solid var(--ap-hair);
+  border-radius: var(--ap-r);
+  background: var(--ap-sunken);
+}
+
+.lb-slot {
+  height: 26px;
+  border: 1px solid var(--ap-hair);
+  border-radius: 4px;
+  background: var(--ap-surface);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-muted);
+  cursor: pointer;
+}
+
+.lb-slot.is-used {
+  background: var(--ap-hair);
+  color: transparent;
+}
+
+.lb-slot.is-start {
+  border-color: var(--ap-ink);
+  background: var(--ap-ink);
+  color: var(--ap-surface);
+  font-weight: 700;
+}
+
+/* ——— Gönnerliste: sauber in jeder Breite ——— */
+
+/* Auswahlfeld, Name und Kategorie in einer Zeile; Unterzeilen bündig unter dem Namen */
+.mb-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--ap-s-2);
+  min-width: 0;
+}
+
+.mb-name-line .mb-select {
+  margin: 0 2px 0 0;
+}
+
+.mb-table .mb-name-line .ap-cat,
+.mb-table .mb-name-line .ap-tag-muted {
+  margin-left: 0;
+}
+
+.ap-table.mb-table tbody td.ap-cell-name > .mb-sub,
+.ap-table.mb-table tbody td.ap-cell-name > .mb-contact {
+  padding-left: 26px;
+}
+
+/* Etwas engere Zellen, damit alle Spalten samt Aktionen in die Karte passen */
+.ap-table.mb-table thead th,
+.ap-table.mb-table tbody td {
+  padding-inline: 0.6rem;
+}
+
+.ap-table.mb-table thead th:first-child,
+.ap-table.mb-table tbody td:first-child {
+  padding-left: 1rem;
+}
+
+.ap-table.mb-table thead th:first-child .ap-sort {
+  margin-left: 26px;
+}
+
+.mb-table td.ap-num,
+.mb-table td[data-label="Stufe"] {
+  white-space: nowrap;
+}
+
+/* Website: nur der Schalter, der Text steht im Tooltip */
+.mb-wall-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mb-table th:nth-child(n) {
+  width: auto;
+}
+
+/* «Rechnung» als Icon, Text erst bei viel Platz */
+.mb-inv-btn {
+  padding-inline: 0.5rem;
+}
+
+.mb-inv-btn span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (min-width: 1600px) {
+  .mb-inv-btn span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
+}
+
+/* Laptop: «Leistung» ausblenden (steht auf der Kontaktseite) */
+@container ap (max-width: 1100px) {
+  .mb-table .mb-col-contrib {
+    display: none;
+  }
+}
+
+/* Tablet: auch «Jahresbetrag» ausblenden, Status und Total bleiben */
+@container ap (max-width: 980px) {
+  .mb-table .mb-col-amount {
+    display: none;
+  }
+}
+
+/* Karten-Ansicht (schmal) */
+@container ap (max-width: 760px) {
+  .mb-table .mb-col-amount {
+    display: flex;
+  }
+
+  .ap-table.mb-table tbody td:first-child {
+    padding-left: 0;
+    /* Platz für die Knöpfe oben rechts (Rechnung, …) */
+    padding-right: 5.5rem;
+  }
+
+  /* Aktionen oben rechts in der Karte, ohne Innenabstand der Tabellenzelle */
+  .ap-table.mb-table tbody td.ap-col-actions {
+    padding: 0;
+    right: 0.75rem;
+    width: auto;
+  }
+
+  .mb-table .mb-col-contrib {
+    display: flex;
+  }
+
+  .mb-wall-text {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
 }

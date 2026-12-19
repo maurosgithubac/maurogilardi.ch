@@ -26,12 +26,17 @@ const tierTitle = (id: string) => adminMembershipOptions.find((o) => o.id === id
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 const stagger = (n: number) => ({ "--i": n }) as React.CSSProperties;
 
+/** Betrag ohne «CHF» (steht im Spaltenkopf), gerundet: 13000 → «13’000» */
+function plain(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’");
+}
+
 export function FinanceCockpit({ data, year }: { data: FinanceData; year: number }) {
   const current = new Date().getFullYear();
   const years = financeYears();
   const [cat, setCat] = useState<CategoryFilter>("all");
 
-  const ledger = useMemo(() => buildLedger(data.members, data.payments, new Map(data.invoices)), [data]);
+  const ledger = useMemo(() => buildLedger(data.members, data.payments, new Map(data.invoices), new Date(), data.changes), [data]);
   const summary = useMemo(() => summarizeYears(ledger), [ledger]);
   const ys = summary.find((s) => s.year === year) ?? { year, soll: 0, ist: 0, paidCount: 0, owingCount: 0 };
   const flow = useMemo(() => monthFlow(year, data.payments, data.prizes, data.budget), [year, data]);
@@ -211,7 +216,7 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
             <Link href="/admin/finanzen/kontakte" className="fin-link">Kontakte <IconArrowRight size={14} /></Link>
           </header>
           <table className="fin-cat">
-            <thead><tr><th>Kategorie / Stufe</th><th className="ap-num">Anz.</th><th className="ap-num">Soll</th><th className="ap-num">Bezahlt</th></tr></thead>
+            <thead><tr><th>Kategorie / Stufe</th><th className="ap-num fin-cat-count">Anz.</th><th className="ap-num">Soll CHF</th><th className="ap-num">Bezahlt CHF</th></tr></thead>
             <tbody>
               {groups.map((g, i) => (
                 <tr key={g.key} className={i === 0 || groups[i - 1].cat !== g.cat ? "is-first" : ""}>
@@ -219,9 +224,9 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
                     {i === 0 || groups[i - 1].cat !== g.cat ? <span className="fin-cat-name">{CAT[g.cat]}</span> : null}
                     <Link href={`/admin/finanzen/kontakte?bereich=${g.cat}${year !== current ? `&year=${year}` : ""}`}>{g.tier}</Link>
                   </td>
-                  <td className="ap-num">{g.count}</td>
-                  <td className="ap-num">{g.soll > 0 ? chfCompact(g.soll) : "—"}</td>
-                  <td className={`ap-num${g.soll > 0 && g.ist < g.soll ? " fin-warn" : ""}`}>{chfCompact(Math.round(g.ist))}</td>
+                  <td className="ap-num fin-cat-count">{g.count}</td>
+                  <td className="ap-num">{g.soll > 0 ? plain(g.soll) : "—"}</td>
+                  <td className={`ap-num${g.soll > 0 && g.ist < g.soll ? " fin-warn" : ""}`}>{plain(g.ist)}</td>
                 </tr>
               ))}
             </tbody>
@@ -300,7 +305,7 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
           <div className="ap-table-wrap">
             <table className="ap-table fin-table">
               <thead>
-                <tr><th>Kontakt</th><th>Stufe</th><th className="ap-num">Soll</th><th className="ap-num">Bezahlt</th><th className="ap-num">Offen</th><th>Stand</th><th>Letzte Zahlung</th><th aria-label="Öffnen" /></tr>
+                <tr><th>Kontakt</th><th className="fin-col-tier">Stufe</th><th className="ap-num fin-col-detail">Soll</th><th className="ap-num fin-col-detail">Bezahlt</th><th className="ap-num">Offen</th><th>Stand</th><th className="fin-col-last">Letzte Zahlung</th><th aria-label="Öffnen" /></tr>
               </thead>
               <tbody>
                 {openShown.map(({ r, c }) => {
@@ -309,12 +314,12 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
                   return (
                     <tr key={r.member.id}>
                       <td><Link href={`/admin/goenner/${r.member.id}`} className="ap-row-title">{r.member.name}</Link>{r.member.organization ? <span className="ap-row-sub">{r.member.organization}</span> : null}</td>
-                      <td>{tierTitle(r.member.membership_id)}</td>
-                      <td className="ap-num">{chf(c.soll)}</td>
-                      <td className="ap-num">{c.ist > 0 ? chf(c.ist) : "—"}</td>
+                      <td className="fin-col-tier">{tierTitle(r.member.membership_id)}</td>
+                      <td className="ap-num fin-col-detail">{chf(c.soll)}</td>
+                      <td className="ap-num fin-col-detail">{c.ist > 0 ? chf(c.ist) : "—"}</td>
                       <td className="ap-num fin-strong">{chf(c.soll - c.ist)}</td>
                       <td><span className={`ap-pill ap-pill--${c.state === "partial" ? "warn" : stage.tone}`}>{c.state === "partial" ? "teilbezahlt" : stage.label}</span>{since != null ? <span className="ap-row-sub">seit {since} Tagen</span> : null}</td>
-                      <td>{r.lastPaid ? dateCh(r.lastPaid) : "noch nie"}</td>
+                      <td className="fin-col-last fin-nowrap">{r.lastPaid ? dateCh(r.lastPaid) : "noch nie"}</td>
                       <td><Link href={`/admin/goenner/${r.member.id}`} className="ap-icon-btn" aria-label={`${r.member.name} öffnen`}><IconArrowRight size={16} /></Link></td>
                     </tr>
                   );
@@ -361,7 +366,7 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
               ))}
             </ul>
           )}
-          <Link href="/admin/finanzen/matrix?status=arrears" className="fin-link">Alle in der Matrix <IconArrowRight size={14} /></Link>
+          <Link href="/admin/finanzen/kontakte?status=open" className="fin-link">Alle offenen Kontakte <IconArrowRight size={14} /></Link>
         </section>
 
         {/* Letzte Zahlungen */}
@@ -378,7 +383,7 @@ export function FinanceCockpit({ data, year }: { data: FinanceData; year: number
           </ul>
           <div className="fin-links">
             <Link href="/admin/finanzen/zahlungen" className="fin-link"><IconDownload size={14} /> Alle Zahlungen und Export</Link>
-            <Link href="/admin/finanzen/matrix" className="fin-link"><IconUsers size={14} /> Gönner-Matrix</Link>
+            <Link href="/admin/finanzen/matrix" className="fin-link"><IconUsers size={14} /> Zahlungen pro Kontakt</Link>
           </div>
         </section>
       </div>

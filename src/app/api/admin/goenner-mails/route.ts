@@ -3,7 +3,6 @@ import { isAdminSession } from "@/lib/admin-auth";
 import { expectedAnnualChf, type GoennerMemberRow } from "@/lib/goenner-finance";
 import {
   mailAmountChf,
-  nextInvoiceNumber,
   sendInvoiceMail,
   sendReceiptMail,
   type GoennerMailRow,

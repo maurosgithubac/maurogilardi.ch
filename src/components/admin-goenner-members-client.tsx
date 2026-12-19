@@ -1,6 +1,7 @@
 "use client";
 
-import { AdminRechnungDialog, artLabelOf } from "@/components/admin-rechnung-dialog";
+import { AdminRechnungDialog, artLabelOf, detectStatus } from "@/components/admin-rechnung-dialog";
+import { LabelsDialog } from "@/components/admin/labels-dialog";
 import { openInvoiceMail, seasonOptions } from "@/lib/admin-invoice-mail";
 import Link from "next/link";
 import { useMemo, useState, useTransition, type FormEvent } from "react";
@@ -16,7 +17,8 @@ import {
 } from "@/content/goennerMemberships";
 import {
   GOENNER_FINANCE_START_YEAR,
-  expectedAnnualChf,
+  expectedChfForYear,
+  type GoennerAmountChange,
   paidOnForYear,
   paymentsInYear,
   withMemberTotals,
@@ -26,6 +28,7 @@ import {
 import {
   IconArrowRight,
   IconCheck,
+  IconFile,
   IconMail,
   IconPlus,
   IconSearch,
@@ -48,6 +51,8 @@ import {
 type Props = {
   members: GoennerMemberRow[];
   payments: GoennerPaymentRow[];
+  /** Betragswechsel ab einem Jahr (Migration 034) */
+  changes?: GoennerAmountChange[];
   /** Saison, für die Status und Beträge gelten (von der Übersicht gesteuert) */
   year: number;
   initialStatus?: StatusFilter;
@@ -57,6 +62,9 @@ type Props = {
 export type StatusFilter = "all" | "open" | "paid";
 type SortKey = "name" | "tier" | "contribution" | "amount" | "status" | "total";
 type SortState = { key: SortKey; dir: "asc" | "desc" };
+
+/** Höchstens so viele Rechnungs-Entwürfe auf einmal */
+const MAX_BATCH = 10;
 
 const tierOrder = new Map(adminMembershipOptions.map((t, i) => [t.id, i]));
 
@@ -68,7 +76,7 @@ function statusRank(m: { isPaid: boolean; billable: boolean; active: boolean }) 
 }
 
 /** Liste aller Gönner, Sponsoren und Partner: Suche, Filter, Sortierung. Teil der Übersicht. */
-export function AdminGoennerMembersClient({ members, payments, year, initialStatus, initialCategory }: Props) {
+export function AdminGoennerMembersClient({ members, payments, changes = [], year, initialStatus, initialCategory }: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const currentYear = new Date().getFullYear();
@@ -81,7 +89,10 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
   const [showAdd, setShowAdd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [rechnungFor, setRechnungFor] = useState<GoennerMemberRow | null>(null);
+  const [rechnungFor, setRechnungFor] = useState<GoennerMemberRow[] | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [labelsFor, setLabelsFor] = useState<string[] | null>(null);
+  const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [wallOverride, setWallOverride] = useState<Record<string, boolean>>({});
@@ -91,7 +102,8 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
       members
         .map((m) => {
           const inYear = paymentsInYear(payments, m.id, year);
-          const expected = expectedAnnualChf(m);
+          // Soll für das gewählte Jahr: 0 vor dem Eintritt, Betragswechsel erst ab ihrem Jahr
+          const expected = expectedChfForYear(m, year, changes);
           return {
             ...withMemberTotals(m, payments),
             cat: categoryOf(m),
@@ -103,8 +115,15 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
           };
         })
         .sort((a, b) => a.name.localeCompare(b.name, "de-CH")),
-    [members, payments, year],
+    [members, payments, changes, year],
   );
+
+  // Erstes Jahr mit Zahlung je Kontakt: daraus «neu» oder «bestehend» für den Rechnungstext
+  const firstPaidYear = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of payments) map.set(p.member_id, Math.min(map.get(p.member_id) ?? p.year, p.year));
+    return map;
+  }, [payments]);
 
   // Basis für Bereichs-Zähler: Suche, Stufe, Aktiv — aber noch ohne Bereich/Status
   const searchBase = useMemo(() => {
@@ -115,6 +134,7 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
       if (!q) return true;
       return [
         m.name,
+        m.customer_no ? String(m.customer_no) : "",
         m.organization || "",
         m.email || "",
         m.phone || "",
@@ -179,12 +199,12 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
     );
   }
 
-  function sortHeader(key: SortKey, label: string, align?: "end") {
+  function sortHeader(key: SortKey, label: string, align?: "end", extraClass?: string) {
     const active = sort.key === key;
     return (
       <th
         scope="col"
-        className={align === "end" ? "ap-num" : undefined}
+        className={[align === "end" ? "ap-num" : "", extraClass ?? ""].filter(Boolean).join(" ") || undefined}
         aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
       >
         <button type="button" className={`ap-sort${active ? " is-active" : ""}`} onClick={() => toggleSort(key)}>
@@ -350,6 +370,51 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
     }
   }
 
+  /** Rechnung nur für Kontakte mit Betrag und E-Mail */
+  function canInvoice(m: GoennerMemberRow & { billable: boolean }) {
+    return m.active && m.billable && Boolean(m.email?.includes("@"));
+  }
+
+  // Aus der Auswahl: wer eine Rechnung bekommen kann
+  const invoiceable = enriched.filter((m) => selected.includes(m.id) && canInvoice(m));
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  /** Offene der aktuellen Ansicht auswählen (für Rechnungen höchstens MAX_BATCH) */
+  function selectOpen() {
+    const ids = visible.filter((m) => canInvoice(m) && m.active && !m.isPaid).map((m) => m.id);
+    setSelected(ids.slice(0, MAX_BATCH));
+    if (ids.length > MAX_BATCH) setNotice(`${MAX_BATCH} von ${ids.length} offenen ausgewählt (Rechnungen höchstens ${MAX_BATCH} auf einmal). Danach die nächsten wählen.`);
+  }
+
+  /** Mehrere Entwürfe nacheinander laden: je eine .eml pro Kontakt, «neu/bestehend» pro Kontakt erkannt */
+  async function createDrafts(list: GoennerMemberRow[], season: number) {
+    setError(null);
+    setNotice(null);
+    setBatch({ done: 0, total: list.length });
+    const failed: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      const status = detectStatus(firstPaidYear.get(m.id) ?? null, season);
+      try {
+        await openInvoiceMail({ mailUrl: `/api/admin/goenner-members/${m.id}/invoice-eml?year=${season}&status=${status}` });
+      } catch (e) {
+        failed.push(`${m.name} (${e instanceof Error ? e.message : "Fehler"})`);
+      }
+      setBatch({ done: i + 1, total: list.length });
+      // kurze Pause, damit der Browser jeden Download einzeln annimmt
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    setBatch(null);
+    setSelected([]);
+    const ok = list.length - failed.length;
+    setNotice(`${ok} Rechnungs-Entwürfe heruntergeladen. Jede Datei mit Doppelklick öffnen, prüfen, senden.`);
+    if (failed.length) setError(`Nicht erstellt: ${failed.join("; ")}`);
+    startTransition(() => router.refresh());
+  }
+
   function mailItems(m: GoennerMemberRow & { billable: boolean }): RowMenuItem[] {
     if (!m.billable || !m.email?.includes("@")) return [];
     return (["twint"] as const).map((type) => ({
@@ -359,18 +424,6 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
       disabled: busyId === m.id,
       onSelect: () => void openOutlookDraft(m, type),
     }));
-  }
-
-  function invoicePdfItems(m: GoennerMemberRow): RowMenuItem[] {
-    return [
-      {
-        kind: "action" as const,
-        label: "Rechnung (Mail-Entwurf)",
-        icon: <IconMail size={14} />,
-        disabled: busyId === m.id,
-        onSelect: () => setRechnungFor(m),
-      },
-    ];
   }
 
   async function onAdd(event: FormEvent<HTMLFormElement>) {
@@ -432,16 +485,25 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
     <section id="liste" className="ap-section" aria-labelledby="liste-heading">
       <AdminRechnungDialog
         open={rechnungFor !== null}
-        name={rechnungFor?.name ?? ""}
-        artLabel={rechnungFor ? artLabelOf(rechnungFor) : ""}
-        busy={busyId !== null}
+        names={(rechnungFor ?? []).map((m) => m.name)}
+        artLabel={
+          rechnungFor && rechnungFor.length > 1
+            ? "Rechnungs-Entwürfe"
+            : rechnungFor?.[0]
+              ? artLabelOf(rechnungFor[0])
+              : ""
+        }
+        firstPaidYear={rechnungFor?.length === 1 ? (firstPaidYear.get(rechnungFor[0].id) ?? null) : null}
+        busy={busyId !== null || batch !== null}
         onClose={() => setRechnungFor(null)}
         onConfirm={({ status, season }) => {
-          const m = rechnungFor;
+          const list = rechnungFor ?? [];
           setRechnungFor(null);
-          if (m) void openOutlookDraft(m, "invoice", season, status);
+          if (list.length === 1) void openOutlookDraft(list[0], "invoice", season, status === "bestand" ? "bestand" : "neu");
+          else if (list.length > 1) void createDrafts(list, season);
         }}
       />
+      <LabelsDialog open={labelsFor !== null} ids={labelsFor ?? []} onClose={() => setLabelsFor(null)} />
       <div className="mb-head">
         <div className="mb-head-text">
           <h2 id="liste-heading" className="mb-title">
@@ -655,6 +717,12 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
             <input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} />
             <span>Nur aktive</span>
           </label>
+          <button type="button" className="ap-btn ap-btn--ghost ap-btn--sm" onClick={selectOpen} disabled={batch !== null}>
+            Offene auswählen
+          </button>
+          <button type="button" className="ap-btn ap-btn--ghost ap-btn--sm" onClick={() => setSelected(visible.map((m) => m.id))} disabled={batch !== null}>
+            Alle auswählen
+          </button>
         </div>
       </div>
 
@@ -667,8 +735,8 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
             <tr>
               {sortHeader("name", "Name")}
               {sortHeader("tier", "Stufe")}
-              {sortHeader("contribution", "Leistung")}
-              {sortHeader("amount", "Jahresbetrag", "end")}
+              {sortHeader("contribution", "Leistung", undefined, "mb-col-contrib")}
+              {sortHeader("amount", "Jahresbetrag", "end", "mb-col-amount")}
               {sortHeader("status", `Status ${year}`)}
               {sortHeader("total", "Total", "end")}
               {wallReady ? <th scope="col">Website</th> : null}
@@ -702,17 +770,30 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
               </tr>
             ) : (
               visible.map((m) => (
-                <tr key={m.id} className={m.active ? undefined : "is-inactive"}>
+                <tr
+                  key={m.id}
+                  className={[m.active ? "" : "is-inactive", selected.includes(m.id) ? "is-selected" : ""].filter(Boolean).join(" ") || undefined}
+                >
                   <td className="ap-cell-name">
-                    <Link href={`/admin/goenner/${m.id}`} className="ap-row-title">
-                      {m.name}
-                    </Link>
-                    {category === "all" && m.cat !== "goenner" ? (
-                      <span className={`ap-cat ap-cat--${m.cat}`}>{memberCategoryLabel(m.cat)}</span>
-                    ) : null}
-                    {!m.active ? <span className="ap-tag-muted">inaktiv</span> : null}
-                    {m.organization || m.member_since ? (
+                    <span className="mb-name-line">
+                      <input
+                        type="checkbox"
+                        className="mb-select"
+                        checked={selected.includes(m.id)}
+                        onChange={() => toggleSelect(m.id)}
+                        aria-label={`${m.name} auswählen`}
+                      />
+                      <Link href={`/admin/goenner/${m.id}`} className="ap-row-title">
+                        {m.name}
+                      </Link>
+                      {category === "all" && m.cat !== "goenner" ? (
+                        <span className={`ap-cat ap-cat--${m.cat}`}>{memberCategoryLabel(m.cat)}</span>
+                      ) : null}
+                      {!m.active ? <span className="ap-tag-muted">inaktiv</span> : null}
+                    </span>
+                    {m.customer_no || m.organization || m.member_since ? (
                       <span className="mb-sub">
+                        {m.customer_no ? <span>Kd. {m.customer_no}</span> : null}
                         {m.organization ? <span>{m.organization}</span> : null}
                         {m.member_since ? <span>seit {m.member_since.slice(0, 4)}</span> : null}
                       </span>
@@ -726,10 +807,10 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
                   <td data-label="Stufe">
                     <TierTag id={m.membership_id}>{inquiryTierShort(m.membership_id)}</TierTag>
                   </td>
-                  <td data-label="Leistung">
+                  <td data-label="Leistung" className="mb-col-contrib">
                     <ContributionTag id={m.contribution_type}>{contributionTypeLabel(m.contribution_type)}</ContributionTag>
                   </td>
-                  <td className="ap-num" data-label="Jahresbetrag">
+                  <td className="ap-num mb-col-amount" data-label="Jahresbetrag">
                     {m.billable ? chf(m.expected) : <span className="ap-dim" title="Kein fixer Betrag">—</span>}
                   </td>
                   <td data-label={`Status ${year}`}>
@@ -759,27 +840,29 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
                         type="button"
                         className={`mb-wall${wallOn(m) ? " is-on" : ""}`}
                         aria-pressed={wallOn(m)}
+                        title={wallOn(m) ? "Auf der Website sichtbar" : "Auf der Website ausgeblendet"}
                         aria-label={`${m.name}: ${wallOn(m) ? "auf der Website gezeigt" : "auf der Website ausgeblendet"}`}
                         disabled={busyId === m.id}
                         onClick={() => void toggleWall(m)}
                       >
                         <span className="mb-wall-track" aria-hidden="true" />
-                        {wallOn(m) ? "Sichtbar" : "Ausgeblendet"}
+                        <span className="mb-wall-text">{wallOn(m) ? "Sichtbar" : "Ausgeblendet"}</span>
                       </button>
                     </td>
                   ) : null}
                   <td className="ap-col-actions">
                     <div className="ap-row-actions">
-                      {!m.isPaid && m.active && m.billable ? (
+                      {canInvoice(m) ? (
                         <button
                           type="button"
-                          className="ap-btn ap-btn--secondary ap-btn--sm ap-btn--pay"
-                          disabled={busyId === m.id}
-                          onClick={() => void markPaid(m)}
-                          aria-label={`${m.name}: Bezahlt ${year} erfassen`}
+                          className="ap-btn ap-btn--ghost ap-btn--sm mb-inv-btn"
+                          disabled={busyId === m.id || batch !== null}
+                          onClick={() => setRechnungFor([m])}
+                          aria-label={`${m.name}: Rechnung als Mail-Entwurf`}
+                          title="Rechnung als Mail-Entwurf"
                         >
-                          <IconCheck size={14} />
-                          {busyId === m.id ? "…" : "Bezahlt"}
+                          <IconMail size={14} />
+                          <span>Rechnung</span>
                         </button>
                       ) : null}
                       <AdminRowMenu
@@ -791,8 +874,18 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
                             href: `/admin/goenner/${m.id}`,
                             icon: <IconArrowRight size={14} />,
                           },
+                          ...(!m.isPaid && m.active && m.billable
+                            ? [
+                                {
+                                  kind: "action" as const,
+                                  label: `Als bezahlt markieren (${year})`,
+                                  icon: <IconCheck size={14} />,
+                                  disabled: busyId === m.id,
+                                  onSelect: () => void markPaid(m),
+                                },
+                              ]
+                            : []),
                           ...mailItems(m),
-                          ...invoicePdfItems(m),
                           {
                             kind: "action",
                             label: "Kontakt exportieren (vCard)",
@@ -827,6 +920,49 @@ export function AdminGoennerMembersClient({ members, payments, year, initialStat
           </tbody>
         </table>
       </div>
+
+      {selected.length > 0 || batch ? (
+        <div className="mb-batch" role="region" aria-label="Auswahl für Rechnungs-Entwürfe">
+          <span className="mb-batch-count">
+            {batch ? (
+              <>Erstelle {Math.min(batch.done + 1, batch.total)} von {batch.total}…</>
+            ) : (
+              <>
+                <strong>{selected.length}</strong> ausgewählt
+              </>
+            )}
+          </span>
+          <div className="mb-batch-actions">
+            <button type="button" className="ap-btn ap-btn--ghost ap-btn--sm" onClick={() => setSelected([])} disabled={batch !== null}>
+              Aufheben
+            </button>
+            <button type="button" className="ap-btn ap-btn--ghost ap-btn--sm" disabled={batch !== null} onClick={() => setLabelsFor(selected)}>
+              <IconFile size={14} />
+              Etiketten
+            </button>
+            <button
+              type="button"
+              className="ap-btn ap-btn--primary ap-btn--sm"
+              disabled={batch !== null || invoiceable.length === 0 || invoiceable.length > MAX_BATCH}
+              title={
+                invoiceable.length > MAX_BATCH
+                  ? `Rechnungen höchstens ${MAX_BATCH} auf einmal`
+                  : invoiceable.length < selected.length
+                    ? "Nur aktive Kontakte mit Betrag und E-Mail bekommen eine Rechnung"
+                    : undefined
+              }
+              onClick={() => setRechnungFor(invoiceable)}
+            >
+              <IconMail size={14} />
+              {invoiceable.length > MAX_BATCH
+                ? `Rechnungen: max. ${MAX_BATCH}`
+                : invoiceable.length === 1
+                  ? "Rechnungs-Entwurf"
+                  : `${invoiceable.length} Rechnungs-Entwürfe`}
+            </button>
+          </div>
+        </div>
+      ) : null}
       <p className="ap-footnote">
         Rechnungs- und TWINT-Mails sendest du über «…» pro Person — sonst versendet diese Liste nichts. «Bezahlt {year}» verbucht den
         Jahresbetrag mit Datum {year === currentYear ? "heute" : `31.12.${year}`}.

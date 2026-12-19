@@ -56,6 +56,7 @@ function toVcard(c: ContactRow): string {
   const given = space > 0 ? name.slice(0, space) : name;
   const family = space > 0 ? name.slice(space + 1) : "";
   const note = [
+    c.customer_no ? `Kundennummer: ${c.customer_no}` : "",
     `Kategorie: ${memberCategoryLabel(c.category)}`,
     `Stufe: ${inquiryTierLabel(c.membership_id)}`,
     `Leistung: ${contributionTypeLabel(c.contribution_type)}`,
@@ -87,6 +88,7 @@ function toVcard(c: ContactRow): string {
 
 function toCsv(rows: ContactRow[]): string {
   const header = [
+    "Kundennummer",
     "Name",
     "Organisation",
     "Kategorie",
@@ -110,6 +112,7 @@ function toCsv(rows: ContactRow[]): string {
   ];
   const lines = rows.map((c) =>
     [
+      c.customer_no ?? "",
       c.name,
       c.organization,
       memberCategoryLabel(c.category),

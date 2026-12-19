@@ -27,6 +27,8 @@ export type GoennerMemberRow = {
   /** Name im öffentlichen Laufband. Fehlt, solange Migration 022 nicht gelaufen ist. */
   wall_visible?: boolean;
   inquiry_id: string | null;
+  /** Feste Kundennummer ab 1001 (Migration 033) */
+  customer_no?: number | null;
   created_at: string;
   updated_at: string;
 };
@@ -65,6 +67,39 @@ export function expectedAnnualChf(
   // Individuelle Vereinbarungen ohne festen Betrag: kein Listenpreis unterstellen
   if (["sponsoring", "unterstuetzung", "partner"].includes(member.membership_id)) return 0;
   return membershipPriceChf(member.membership_id);
+}
+
+/** «Ab 2027 gebe ich 1000»: Betrag gilt ab from_year (Migration 034). */
+export type GoennerAmountChange = {
+  id: string;
+  member_id: string;
+  from_year: number;
+  amount_chf: number;
+  note: string | null;
+};
+
+/** Jahr, ab dem ein Kontakt dabei ist (aus «Mitglied seit»), sonst null */
+export function startYearOf(member: Pick<GoennerMemberRow, "member_since">): number | null {
+  return member.member_since ? Number(member.member_since.slice(0, 4)) : null;
+}
+
+/**
+ * Soll für ein bestimmtes Jahr: 0 vor dem Eintritt, sonst der zuletzt gültige Betragswechsel,
+ * sonst der Jahresbetrag. So verändert ein Wechsel ab 2027 die Vorjahre in der Matrix nicht.
+ */
+export function expectedChfForYear(
+  member: Pick<GoennerMemberRow, "id" | "annual_amount_chf" | "membership_id" | "contribution_type" | "member_since">,
+  year: number,
+  changes: Pick<GoennerAmountChange, "member_id" | "from_year" | "amount_chf">[] = [],
+): number {
+  const start = startYearOf(member);
+  if (start != null && year < start) return 0;
+  if (member.contribution_type === "material") return 0;
+  const change = changes
+    .filter((c) => c.member_id === member.id && c.from_year <= year)
+    .sort((a, b) => b.from_year - a.from_year)[0];
+  if (change) return Number(change.amount_chf);
+  return expectedAnnualChf(member);
 }
 
 /** Bezahlt = mindestens eine Zahlung mit Datum im betreffenden Kalenderjahr */

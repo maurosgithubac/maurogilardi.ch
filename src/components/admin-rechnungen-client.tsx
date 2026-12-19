@@ -35,16 +35,21 @@ export function AdminRechnungenClient({
   members,
   contacts,
   contactsMissing,
+  nextNumber,
 }: {
   members: RecipientOption[];
   contacts: RecipientOption[];
   contactsMissing: boolean;
+  /** Nächste freie Rechnungsnummer (Vorschau, wird erst beim PDF vergeben) */
+  nextNumber: string;
 }) {
   const router = useRouter();
   const [source, setSource] = useState<Source>("members");
   const [recipientKey, setRecipientKey] = useState<string>("");
   const [title, setTitle] = useState("Rechnung");
-  const [invoiceNumber, setInvoiceNumber] = useState(`RG-${new Date().getFullYear()}-001`);
+  // Leer = automatisch: Die Nummer wird beim Erstellen des PDFs fortlaufend vergeben.
+  const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [assigned, setAssigned] = useState(false);
   const [invoiceDate, setInvoiceDate] = useState(todayCh());
   const [dueDate, setDueDate] = useState("");
   const [items, setItems] = useState<{ description: string; qty: string; unit: string; price: string }[]>([{ description: "", qty: "1", unit: "Stk.", price: "" }]);
@@ -68,13 +73,21 @@ export function AdminRechnungenClient({
     return () => ro.disconnect();
   }, []);
 
+  // Anderer Empfänger = neue Rechnung: eine vergebene Nummer nicht weiterverwenden
+  useEffect(() => {
+    if (!assigned) return;
+    setInvoiceNumber("");
+    setAssigned(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recipientKey, source]);
+
   const list = source === "members" ? members : contacts;
   const recipient = list.find((r) => r.key === recipientKey) ?? null;
 
   const payload = useMemo(
     () => ({
       title,
-      invoiceNumber,
+      invoiceNumber: invoiceNumber || nextNumber,
       invoiceDate,
       dueDate,
       note,
@@ -92,7 +105,7 @@ export function AdminRechnungenClient({
         .slice(0, MAX_ITEMS)
         .map((it) => ({ description: it.description, unit: it.unit || "Stk.", quantity: Math.max(1, Math.round(Number(it.qty) || 1)), unitPriceChf: parsePrice(it.price) })),
     }),
-    [title, invoiceNumber, invoiceDate, dueDate, note, recipient, items],
+    [title, invoiceNumber, nextNumber, invoiceDate, dueDate, note, recipient, items],
   );
 
   // Vorschau mit kurzer Verzögerung neu erzeugen
@@ -140,18 +153,19 @@ export function AdminRechnungenClient({
       const res = await fetch("/api/admin/rechnungen/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, link: { source, key: recipientKey } }),
+        body: JSON.stringify({ ...payload, invoiceNumber, link: { source, key: recipientKey } }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error ?? "PDF konnte nicht erstellt werden.");
       }
       const recorded = res.headers.get("X-Invoice-Recorded") === "1";
+      const nr = res.headers.get("X-Invoice-Number") || invoiceNumber;
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rechnung-${invoiceNumber.replace(/[^\w.-]+/g, "-")}.pdf`;
+      a.download = `Rechnung-${nr.replace(/[^\w.-]+/g, "-")}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -159,9 +173,15 @@ export function AdminRechnungenClient({
       setMessage({
         kind: "ok",
         text: recorded
-          ? "PDF heruntergeladen und im Rechnungsverlauf gespeichert. Es wurde nichts versendet."
-          : "PDF heruntergeladen. Es wurde nichts versendet.",
+          ? `Rechnung ${nr} heruntergeladen und im Rechnungsverlauf gespeichert. Es wurde nichts versendet.`
+          : `Rechnung ${nr} heruntergeladen. Es wurde nichts versendet.`,
       });
+      // Nummer festhalten: erneutes Herunterladen aktualisiert dieselbe Rechnung statt eine neue anzulegen
+      if (!invoiceNumber) {
+        setInvoiceNumber(nr);
+        setAssigned(true);
+      }
+      router.refresh();
     } catch (e) {
       setMessage({ kind: "error", text: e instanceof Error ? e.message : "PDF konnte nicht erstellt werden." });
     } finally {
@@ -295,7 +315,25 @@ export function AdminRechnungenClient({
           </header>
           <div className="iv-grid">
             <label className="ap-field iv-wide"><span className="ap-label">Titel</span><input className="ap-input" value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-            <label className="ap-field"><span className="ap-label">Nummer</span><input className="ap-input" value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} /></label>
+            <label className="ap-field">
+              <span className="ap-label">Nummer</span>
+              <input
+                className="ap-input"
+                value={invoiceNumber}
+                placeholder={`automatisch: ${nextNumber}`}
+                onChange={(e) => {
+                  setInvoiceNumber(e.target.value);
+                  setAssigned(false);
+                }}
+              />
+              <span className="ap-hint">
+                {invoiceNumber
+                  ? assigned
+                    ? "Vergeben. Erneut herunterladen aktualisiert diese Rechnung."
+                    : "Eigene Nummer: eine bestehende Rechnung mit dieser Nummer wird überschrieben."
+                  : "Leer lassen: Die nächste Nummer wird beim Herunterladen vergeben."}
+              </span>
+            </label>
             <label className="ap-field"><span className="ap-label">Datum</span><input className="ap-input" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} /></label>
             <label className="ap-field iv-wide"><span className="ap-label">Zahlbar bis (optional)</span><input className="ap-input" value={dueDate} onChange={(e) => setDueDate(e.target.value)} placeholder="z. B. 31.01.2027" /></label>
           </div>

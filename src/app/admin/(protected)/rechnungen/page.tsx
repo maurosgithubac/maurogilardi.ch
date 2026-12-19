@@ -1,5 +1,6 @@
 import { AdminRechnungenClient, type RecipientOption } from "@/components/admin-rechnungen-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
+import { peekInvoiceNumber } from "@/lib/invoice-numbers";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 
 export const dynamic = "force-dynamic";
@@ -12,12 +13,13 @@ function groupOf(category: string | null, membership: string): string {
 
 export default async function AdminRechnungenPage() {
   const supabase = await createSupabaseUserServerClient();
-  const [membersRes, contactsRes] = await Promise.all([
+  const [membersRes, contactsRes, nextNumber] = await Promise.all([
     supabase
       .from("goenner_members")
       .select("id,name,organization,email,street,postal_code,city,category,membership_id")
       .order("name", { ascending: true }),
     supabase.from("rechnungskontakte").select("id,name,organization,email,street,postal_code,city").order("name", { ascending: true }),
+    peekInvoiceNumber(supabase),
   ]);
 
   const members: RecipientOption[] = (membersRes.data ?? []).map((m) => ({
@@ -48,7 +50,7 @@ export default async function AdminRechnungenPage() {
         title="Rechnung erstellen"
         description="Empfänger wählen, Positionen eintragen, Vorschau prüfen und als PDF herunterladen. Es wird nichts versendet."
       />
-      <AdminRechnungenClient members={members} contacts={contacts} contactsMissing={Boolean(contactsRes.error)} />
+      <AdminRechnungenClient members={members} contacts={contacts} contactsMissing={Boolean(contactsRes.error)} nextNumber={nextNumber} />
     </div>
   );
 }

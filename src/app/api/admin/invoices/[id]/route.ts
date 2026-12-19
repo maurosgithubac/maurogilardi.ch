@@ -29,6 +29,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const patch: Partial<InvoiceRow> & { updated_at: string } = { updated_at: new Date().toISOString() };
   let kind: InvoiceEventKind;
   let amount: number | null = null;
+  let paidOnForEvent: string | null = null;
 
   switch (action) {
     case "versendet":
@@ -64,16 +65,21 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       const paidOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date ?? "")) ? String(body.date) : todayIso();
       // Bei Gönnern zählt die Zahlung auch in Matrix, Cockpit und Mitgliederliste
       if (inv.member_id) {
-        const pay = await supabase.from("goenner_payments").insert({
+        const base = {
           member_id: inv.member_id,
           amount_chf: amount,
           paid_on: paidOn,
           method,
           note: `Rechnung ${inv.number}`,
           invoice_id: inv.id,
-        });
+        };
+        // Gönner-Jahresrechnung: Zahlung zählt für die Saison der Rechnung, auch wenn im Dezember davor bezahlt
+        const season = inv.season && inv.season !== Number(paidOn.slice(0, 4)) ? inv.season : null;
+        let pay = await supabase.from("goenner_payments").insert(season ? { ...base, year: season } : base);
+        if (pay.error && season && /generated/i.test(pay.error.message)) pay = await supabase.from("goenner_payments").insert(base);
         if (pay.error) return NextResponse.json({ error: pay.error.message }, { status: 500 });
       }
+      paidOnForEvent = paidOn;
       const paid = paidAmount(events) + amount;
       patch.status = paid >= Number(inv.total_chf) - 0.005 ? "bezahlt" : "teilbezahlt";
       break;
@@ -84,11 +90,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   const up = await supabase.from("invoices").update(patch).eq("id", id);
   if (up.error) return NextResponse.json({ error: up.error.message }, { status: 500 });
-  const ev = await supabase
-    .from("invoice_events")
-    .insert({ invoice_id: id, kind, amount_chf: amount, note: action === "wieder_offen" ? `Wieder offen${note ? `: ${note}` : ""}` : note })
-    .select("*")
-    .single();
+  const evRow = { invoice_id: id, kind, amount_chf: amount, note: action === "wieder_offen" ? `Wieder offen${note ? `: ${note}` : ""}` : note };
+  // Zahlungsdatum fürs Budget (Migration 034); ohne die Spalte ohne Datum speichern
+  let ev = await supabase.from("invoice_events").insert(paidOnForEvent ? { ...evRow, paid_on: paidOnForEvent } : evRow).select("*").single();
+  if (ev.error && paidOnForEvent && /paid_on/i.test(ev.error.message)) {
+    ev = await supabase.from("invoice_events").insert(evRow).select("*").single();
+  }
   if (ev.error) return NextResponse.json({ error: ev.error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

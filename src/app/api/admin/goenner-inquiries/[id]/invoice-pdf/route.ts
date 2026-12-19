@@ -3,6 +3,8 @@ import { parseSeason } from "@/lib/goenner-invoice-mail";
 import { NextResponse } from "next/server";
 import { isAdminSession } from "@/lib/admin-auth";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
+import { mailAmountChf } from "@/lib/goenner-mails";
+import { ensureGoennerInvoiceNumber } from "@/lib/invoice-numbers";
 import { buildGoennerInvoicePdf, type InvoicePdfRow } from "@/lib/goenner-invoice-pdf";
 
 export const maxDuration = 60;
@@ -37,11 +39,31 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   }
 
   const row = data as InvoicePdfRow & { payment_method: string | null };
-  if (row.payment_method !== "rechnung" || !row.invoice_number) {
+  if (row.payment_method !== "rechnung") {
     return NextResponse.json(
       { error: "Für diese Anfrage gibt es keine Rechnung (Zahlungsart Rechnung fehlt)." },
       { status: 400 },
     );
+  }
+
+  // Eine Rechnungsnummer pro Anfrage und Saison: beim ersten Mal gezogen und gespeichert, danach dieselbe.
+  try {
+    row.invoice_number = await ensureGoennerInvoiceNumber(
+      supabase,
+      {
+        memberId: null,
+        inquiryId: row.id,
+        season: parseSeason(request.url),
+        recipientName: row.name,
+        recipientEmail: row.email ?? "",
+        membershipId: row.membership_id,
+        amountChf: mailAmountChf(row),
+      },
+      { peek: false, legacyNumber: row.invoice_number },
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Rechnungsnummer konnte nicht ermittelt werden.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 
   try {
@@ -57,6 +79,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="Rechnung.pdf"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         "Cache-Control": "no-store",
+        ...(row.invoice_number ? { "X-Invoice-Number": row.invoice_number } : {}),
       },
     });
   } catch (err) {
