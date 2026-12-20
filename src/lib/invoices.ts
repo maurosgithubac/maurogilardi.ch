@@ -23,7 +23,7 @@ export type InvoiceRow = {
   status: InvoiceStatus;
   reminder_level: number;
   note: string | null;
-  /** Gönner-Jahresrechnung: Saison (Migration 035) */
+  /** Gönner-Jahresrechnung: Saison (Migration 033) */
   season?: number | null;
   created_at: string;
   updated_at: string;

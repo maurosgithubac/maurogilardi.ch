@@ -17,7 +17,7 @@ export default async function AdminGoennerMemberPage({ params }: { params: Promi
     supabase.from("invoices").select("*").or(ors).order("issue_date", { ascending: false }).order("number", { ascending: false }),
     loadAmountChanges(supabase, id),
   ]);
-  // Ohne Migration 035 gibt es inquiry_id noch nicht: dann nur nach member_id suchen
+  // Ohne Migration 033 gibt es inquiry_id noch nicht: dann nur nach member_id suchen
   const invoicesRes =
     invRes.error && member.inquiry_id
       ? await supabase.from("invoices").select("*").eq("member_id", id).order("issue_date", { ascending: false })

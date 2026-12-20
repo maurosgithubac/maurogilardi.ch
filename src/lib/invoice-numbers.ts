@@ -1,5 +1,5 @@
 /**
- * Rechnungsnummern (Migration 035): ein Zähler für alle Rechnungen, Format RE-2026-0001.
+ * Rechnungsnummern (Migration 033): ein Zähler für alle Rechnungen, Format RE-2026-0001.
  * Die laufende Nummer zählt immer weiter, auch über den Jahreswechsel.
  * Fehlt die Migration noch, wird die nächste Nummer aus den gespeicherten Rechnungen berechnet.
  */
@@ -123,7 +123,7 @@ export async function ensureGoennerInvoiceNumber(
   return again && again !== "missing" ? again.number : number;
 }
 
-/** Kundennummer für die Anzeige, z. B. «Kd. 1001». Leer, solange Migration 035 fehlt. */
+/** Kundennummer für die Anzeige, z. B. «Kd. 1001». Leer, solange Migration 033 fehlt. */
 export function customerNoLabel(no: number | null | undefined): string {
   return no ? `Kd. ${no}` : "";
 }
