@@ -36,16 +36,20 @@ export function InvoiceHistory({
   events,
   missing,
   error,
+  focusNumber,
 }: {
   invoices: InvoiceRow[];
   events: InvoiceEventRow[];
   missing: boolean;
   error: string | null;
+  /** Aus ?nr=…: diese Rechnung direkt öffnen (z. B. von der Kontaktseite) */
+  focusNumber?: string;
 }) {
   const today = todayIso();
-  const [filter, setFilter] = useState<Filter>("offen");
-  const [q, setQ] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const focus = focusNumber ? invoices.find((i) => i.number === focusNumber) ?? null : null;
+  const [filter, setFilter] = useState<Filter>(focus ? "alle" : "offen");
+  const [q, setQ] = useState(focus ? focus.number : "");
+  const [openId, setOpenId] = useState<string | null>(focus?.id ?? null);
 
   const byInvoice = useMemo(() => {
     const m = new Map<string, InvoiceEventRow[]>();
@@ -87,6 +91,29 @@ export function InvoiceHistory({
     ).length;
 
   const current = rows.find((r) => r.inv.id === openId) ?? null;
+  const router = useRouter();
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const [payErr, setPayErr] = useState<string | null>(null);
+
+  /** Ein Klick: ganzer Rest heute per Bank bezahlt. Gönner-Rechnungen landen so auch in Matrix und Budget. */
+  async function quickPaid(id: string, rest: number) {
+    setPayingId(id);
+    setPayErr(null);
+    try {
+      const res = await fetch(`/api/admin/invoices/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "zahlung", amount: rest.toFixed(2), method: "bank", date: todayIso() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Konnte nicht verbucht werden.");
+      router.refresh();
+    } catch (e) {
+      setPayErr(e instanceof Error ? e.message : "Konnte nicht verbucht werden.");
+    } finally {
+      setPayingId(null);
+    }
+  }
 
   function exportCsv() {
     downloadCsv(
@@ -151,16 +178,17 @@ export function InvoiceHistory({
             </div>
           </section>
 
+          {payErr ? <p className="ap-banner">{payErr}</p> : null}
           <section className="ap-card ap-card--flush">
             <div className="ap-table-wrap">
               <table className="ap-table fin-table">
                 <thead>
-                  <tr><th>Nummer</th><th>Empfänger</th><th>Datum</th><th>Fällig</th><th className="ap-num">Betrag</th><th className="ap-num">Rest</th><th>Status</th></tr>
+                  <tr><th>Nummer</th><th>Empfänger</th><th>Datum</th><th>Fällig</th><th className="ap-num">Betrag</th><th className="ap-num">Rest</th><th>Status</th><th><span className="sr-only">Bezahlt</span></th></tr>
                 </thead>
                 <tbody>
                   {shown.length === 0 ? (
                     <tr className="ap-empty-row">
-                      <td colSpan={7}>
+                      <td colSpan={8}>
                         <p className="ap-hint">{rows.length === 0 ? "Noch keine Rechnungen im Verlauf. Erstelle eine unter «Neue Rechnung»." : "Keine Rechnungen für diesen Filter."}</p>
                       </td>
                     </tr>
@@ -178,6 +206,22 @@ export function InvoiceHistory({
                           <td>
                             <span className={`ap-pill ap-pill--${STATUS_TONE[r.status]}`}>{STATUS_LABEL[r.status]}</span>
                             {r.inv.reminder_level > 0 ? <span className="ap-row-sub">{r.inv.reminder_level === 1 ? "erinnert" : "gemahnt"}</span> : null}
+                          </td>
+                          <td className="fin-nowrap">
+                            {OPEN.includes(r.status) && r.rest > 0 ? (
+                              <button
+                                type="button"
+                                className="ap-btn ap-btn--secondary ap-btn--sm"
+                                disabled={payingId !== null}
+                                title={`Ganzen Restbetrag ${chf(r.rest)} heute als bezahlt verbuchen`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void quickPaid(r.inv.id, r.rest);
+                                }}
+                              >
+                                {payingId === r.inv.id ? "…" : "✓ Bezahlt"}
+                              </button>
+                            ) : null}
                           </td>
                         </tr>
                       );
@@ -293,7 +337,11 @@ function InvoiceDrawer({
                 <input className="ap-input" id="inv-date" type="date" aria-label="Datum" value={date} onChange={(e) => setDate(e.target.value)} />
                 <button type="submit" className="ap-btn ap-btn--primary ap-btn--sm" disabled={busy}>Verbuchen</button>
               </div>
-              {inv.member_id ? <p className="ap-hint">Wird auch als Gönner-Zahlung verbucht (Matrix, Cockpit, Mitgliederliste).</p> : null}
+              <p className="ap-hint">
+                {inv.member_id
+                  ? "Wird auch als Gönner-Zahlung verbucht (Matrix, Mitgliederliste, Budget)."
+                  : "Wird als Einnahme im Budget verbucht."}
+              </p>
             </form>
           </>
         ) : status !== "bezahlt" ? (

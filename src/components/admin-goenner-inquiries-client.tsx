@@ -350,12 +350,14 @@ export function AdminGoennerInquiriesClient({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${type === "twint" ? "TWINT" : "Entwurf"}-${row.invoice_number ?? row.id}.eml`;
+      const nr = res.headers.get("X-Invoice-Number");
+      a.download = `${type === "twint" ? "TWINT" : "Entwurf"}-${nr ?? row.id}.eml`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setFormOk(`Outlook-Entwurf ${row.invoice_number} erstellt. Datei öffnen, anpassen, senden.`);
+      setFormOk(`Outlook-Entwurf${nr ? ` ${nr}` : ""} erstellt. Datei öffnen, anpassen, senden.`);
+      startTransition(() => router.refresh());
     } catch (e) {
       setFormError(e instanceof Error ? e.message : "Outlook-Entwurf konnte nicht erstellt werden.");
     } finally {
@@ -378,12 +380,14 @@ export function AdminGoennerInquiriesClient({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Rechnung-${row.invoice_number ?? row.id}.pdf`;
+      const nr = res.headers.get("X-Invoice-Number");
+      a.download = `Rechnung-${nr ?? row.id}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setFormOk(`PDF-Rechnung ${row.invoice_number} heruntergeladen.`);
+      setFormOk(`PDF-Rechnung${nr ? ` ${nr}` : ""} heruntergeladen.`);
+      startTransition(() => router.refresh());
     } catch (e) {
       setFormError(e instanceof Error ? e.message : "PDF-Rechnung konnte nicht erstellt werden.");
     } finally {
@@ -442,14 +446,14 @@ export function AdminGoennerInquiriesClient({
     <div className="ib-wrap">
       <AdminRechnungDialog
         open={rechnungFor !== null}
-        name={rechnungFor?.name ?? ""}
+        names={rechnungFor ? [rechnungFor.name] : []}
         artLabel={rechnungFor ? artLabelOf(rechnungFor) : ""}
         busy={busyId !== null}
         onClose={() => setRechnungFor(null)}
         onConfirm={({ status, season }) => {
           const q = rechnungFor;
           setRechnungFor(null);
-          if (q) void openOutlookDraft(q, "invoice", season, status);
+          if (q) void openOutlookDraft(q, "invoice", season, status === "bestand" ? "bestand" : "neu");
         }}
       />
 
@@ -765,7 +769,7 @@ export function AdminGoennerInquiriesClient({
                               onSelect: () => void openOutlookDraft(row, type),
                             }))
                           : []),
-                        ...(row.payment_method === "rechnung" && row.invoice_number
+                        ...(row.payment_method === "rechnung"
                           ? [
                               {
                                 kind: "action" as const,

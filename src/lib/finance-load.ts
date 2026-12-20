@@ -1,6 +1,7 @@
 import type { BudgetEntryRow } from "@/lib/budget";
 import type { InvoiceTrace } from "@/lib/finance-ledger";
-import type { GoennerMemberRow, GoennerPaymentRow } from "@/lib/goenner-finance";
+import { loadAmountChanges } from "@/lib/goenner-amounts";
+import type { GoennerAmountChange, GoennerMemberRow, GoennerPaymentRow } from "@/lib/goenner-finance";
 import { todayIso } from "@/lib/invoices";
 import type { PrizeMoneyRow } from "@/lib/prize-money";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -8,6 +9,8 @@ import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 export type FinanceData = {
   members: GoennerMemberRow[];
   payments: GoennerPaymentRow[];
+  /** Betragswechsel ab einem Jahr (Migration 034) */
+  changes: GoennerAmountChange[];
   prizes: PrizeMoneyRow[];
   budget: BudgetEntryRow[];
   /** Rechnungs- und Mail-Daten der Anfrage, Schlüssel = inquiry_id */
@@ -20,7 +23,7 @@ export type FinanceData = {
 /** Alles, was die Finanz-Oberfläche braucht, in einem Durchgang. */
 export async function loadFinanceData(): Promise<FinanceData> {
   const supabase = await createSupabaseUserServerClient();
-  const [membersRes, paymentsRes, prizesRes, budgetRes, inqRes, invRes, invEvRes] = await Promise.all([
+  const [membersRes, paymentsRes, prizesRes, budgetRes, inqRes, invRes, invEvRes, changes] = await Promise.all([
     supabase.from("goenner_members").select("*").order("name", { ascending: true }),
     supabase.from("goenner_payments").select("*").order("paid_on", { ascending: false }),
     supabase.from("prize_money").select("*").order("event_date", { ascending: false }),
@@ -28,6 +31,7 @@ export async function loadFinanceData(): Promise<FinanceData> {
     supabase.from("goenner_inquiries").select("id,invoice_number,invoice_mail_sent_at,reminder_sent_at,thank_you_sent_at"),
     supabase.from("invoices").select("id,status,due_date,total_chf"),
     supabase.from("invoice_events").select("invoice_id,kind,amount_chf").eq("kind", "zahlung"),
+    loadAmountChanges(supabase),
   ]);
 
   let invoiceSummary: FinanceData["invoiceSummary"] = null;
@@ -64,6 +68,7 @@ export async function loadFinanceData(): Promise<FinanceData> {
   return {
     members: (membersRes.data as GoennerMemberRow[] | null) ?? [],
     payments: ((paymentsRes.data as GoennerPaymentRow[] | null) ?? []).map((p) => ({ ...p, amount_chf: Number(p.amount_chf) })),
+    changes,
     prizes: ((prizesRes.data as PrizeMoneyRow[] | null) ?? []).map((p) => ({ ...p, amount_chf: Number(p.amount_chf) })),
     budget: ((budgetRes.data as BudgetEntryRow[] | null) ?? []).map((b) => ({ ...b, amount_chf: Number(b.amount_chf) })),
     invoices,

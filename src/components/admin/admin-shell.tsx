@@ -199,7 +199,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
     { href: "/admin/rechnungen", label: "Rechnung erstellen", icon: <IconCopy />, match: (p) => p.startsWith("/admin/rechnungen") },
     { href: "/admin/budget", label: "Budget", icon: <IconFlag />, match: (p) => p.startsWith("/admin/budget") },
     { href: "/admin/finanzen", label: "Cockpit", icon: <IconOverview />, match: (p) => p === "/admin/finanzen" },
-    { href: "/admin/finanzen/matrix", label: "Gönner-Matrix", icon: <IconUsers />, match: (p) => p.startsWith("/admin/finanzen/matrix") },
+    { href: "/admin/finanzen/matrix", label: "Zahlungen pro Kontakt", icon: <IconUsers />, match: (p) => p.startsWith("/admin/finanzen/matrix") },
     { href: "/admin/finanzen/zahlungen", label: "Zahlungen", icon: <IconCheck />, match: (p) => p.startsWith("/admin/finanzen/zahlungen") },
   ];
 

@@ -2,38 +2,50 @@
 
 import { useEffect, useState } from "react";
 
-export type RechnungWahl = { status: "neu" | "bestand"; season: number };
+export type RechnungStatusWahl = "neu" | "bestand";
+/** status "auto" kommt nur bei mehreren Kontakten zurück: dann wird pro Kontakt erkannt. */
+export type RechnungWahl = { status: RechnungStatusWahl | "auto"; season: number };
 
 type Props = {
   open: boolean;
-  name: string;
+  /** Ein Name oder bei Mehrfachauswahl die Namen aller gewählten Kontakte */
+  names: string[];
   artLabel: string;
+  /**
+   * Erstes Jahr mit einer Zahlung (nur bei einem Kontakt). Daraus wird «Neu» oder «Bestehend» erkannt:
+   * Wer vor der gewählten Saison schon bezahlt hat, ist bestehend.
+   */
+  firstPaidYear?: number | null;
   busy?: boolean;
   onClose: () => void;
   onConfirm: (wahl: RechnungWahl) => void;
 };
 
-const STATUS_OPTIONS = [
-  { id: "neu", title: "Neu", sub: "Neues Mitglied" },
-  { id: "bestand", title: "Bestehend", sub: "Bereits Mitglied" },
-] as const;
+/** Neu oder bestehend, aus dem ersten bezahlten Jahr und der Saison */
+export function detectStatus(firstPaidYear: number | null | undefined, season: number): RechnungStatusWahl {
+  return firstPaidYear != null && firstPaidYear < season ? "bestand" : "neu";
+}
 
 /**
- * Auswahl vor dem Rechnungs-Entwurf: neuer oder bestehender Mitglied, laufendes oder kommendes Jahr.
- * Die Art (Gönner, Sponsor, Partner) kommt aus dem Profil und wird nur angezeigt.
+ * Ein Schritt vor dem Rechnungs-Entwurf: Saison wählen. Ob neues oder bestehendes Mitglied,
+ * wird aus den Zahlungen erkannt und lässt sich bei Bedarf ändern.
  */
-export function AdminRechnungDialog({ open, name, artLabel, busy, onClose, onConfirm }: Props) {
+export function AdminRechnungDialog({ open, names, artLabel, firstPaidYear, busy, onClose, onConfirm }: Props) {
   const current = new Date().getFullYear();
   const seasons = [current, current + 1];
-  const [status, setStatus] = useState<"neu" | "bestand">("neu");
+  const many = names.length > 1;
   const [season, setSeason] = useState<number>(current);
+  const [override, setOverride] = useState<RechnungStatusWahl | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
 
-  useEffect(() => {
+  // Beim Öffnen zurücksetzen (während des Renderns, ohne Effekt)
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
-      setStatus("neu");
       setSeason(current);
+      setOverride(null);
     }
-  }, [open, current]);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -45,6 +57,10 @@ export function AdminRechnungDialog({ open, name, artLabel, busy, onClose, onCon
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const detected = detectStatus(firstPaidYear, season);
+  const status = override ?? detected;
+  const title = many ? `${names.length} Rechnungen` : `Rechnung für ${names[0] ?? ""}`;
 
   return (
     <div className="ap-dialog-backdrop" role="presentation" onClick={onClose}>
@@ -58,22 +74,10 @@ export function AdminRechnungDialog({ open, name, artLabel, busy, onClose, onCon
         <div className="iv-dialog-head">
           <p className="ap-eyebrow">{artLabel}</p>
           <h2 id="rechnung-dialog-title" className="ap-h2">
-            Rechnung für {name}
+            {title}
           </h2>
+          {many ? <p className="iv-dialog-names">{names.join(", ")}</p> : null}
         </div>
-
-        <fieldset className="iv-group">
-          <legend className="ap-label iv-group-label">Mitglied</legend>
-          <div className="iv-choices">
-            {STATUS_OPTIONS.map((o) => (
-              <button key={o.id} type="button" className="iv-choice" aria-pressed={status === o.id} onClick={() => setStatus(o.id)}>
-                <span className="iv-choice-check" aria-hidden="true" />
-                <span className="iv-choice-title">{o.title}</span>
-                <span className="iv-choice-sub">{o.sub}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
 
         <fieldset className="iv-group">
           <legend className="ap-label iv-group-label">Saison</legend>
@@ -88,9 +92,22 @@ export function AdminRechnungDialog({ open, name, artLabel, busy, onClose, onCon
           </div>
         </fieldset>
 
-        <p className="iv-dialog-note">
-          Die Datei öffnet sich als Entwurf in deinem Mailprogramm, mit der PDF im Anhang. Versendet wird nichts.
-        </p>
+        {many ? (
+          <p className="iv-dialog-note">
+            Ob neu oder bestehend, erkenne ich pro Kontakt an den Zahlungen. Du bekommst {names.length} Entwürfe, je einen pro Kontakt.
+            Fragt der Browser, ob er mehrere Dateien laden darf, bitte erlauben.
+          </p>
+        ) : (
+          <div className="iv-status-line">
+            <span>
+              Text für {status === "bestand" ? "bestehendes" : "neues"} Mitglied
+              {override ? "" : " (erkannt)"}
+            </span>
+            <button type="button" className="ap-linkbtn" onClick={() => setOverride(status === "bestand" ? "neu" : "bestand")}>
+              {status === "bestand" ? "Als neu schreiben" : "Als bestehend schreiben"}
+            </button>
+          </div>
+        )}
 
         <div className="ap-dialog-foot">
           <button type="button" className="ap-btn ap-btn--ghost" onClick={onClose}>
@@ -100,9 +117,9 @@ export function AdminRechnungDialog({ open, name, artLabel, busy, onClose, onCon
             type="button"
             className={`ap-btn ap-btn--primary${busy ? " is-loading" : ""}`}
             disabled={busy}
-            onClick={() => onConfirm({ status, season })}
+            onClick={() => onConfirm({ status: many ? "auto" : status, season })}
           >
-            {busy ? "Erstelle…" : "Entwurf öffnen"}
+            {busy ? "Erstelle…" : many ? `${names.length} Entwürfe erstellen` : "Entwurf erstellen"}
           </button>
         </div>
       </div>

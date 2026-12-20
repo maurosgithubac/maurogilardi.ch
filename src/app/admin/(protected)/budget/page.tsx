@@ -19,15 +19,26 @@ export default async function AdminBudgetPage() {
     entriesRes = await supabase.from("budget_entries").select(BASE_COLUMNS).order("entry_date", { ascending: false });
   }
 
-  const [paymentsRes, prizesRes] = await Promise.all([
-    supabase.from("goenner_payments").select("year,amount_chf"),
+  const [paymentsRes, prizesRes, invRes, invEvRes] = await Promise.all([
+    supabase.from("goenner_payments").select("paid_on,amount_chf"),
     supabase.from("prize_money").select("year,amount_chf"),
+    supabase.from("invoices").select("id,member_id"),
+    supabase.from("invoice_events").select("*").eq("kind", "zahlung"),
   ]);
 
   const entries = (entriesRes.data ?? []).map((e) => ({ ...e, amount_chf: Number(e.amount_chf) })) as unknown as BudgetEntryRow[];
   const incomeByYear: Record<string, number> = {};
-  for (const p of paymentsRes.data ?? []) incomeByYear[String(p.year)] = (incomeByYear[String(p.year)] ?? 0) + Number(p.amount_chf || 0);
-  for (const r of prizesRes.data ?? []) incomeByYear[String(r.year)] = (incomeByYear[String(r.year)] ?? 0) + Number(r.amount_chf || 0);
+  const add = (year: string, amount: unknown) => {
+    incomeByYear[year] = (incomeByYear[year] ?? 0) + Number(amount || 0);
+  };
+  // Budget zählt nach Zahlungsdatum (Geld auf dem Konto), auch wenn eine Zahlung für die nächste Saison gilt
+  for (const p of paymentsRes.data ?? []) add(String(p.paid_on).slice(0, 4), p.amount_chf);
+  // Bezahlte Rechnungen ohne Gönner-Kontakt (z. B. freie Rechnungen): kommen sonst nirgends ins Budget
+  const withoutMember = new Set((invRes.data ?? []).filter((i) => !i.member_id).map((i) => i.id));
+  for (const e of (invEvRes.data ?? []) as { invoice_id: string; amount_chf: unknown; paid_on?: string | null; created_at: string }[]) {
+    if (withoutMember.has(e.invoice_id)) add(String(e.paid_on ?? e.created_at).slice(0, 4), e.amount_chf);
+  }
+  for (const r of prizesRes.data ?? []) add(String(r.year), r.amount_chf);
 
   // Alle Jahre vom ersten erfassten Eintrag bis zum nächsten Jahr, damit ältere Jahre nach dem Jahreswechsel nicht verschwinden
   const firstYear = Math.min(currentYear - 1, ...entries.map((e) => Number(String(e.entry_date).slice(0, 4))).filter((n) => Number.isFinite(n)));

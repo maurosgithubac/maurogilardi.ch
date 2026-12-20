@@ -7,7 +7,8 @@ import { categoryOf, type CategoryId } from "@/components/admin/admin-ui";
 import { monthlyAmounts, type BudgetEntryRow } from "@/lib/budget";
 import {
   GOENNER_FINANCE_START_YEAR,
-  expectedAnnualChf,
+  expectedChfForYear,
+  type GoennerAmountChange,
   type GoennerMemberRow,
   type GoennerPaymentRow,
 } from "@/lib/goenner-finance";
@@ -66,6 +67,7 @@ export function buildLedger(
   payments: GoennerPaymentRow[],
   invoices: Map<string, InvoiceTrace> = new Map(),
   now = new Date(),
+  changes: GoennerAmountChange[] = [],
 ): LedgerRow[] {
   const years = financeYears(now);
   const current = now.getFullYear();
@@ -79,13 +81,13 @@ export function buildLedger(
     const mine = byMember.get(member.id) ?? [];
     const from = startYear(member, mine);
     const lastPayYear = mine.reduce((max, p) => Math.max(max, p.year), -Infinity);
-    const annual = expectedAnnualChf(member);
     const cells = years.map((year): LedgerCell => {
       const inYear = mine.filter((p) => p.year === year);
       const ist = inYear.reduce((s, p) => s + Number(p.amount_chf || 0), 0);
       // Kein Soll vor dem Eintritt und für Inaktive nach ihrer letzten Zahlung
       const owes = year >= from && (member.active || year <= lastPayYear);
-      const soll = owes ? annual : 0;
+      // Soll pro Jahr: Betragswechsel gelten erst ab ihrem Jahr, Vorjahre bleiben unverändert
+      const soll = owes ? expectedChfForYear(member, year, changes) : 0;
       let state: CellState;
       if (soll <= 0) state = ist > 0 ? "extra" : "none";
       else if (ist >= soll - 0.005) state = "paid";

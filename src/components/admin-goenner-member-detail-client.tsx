@@ -16,7 +16,8 @@ import {
 } from "@/content/goennerMemberships";
 import {
   GOENNER_FINANCE_START_YEAR,
-  expectedAnnualChf,
+  expectedChfForYear,
+  type GoennerAmountChange,
   formatDateCh,
   sumPaymentsForYear,
   sumPaymentsTotal,
@@ -24,8 +25,11 @@ import {
   type GoennerPaymentMethod,
   type GoennerPaymentRow,
 } from "@/lib/goenner-finance";
-import { IconFile, IconMail, IconTrash } from "@/components/admin/admin-icons";
+import { IconDownload, IconFile, IconMail, IconTrash } from "@/components/admin/admin-icons";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
+import { MemberInvoices } from "@/components/admin/finance/member-invoices";
+import { MemberSpecialCases } from "@/components/admin/member-special-cases";
+import type { InvoiceRow } from "@/lib/invoices";
 import { CountUp } from "@/components/admin/ui/count-up";
 import { sendStandardMail, type StandardMailType } from "@/lib/admin-send-mail";
 import { ContributionTag, StatusBadge, TierTag, categoryOf, chf, chfCompact, dateCh } from "@/components/admin/admin-ui";
@@ -33,6 +37,9 @@ import { ContributionTag, StatusBadge, TierTag, categoryOf, chf, chfCompact, dat
 type Props = {
   member: GoennerMemberRow;
   payments: GoennerPaymentRow[];
+  invoices: InvoiceRow[];
+  invoicesMissing: boolean;
+  changes: GoennerAmountChange[];
 };
 
 const METHODS: { id: GoennerPaymentMethod; label: string }[] = [
@@ -44,7 +51,7 @@ const METHODS: { id: GoennerPaymentMethod; label: string }[] = [
 
 const methodLabel = (id: string) => METHODS.find((m) => m.id === id)?.label ?? id;
 
-export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
+export function AdminGoennerMemberDetailClient({ member, payments, invoices, invoicesMissing, changes }: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
@@ -61,7 +68,8 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
   const yearTotal = sumPaymentsForYear(payments, year);
   const lastYearTotal = sumPaymentsForYear(payments, lastYear);
   const lastPayment = payments[0] ?? null;
-  const expected = expectedAnnualChf(member);
+  // Betrag für das laufende Jahr, inkl. «ab Jahr X»-Wechsel und späterem Start
+  const expected = expectedChfForYear(member, new Date().getFullYear(), changes);
   const paidThisYear = payments.some((p) => p.year === year);
   const billable = expected > 0;
   const cat = categoryOf(member);
@@ -117,6 +125,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
           member_id: member.id,
           amount_chf: fd.get("amount_chf"),
           paid_on: fd.get("paid_on"),
+          season: fd.get("season"),
           membership_id: fd.get("membership_id") || member.membership_id,
           method: fd.get("method"),
           note: fd.get("note"),
@@ -248,13 +257,14 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
     <div className="ap-page mb-d">
       <AdminRechnungDialog
         open={rechnungOpen}
-        name={member.name}
+        names={[member.name]}
         artLabel={artLabelOf(member)}
+        firstPaidYear={payments.length ? Math.min(...payments.map((p) => p.year)) : null}
         busy={invoiceBusy}
         onClose={() => setRechnungOpen(false)}
         onConfirm={({ status, season }) => {
           setRechnungOpen(false);
-          void downloadOutlookDraft("invoice", season, status);
+          void downloadOutlookDraft("invoice", season, status === "bestand" ? "bestand" : "neu");
         }}
       />
 
@@ -269,6 +279,24 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
         }
         actions={
           <>
+            <a
+              className="ap-btn ap-btn--secondary"
+              href={`/api/admin/goenner-contacts?format=vcf&id=${member.id}`}
+              download
+              title="Kontakt mit Kategorie und letztem Beitrag als vCard (Kontakte-App, Outlook)"
+            >
+              <IconDownload />
+              vCard
+            </a>
+            <a
+              className="ap-btn ap-btn--secondary"
+              href={`/api/admin/goenner-contacts?format=csv&id=${member.id}`}
+              download
+              title="Kontakt mit allen Angaben als CSV (Excel)"
+            >
+              <IconDownload />
+              Excel
+            </a>
             <button
               type="button"
               className="ap-btn ap-btn--secondary"
@@ -293,6 +321,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
         }
       >
         <div className="mb-chips">
+          {member.customer_no ? <span className="mb-chip-no" title="Kundennummer">Kd. {member.customer_no}</span> : null}
           <TierTag id={member.membership_id}>{inquiryTierShort(member.membership_id)}</TierTag>
           <ContributionTag id={member.contribution_type}>{contributionTypeLabel(member.contribution_type)}</ContributionTag>
           {billable ? <span className="mb-chip-amount">{chf(expected)} / Jahr</span> : null}
@@ -556,6 +585,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
         </form>
         </div>
         <div className="mb-col mb-col--side">
+        <MemberSpecialCases member={member} changes={changes} expected={expected} />
         <form className="ap-card ap-form mb-card" onSubmit={addPayment} aria-labelledby="pay-heading">
           <div className="ap-card-head">
             <h2 id="pay-heading" className="ap-h2">
@@ -582,6 +612,16 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
                 required
                 defaultValue={new Date().toISOString().slice(0, 10)}
               />
+            </label>
+            <label className="ap-field">
+              <span className="ap-label">Gilt für Saison</span>
+              <select className="ap-select" name="season" defaultValue={new Date().getFullYear()}>
+                {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="ap-field">
               <span className="ap-label">Methode</span>
@@ -614,6 +654,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
             </button>
           </div>
         </form>
+          <MemberInvoices invoices={invoices} missing={invoicesMissing} />
           <section className="ap-card mb-payments" aria-labelledby="payments-heading">
             <div className="ap-card-head">
               <h2 id="payments-heading" className="ap-h2">
@@ -638,6 +679,7 @@ export function AdminGoennerMemberDetailClient({ member, payments }: Props) {
                     </div>
                     <div className="mb-pay-meta">
                       <span>{methodLabel(p.method)}</span>
+                      {p.year !== Number(p.paid_on.slice(0, 4)) ? <span className="mb-pay-season">für Saison {p.year}</span> : null}
                       {p.membership_id ? (
                         <TierTag id={p.membership_id}>{inquiryTierShort(p.membership_id)}</TierTag>
                       ) : null}

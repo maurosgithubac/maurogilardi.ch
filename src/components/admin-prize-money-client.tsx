@@ -11,7 +11,7 @@ import {
   type PrizeKind,
   type PrizeMoneyRow,
 } from "@/lib/prize-money";
-import { IconPlus, IconSort, IconTrash, IconTrophy } from "@/components/admin/admin-icons";
+import { IconImage, IconPencil, IconPlus, IconSort, IconTrash, IconTrophy } from "@/components/admin/admin-icons";
 import { chf, chfCompact, dateCh } from "@/components/admin/admin-ui";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { CountUp } from "@/components/admin/ui/count-up";
@@ -483,16 +483,25 @@ export function AdminPrizeMoneyClient({ rows, tableMissing, loadError }: Props) 
                   </td>
                   <td className="ap-col-actions">
                     <div className="ap-row-actions">
-                      <Link className="ap-btn ap-btn--primary ap-btn--sm" href={`/admin/posts/story?prize=${r.id}`}>
-                        Post
+                      <Link
+                        className="ap-btn ap-btn--primary ap-btn--sm ap-btn--adapt"
+                        href={`/admin/posts/story?prize=${r.id}`}
+                        title="Post erstellen"
+                        aria-label={`Post zu ${displayTournament(r)} erstellen`}
+                      >
+                        <IconImage size={15} />
+                        <span>Post</span>
                       </Link>
                       <button
                         type="button"
-                        className="ap-btn ap-btn--secondary ap-btn--sm"
+                        className="ap-btn ap-btn--secondary ap-btn--sm ap-btn--adapt"
                         disabled={busy}
                         onClick={() => setEditing(r.id)}
+                        title="Bearbeiten"
+                        aria-label={`${displayTournament(r)} bearbeiten`}
                       >
-                        Bearbeiten
+                        <IconPencil size={15} />
+                        <span>Bearbeiten</span>
                       </button>
                       <button
                         type="button"

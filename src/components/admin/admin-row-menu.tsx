@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { IconMore } from "@/components/admin/admin-icons";
 
 export type RowMenuItem =
@@ -14,6 +14,37 @@ export function AdminRowMenu({ label, items }: { label: string; items: RowMenuIt
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const menuId = useId();
+  const popRef = useRef<HTMLDivElement | null>(null);
+  const [pos, setPos] = useState<React.CSSProperties | null>(null);
+
+  // Menü am Fenster ausrichten statt an der Tabelle: bleibt immer sichtbar,
+  // klappt nach oben auf, wenn unten kein Platz ist, und ragt nie über den Rand.
+  useLayoutEffect(() => {
+    if (!open) return;
+    function place() {
+      const btn = btnRef.current?.getBoundingClientRect();
+      const pop = popRef.current;
+      if (!btn || !pop) return;
+      const margin = 8;
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const left = Math.min(Math.max(margin, btn.right - w), vw - w - margin);
+      const below = btn.bottom + 4;
+      const top = below + h + margin <= vh ? below : Math.max(margin, btn.top - h - 4);
+      setPos({ position: "fixed", left, top, right: "auto", maxHeight: vh - 2 * margin, overflowY: "auto" });
+    }
+    const raf = requestAnimationFrame(place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      cancelAnimationFrame(raf);
+      setPos(null);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +91,15 @@ export function AdminRowMenu({ label, items }: { label: string; items: RowMenuIt
         <IconMore />
       </button>
       {open ? (
-        <div className="ap-menu-pop" role="menu" id={menuId} aria-label={label} onKeyDown={onMenuKey}>
+        <div
+          ref={popRef}
+          className="ap-menu-pop"
+          role="menu"
+          id={menuId}
+          aria-label={label}
+          onKeyDown={onMenuKey}
+          style={pos ?? { position: "fixed", visibility: "hidden", top: 0, left: 0 }}
+        >
           {items.map((item) =>
             item.kind === "link" ? (
               <Link key={item.label} href={item.href} role="menuitem" className="ap-menu-item">

@@ -48,6 +48,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       );
     }
     patch.paid_on = paid_on;
+    // Datum geändert ohne eigene Saison: Saison folgt dem Datum
+    if (!("season" in body)) patch.year = Number(paid_on.slice(0, 4));
+  }
+
+  if ("season" in body && body.season !== "" && body.season != null) {
+    const season = Number(body.season);
+    if (!Number.isInteger(season) || season < GOENNER_FINANCE_START_YEAR || season > new Date().getFullYear() + 2) {
+      return NextResponse.json({ error: "Ungültige Saison." }, { status: 400 });
+    }
+    patch.year = season;
   }
 
   if (typeof body.method === "string") {
@@ -72,7 +82,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const supabase = await createSupabaseUserServerClient();
-  const { data, error } = await supabase.from("goenner_payments").update(patch).eq("id", id).select("*").maybeSingle();
+  let { data, error } = await supabase.from("goenner_payments").update(patch).eq("id", id).select("*").maybeSingle();
+  // Vor Migration 034 ist die Saison noch fest an das Datum gebunden
+  if (error && /generated/i.test(error.message) && "year" in patch) {
+    if ("season" in body) {
+      return NextResponse.json({ error: "Die Saison lässt sich erst nach Migration 034 ändern (supabase/034_sonderfaelle.sql)." }, { status: 400 });
+    }
+    delete patch.year;
+    ({ data, error } = await supabase.from("goenner_payments").update(patch).eq("id", id).select("*").maybeSingle());
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   return NextResponse.json({ payment: data });

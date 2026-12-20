@@ -10,6 +10,8 @@ import "./admin-page-events.css";
 import "./admin-page-misc.css";
 import "./admin-budget.css";
 import "./admin-finance.css";
+import "./admin-matrix.css";
+import "./admin-polish.css";
 
 export const metadata: Metadata = {
   robots: {
