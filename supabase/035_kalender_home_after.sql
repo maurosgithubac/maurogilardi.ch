@@ -1,6 +1,6 @@
 -- Kalender: pro Termin markieren, ob es danach kurz nach Hause geht (Reiseblöcke auf /kalender).
 -- Run in Supabase SQL Editor. Assumes 025_kalender_events.sql.
--- 033_kalender_home_after.sql
+-- 035_kalender_home_after.sql
 
 alter table public.kalender_events
   add column if not exists home_after boolean not null default false;

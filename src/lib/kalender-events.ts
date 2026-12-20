@@ -19,7 +19,7 @@ export type KalenderEventRow = {
   lon: number | null;
   kind: KalenderKind;
   info_url: string | null;
-  /** Nach diesem Termin geht es kurz nach Hause (Ende eines Reiseblocks). Fehlt vor Migration 033. */
+  /** Nach diesem Termin geht es kurz nach Hause (Ende eines Reiseblocks). Fehlt vor Migration 035. */
   home_after?: boolean;
 };
 
@@ -60,7 +60,7 @@ type KalenderQueryClient = {
 };
 
 /**
- * Alle Termine laden. Fehlt die Spalte home_after noch (Migration 033 nicht ausgeführt),
+ * Alle Termine laden. Fehlt die Spalte home_after noch (Migration 035 nicht ausgeführt),
  * wird ohne sie gelesen, damit Seite und Admin weiter funktionieren.
  */
 export async function selectKalenderRows(

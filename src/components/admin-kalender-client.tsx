@@ -287,7 +287,7 @@ export function AdminKalenderClient({
       ) : null}
       {!missing && homeAfterMissing ? (
         <p className="ap-banner ap-banner--warn" role="status">
-          «Danach nach Hause» wird erst gespeichert, wenn in Supabase <code>supabase/033_kalender_home_after.sql</code> ausgeführt ist.
+          «Danach nach Hause» wird erst gespeichert, wenn in Supabase <code>supabase/035_kalender_home_after.sql</code> ausgeführt ist.
         </p>
       ) : null}
       {message && !formOpen ? (

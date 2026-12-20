@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   const supabase = await createSupabaseUserServerClient();
   let { data, error } = await supabase.from("kalender_events").insert(value).select("id").single();
-  // Spalte home_after fehlt noch (Migration 033): ohne sie speichern
+  // Spalte home_after fehlt noch (Migration 035): ohne sie speichern
   if (error && /home_after/.test(error.message)) {
     const { home_after: _skip, ...rest } = value;
     void _skip;

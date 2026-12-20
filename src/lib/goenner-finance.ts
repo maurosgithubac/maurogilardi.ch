@@ -27,7 +27,7 @@ export type GoennerMemberRow = {
   /** Name im öffentlichen Laufband. Fehlt, solange Migration 022 nicht gelaufen ist. */
   wall_visible?: boolean;
   inquiry_id: string | null;
-  /** Feste Kundennummer ab 1001 (Migration 033) */
+  /** Feste Kundennummer ab 1001 (Migration 035) */
   customer_no?: number | null;
   created_at: string;
   updated_at: string;
