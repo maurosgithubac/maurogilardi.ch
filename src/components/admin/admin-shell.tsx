@@ -201,6 +201,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
     { href: "/admin/finanzen", label: "Cockpit", icon: <IconOverview />, match: (p) => p === "/admin/finanzen" },
     { href: "/admin/finanzen/matrix", label: "Zahlungen pro Kontakt", icon: <IconUsers />, match: (p) => p.startsWith("/admin/finanzen/matrix") },
     { href: "/admin/finanzen/zahlungen", label: "Zahlungen", icon: <IconCheck />, match: (p) => p.startsWith("/admin/finanzen/zahlungen") },
+    { href: "/admin/finanzen/export", label: "Jahresexport", short: "Export", icon: <IconDownload />, match: (p) => p.startsWith("/admin/finanzen/export") },
   ];
 
   const accountItems: NavItem[] = [
@@ -211,7 +212,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
   const groups: { label: string; hrefs: string[] }[] =
     mode === "finanzen"
       ? [
-          { label: "Übersicht", hrefs: ["/admin/finanzen"] },
+          { label: "Übersicht", hrefs: ["/admin/finanzen", "/admin/finanzen/export"] },
           { label: "Kontakte und Beiträge", hrefs: ["/admin/finanzen/kontakte", "/admin/finanzen/matrix", "/admin/finanzen/zahlungen"] },
           { label: "Rechnungen", hrefs: ["/admin/rechnungen", "/admin/finanzen/rechnungsverlauf"] },
           { label: "Saison", hrefs: ["/admin/budget", "/admin/preisgelder"] },
@@ -231,7 +232,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
           { href: "/admin/finanzen/rechnungsverlauf", label: "Verlauf", icon: <IconClock size={16} /> },
           { href: "/admin/preisgelder", label: "Preisgeld", icon: <IconTrophy size={16} /> },
           { href: "/admin/finanzen/kontakte", label: "Zahlung", icon: <IconUsers size={16} /> },
-          { href: "/admin/finanzen/zahlungen", label: "Export", icon: <IconDownload size={16} /> },
+          { href: "/admin/finanzen/export", label: "Export", icon: <IconDownload size={16} /> },
         ]
       : [
           { href: "/admin/kalender", label: "Termin", icon: <IconCalendar size={16} />, primary: true },
