@@ -1,4 +1,4 @@
-import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
+import { fallbackRows, selectKalenderRows, type KalenderEventRow } from "@/lib/kalender-events";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
 /** Kommender Termin für Admin-Kacheln (Seitenleiste und Saison-Route). */
@@ -11,12 +11,7 @@ export type UpcomingEvent = Pick<KalenderEventRow, "id" | "name" | "start_date" 
 export async function loadUpcomingEvents(limit = 8): Promise<UpcomingEvent[]> {
   let rows: KalenderEventRow[];
   try {
-    const supabase = createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("kalender_events")
-      .select("id,name,start_date,end_date,location,country,lat,lon,kind,info_url")
-      .order("start_date", { ascending: true });
-    rows = !error && data ? (data as KalenderEventRow[]) : fallbackRows();
+    rows = (await selectKalenderRows(createSupabaseServerClient())).rows ?? fallbackRows();
   } catch {
     rows = fallbackRows();
   }

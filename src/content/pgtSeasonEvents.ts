@@ -18,6 +18,8 @@ export type PgtSeasonEvent = {
   /** Standard: Turnier. "camp" = Trainingscamp, zählt nicht als Turnier. */
   kind?: "turnier" | "camp";
   tourPageUrl?: string;
+  /** Danach kurz nach Hause (Ende eines Reiseblocks), nur für /kalender. */
+  homeAfter?: boolean;
   livescoringUrl?: string;
 };
 

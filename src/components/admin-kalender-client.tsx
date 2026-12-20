@@ -18,6 +18,7 @@ type Form = {
   info_url: string;
   lat: string;
   lon: string;
+  home_after: boolean;
 };
 
 const EMPTY: Form = {
@@ -30,6 +31,7 @@ const EMPTY: Form = {
   info_url: "",
   lat: "",
   lon: "",
+  home_after: false,
 };
 
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
@@ -49,6 +51,7 @@ function toForm(row: KalenderEventRow): Form {
     info_url: row.info_url ?? "",
     lat: row.lat != null ? String(row.lat) : "",
     lon: row.lon != null ? String(row.lon) : "",
+    home_after: row.home_after === true,
   };
 }
 
@@ -87,7 +90,15 @@ function rangeLabel(row: KalenderEventRow) {
     : `${dateCh(row.start_date)} – ${dateCh(row.end_date)}`;
 }
 
-export function AdminKalenderClient({ initial, missing = false }: { initial: KalenderEventRow[]; missing?: boolean }) {
+export function AdminKalenderClient({
+  initial,
+  missing = false,
+  homeAfterMissing = false,
+}: {
+  initial: KalenderEventRow[];
+  missing?: boolean;
+  homeAfterMissing?: boolean;
+}) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -274,6 +285,11 @@ export function AdminKalenderClient({ initial, missing = false }: { initial: Kal
           Die Tabelle fehlt noch. In Supabase ausführen: <code>supabase/025_kalender_events.sql</code>
         </p>
       ) : null}
+      {!missing && homeAfterMissing ? (
+        <p className="ap-banner ap-banner--warn" role="status">
+          «Danach nach Hause» wird erst gespeichert, wenn in Supabase <code>supabase/035_kalender_home_after.sql</code> ausgeführt ist.
+        </p>
+      ) : null}
       {message && !formOpen ? (
         <p className={`ap-banner ${message.kind === "error" ? "ap-banner--error" : "ap-banner--ok"}`} role="status">
           {message.text}
@@ -392,6 +408,7 @@ export function AdminKalenderClient({ initial, missing = false }: { initial: Kal
                               {row.country ? `, ${row.country}` : ""}
                             </span>
                           </p>
+                          {row.home_after ? <p className="ev-meta ev-home">Danach nach Hause</p> : null}
                           {noCoords ? <p className="ev-warn">Ohne Koordinaten: erscheint nicht auf der Karte</p> : null}
                         </div>
                         <div className="ev-actions">
@@ -463,6 +480,14 @@ export function AdminKalenderClient({ initial, missing = false }: { initial: Kal
                 <input className="ap-input" type="url" value={form.info_url} onChange={(e) => set("info_url", e.target.value)} placeholder="https://…" />
               </label>
             </div>
+
+            <label className="ev-home-toggle">
+              <input type="checkbox" checked={form.home_after} onChange={(e) => set("home_after", e.target.checked)} />
+              <span>
+                <strong>Danach nach Hause</strong>
+                <span className="ap-hint">Letzter Termin eines Reiseblocks. Auf /kalender führt die Reise hier zurück nach Wattwil.</span>
+              </span>
+            </label>
 
             <details className="ev-coords" open={showCoords} onToggle={(e) => setShowCoords((e.target as HTMLDetailsElement).open)}>
               <summary>Koordinaten für die Karte</summary>

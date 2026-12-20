@@ -59,5 +59,6 @@ export const hotelplanner2027Events: PgtSeasonEvent[] = [
     end: "2027-02-14",
     where: "Fancourt, George, Südafrika",
     tourPageUrl: SCHEDULE_URL,
+    homeAfter: true,
   },
 ];
