@@ -14,7 +14,7 @@ export function GoennerturnierGallery({ photos, photographers }: { photos: Goenn
   return (
     <div className="mg-turnier">
       <GalleryGrid
-        dense
+        layout="row"
         items={visible.map((p) => ({
           src: p.src,
           alt: `Gönnerturnier ${p.year}, Foto ${p.photographer}`,

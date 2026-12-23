@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createBallRenderer, latLonToVec, lookAt, snapToDimple, type BallRenderer } from "@/components/ball/ball-renderer";
-import { clamp, drawRoute, easeInOut, mix, smooth } from "@/components/ball/route";
+import { clamp, createPacer, drawRoute, easeInOut, mix, smooth, swipePosition, SWIPE_QUERY } from "@/components/ball/route";
 
 export type FlightStop = {
   id: string;
@@ -27,6 +27,9 @@ type Props = {
 const FLIGHT = 1.7;
 const STEP = 0.62;
 const REST = 0.35;
+/** Handy: kürzerer Flug, danach wischt man durch die Termine */
+const FLIGHT_SWIPE = 1.25;
+const LENGTH_SWIPE = 1 + FLIGHT_SWIPE + STEP + 0.2;
 
 /** Start-Blickrichtung: Pazifik. Dort sitzt das MG-Logo, auf der Weltkarte stört es niemanden. */
 const LOGO_LAT = 14;
@@ -46,6 +49,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
   const photoRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const tourRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLOListElement>(null);
   const [active, setActive] = useState(0);
   const count = stops.length;
   const lengthVh = 1 + FLIGHT + count * STEP + REST;
@@ -64,6 +68,8 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     const stage = stageRef.current!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const swipeMedia = window.matchMedia(SWIPE_QUERY);
+    const track = trackRef.current!;
     const ctx = lineRef.current!.getContext("2d")!;
 
     const points = [home, ...stops];
@@ -76,22 +82,26 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     let w = 0;
     let h = 0;
     let listEdge = 0;
-    let quality = Math.min(window.devicePixelRatio || 1, 2);
-    let lineDpr = quality;
+    let swipe = false;
+    let swiped = 0;
+    let lineDpr = 1;
+    const pacer = createPacer(Math.min(window.devicePixelRatio || 1, fine ? 2 : 1.75));
     let cur = -1;
     let shown = -1;
     let last = 0;
-    let slow = 0;
     let born = 0;
     let dirty = true;
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+    /** Ball mit dem Finger andrehen */
+    const flick = { on: false, x: 0, turn: 0, speed: 0 };
 
     const measure = () => {
+      swipe = swipeMedia.matches;
       w = stage.clientWidth;
       h = stage.clientHeight;
       const list = tourRef.current!.firstElementChild!.getBoundingClientRect();
       listEdge = list.right - stage.getBoundingClientRect().left;
-      ball?.resize(w, h, quality);
+      ball?.resize(w, h, pacer.quality);
       lineDpr = Math.min(window.devicePixelRatio || 1, 2);
       lineRef.current!.width = Math.round(w * lineDpr);
       lineRef.current!.height = Math.round(h * lineDpr);
@@ -99,7 +109,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     };
 
     /** Scrollposition in Bildschirmhöhen seit Beginn der Bühne */
-    const target = () => clamp(-root.getBoundingClientRect().top / (h || 1), 0, lengthVh - 1);
+    const target = () => clamp(-root.getBoundingClientRect().top / (h || 1), 0, (swipe ? LENGTH_SWIPE : lengthVh) - 1);
 
     function frame(now: number) {
       raf = 0;
@@ -116,10 +126,20 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
 
       const wide = w >= 900 || w > h;
       const min = Math.min(w, h);
-      const f = clamp(cur / FLIGHT);
-      const leg = Math.max(0, cur - FLIGHT) / STEP;
+      const flight = swipe ? FLIGHT_SWIPE : FLIGHT;
+      const f = clamp(cur / flight);
+      const leg = Math.max(0, cur - flight) / STEP;
       const step = Math.min(count, Math.floor(leg));
-      const pos = reduce ? Math.round(clamp(leg, 0, count)) : Math.min(count, step + easeInOut(clamp((leg - step - 0.3) / 0.7)));
+      let pos = reduce ? Math.round(clamp(leg, 0, count)) : Math.min(count, step + easeInOut(clamp((leg - step - 0.3) / 0.7)));
+      let swipeTo = 0;
+      if (swipe && count > 0) {
+        // Der Globus folgt dem Finger, minimal geglättet
+        swipeTo = swipePosition(track);
+        swiped += (swipeTo - swiped) * (reduce ? 1 : 1 - Math.exp(-dt / 38));
+        if (Math.abs(swipeTo - swiped) < 0.0008) swiped = swipeTo;
+        const first = easeInOut(clamp(leg));
+        pos = swiped > 0 ? 1 + swiped : first;
+      }
 
       // Kugel in der Karten-Phase
       const at = clamp(pos, 0, count);
@@ -127,13 +147,13 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       const i1 = Math.min(count, i0 + 1);
       const k = at - i0;
       const lat = mix(points[i0].lat, points[i1].lat, k);
-      const lon = mix(points[i0].lon, points[i1].lon, k);
+      const lon = points[i0].lon + (((points[i1].lon - points[i0].lon + 540) % 360) - 180) * k;
       const hop = Math.sin(Math.PI * k);
       const arrive = clamp(at);
       const mapR = (wide ? Math.min(h * 0.43, w * 0.3) : min * 0.47) * mix(1, 1.3, arrive) * (1 - hop * 0.1);
       // Auf dem Desktop bleibt links Platz für die Terminliste
       const mapX = wide ? Math.max(w * 0.7, listEdge + mapR + 28) : w * 0.5;
-      const mapY = wide ? h * 0.53 : h * 0.36;
+      const mapY = wide ? h * 0.53 : h * 0.35;
 
       // Ball beim Abschlag
       const r0Full = wide ? Math.min(h * 0.105, w * 0.066) : min * 0.125;
@@ -159,9 +179,16 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
 
       const drift = reduce ? 0 : now * 0.00022;
       const idle = 1 - smooth(0, 0.12, f);
+      if (!flick.on) {
+        flick.turn += flick.speed * dt;
+        flick.speed *= Math.exp(-dt / 700);
+        // Dreht aus und zeigt am Schluss wieder das Logo
+        if (Math.abs(flick.speed) < 0.02) flick.turn *= Math.exp(-dt / 900);
+      }
+      flick.turn = ((((flick.turn + 180) % 360) + 360) % 360) - 180;
       const spin = smooth(0, 1, f);
       const vLat = mix(LOGO_LAT + (Math.sin(drift * 2.1) * 7 - ptr.y * 14) * idle, lat, spin);
-      const vLon = mix(LOGO_LON - 360 + (Math.sin(drift * 1.6) * 11 - ptr.x * 20) * idle - (1 - launch) * 540, lon, Math.pow(spin, 1.15));
+      const vLon = mix(LOGO_LON - 360 + (Math.sin(drift * 1.6) * 11 - ptr.x * 20 - flick.turn) * idle - (1 - launch) * 540, lon, Math.pow(spin, 1.15));
       const roll = mix(-0.16, 0, spin) + Math.sin(f * Math.PI) * 0.5;
       const m = !reduce ? lookAt(vLat, vLon, roll) : f > 0.5 ? lookAt(lat, lon) : LOGO_M;
       const map = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.5, 0.64, f);
@@ -191,23 +218,15 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       const inn = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.86, 1, f);
       tourRef.current!.style.opacity = String(inn);
       tourRef.current!.style.visibility = inn < 0.01 ? "hidden" : "visible";
-      const idx = Math.round(pos);
+      const idx = Math.max(swipe ? 1 : 0, Math.round(pos));
       if (idx !== shown) {
         shown = idx;
         setActive(idx);
       }
 
-      // Auflösung senken, falls die Grafikkarte nicht mitkommt
-      if (ball && cur !== to) {
-        slow = dt > 26 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (slow > 14 && quality > 0.8) {
-          quality = Math.max(0.75, quality * 0.72);
-          slow = 0;
-          ball.resize(w, h, quality);
-        }
-      }
+      if (ball && (cur !== to || swiped !== swipeTo) && pacer.tick(dt)) ball.resize(w, h, pacer.quality);
       dirty = false;
-      if (cur !== to || (f < 0.12 && !reduce)) schedule();
+      if (cur !== to || swiped !== swipeTo || (f < 0.12 && !reduce)) schedule();
     }
 
     const schedule = () => {
@@ -217,6 +236,23 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     const onMove = (e: PointerEvent) => {
       ptr.tx = (e.clientX / w) * 2 - 1;
       ptr.ty = (e.clientY / h) * 2 - 1;
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element).closest("a,button") || cur > 0.15) return;
+      flick.on = true;
+      flick.x = e.clientX;
+      flick.speed = 0;
+    };
+    const onDrag = (e: PointerEvent) => {
+      if (!flick.on) return;
+      const turn = (e.clientX - flick.x) * 0.55;
+      flick.x = e.clientX;
+      flick.turn += turn;
+      flick.speed = mix(flick.speed, clamp(turn / 16, -1.4, 1.4), 0.5);
+    };
+    const onUp = () => {
+      flick.on = false;
     };
 
     root.dataset.ready = "true";
@@ -233,6 +269,13 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     io.observe(root);
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("scroll", onScroll, { passive: true });
+    if (!reduce) {
+      stage.addEventListener("pointerdown", onDown, { passive: true });
+      stage.addEventListener("pointermove", onDrag, { passive: true });
+      window.addEventListener("pointerup", onUp, { passive: true });
+      window.addEventListener("pointercancel", onUp, { passive: true });
+    }
     if (fine && !reduce) window.addEventListener("pointermove", onMove, { passive: true });
 
     createBallRenderer(ballRef.current!, "/geo/land-mask.png", "/brand-assets/logos/mauro-gilardi-golf-logo.svg")
@@ -256,13 +299,18 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
+      track.removeEventListener("scroll", onScroll);
+      stage.removeEventListener("pointerdown", onDown);
+      stage.removeEventListener("pointermove", onDrag);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       ball?.destroy();
     };
   }, [home, stops, count, lengthVh]);
 
   return (
-    <section ref={rootRef} className="hn-flight" data-theme="dark" aria-label="Start" style={{ ["--hn-len" as string]: lengthVh }}>
-      <span id="termine" className="hn-flight__anchor" style={{ top: `calc(100svh * ${FLIGHT + 0.02})` }} aria-hidden="true" />
+    <section ref={rootRef} className="hn-flight" data-theme="dark" aria-label="Start" style={{ ["--hn-len" as string]: lengthVh, ["--hn-len-swipe" as string]: LENGTH_SWIPE, ["--hn-at" as string]: FLIGHT + 0.02, ["--hn-at-swipe" as string]: FLIGHT_SWIPE + STEP }}>
+      <span id="termine" className="hn-flight__anchor" aria-hidden="true" />
       <div ref={stageRef} className="hn-flight__stage">
         <div ref={photoRef} className="hn-flight__photo">
           {photo}
@@ -289,6 +337,21 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
             <Link href="/kalender" className="mg-btn mg-btn--glass">
               Kalender
             </Link>
+          </div>
+          {/* Handy: wischen, der Globus dreht mit */}
+          <ol ref={trackRef} className="mg-globe-track" aria-label="Nächste Termine">
+            {stops.map((s, i) => (
+              <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
+                <p className="mg-globe-track__date">{s.dates}</p>
+                <h3 className="mg-globe-track__name">{s.name}</h3>
+                <p>{s.place}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mg-globe-steps" aria-hidden="true">
+            {stops.map((s, i) => (
+              <span key={s.id} data-on={active === i + 1 ? "true" : undefined} />
+            ))}
           </div>
         </div>
       </div>

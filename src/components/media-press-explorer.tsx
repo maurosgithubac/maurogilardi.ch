@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import {
   pressStats,
@@ -8,11 +7,12 @@ import {
   type PressOutlet,
   type PressOutletId,
 } from "@/content/media-press";
-import { MG_EASE } from "@/components/motion/motion-provider";
 
 type FilterId = "all" | PressOutletId;
 
 const FILTER_ALL: FilterId = "all";
+/** So viele Einträge zeigt ein Jahr zuerst */
+const FIRST = 5;
 
 type Props = {
   items: EnrichedPressItem[];
@@ -24,8 +24,6 @@ type YearGroup = {
   label: string;
   items: EnrichedPressItem[];
 };
-
-const ease = MG_EASE as unknown as [number, number, number, number];
 
 function groupByYear(items: EnrichedPressItem[]): YearGroup[] {
   const groups: YearGroup[] = [];
@@ -45,6 +43,8 @@ function groupByYear(items: EnrichedPressItem[]): YearGroup[] {
 
 export function MediaPressExplorer({ items, outlets }: Props) {
   const [filter, setFilter] = useState<FilterId>(FILTER_ALL);
+
+  const [openYears, setOpenYears] = useState<string[]>([]);
 
   const stats = useMemo(() => pressStats(items), [items]);
 
@@ -92,7 +92,6 @@ export function MediaPressExplorer({ items, outlets }: Props) {
         <p className="mg-press-filter__label" id="press-filter-label">
           Nach Quelle filtern
         </p>
-        <LayoutGroup id="press-filter">
           <div className="mg-press-filter__scroller">
             <div className="mg-press-filter__chips" role="group" aria-labelledby="press-filter-label">
               {chips.map((c) => {
@@ -107,14 +106,6 @@ export function MediaPressExplorer({ items, outlets }: Props) {
                     title={c.description || undefined}
                     onClick={() => setFilter(c.id)}
                   >
-                    {active ? (
-                      <motion.span
-                        layoutId="mg-press-chip-pill"
-                        className="mg-press-chip__pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                        aria-hidden="true"
-                      />
-                    ) : null}
                     <span className="mg-press-chip__label">{c.label}</span>
                     <span className="mg-press-chip__count">{c.count}</span>
                   </button>
@@ -122,84 +113,52 @@ export function MediaPressExplorer({ items, outlets }: Props) {
               })}
             </div>
           </div>
-        </LayoutGroup>
         <p className="mg-press-filter__hint" aria-live="polite">
           {visible.length === items.length
             ? `${items.length} Artikel und Profile`
-            : `${visible.length} von ${items.length} Einträgen · ${activeLabel}`}
+            : `${visible.length} von ${items.length} Einträgen, ${activeLabel}`}
         </p>
       </div>
 
-      <LayoutGroup id="press-list">
-        <div className="mg-press-archive">
-          <AnimatePresence initial={false} mode="popLayout">
-            {groups.map((g) => (
-              <motion.section
-                key={g.key}
-                layout="position"
-                className="mg-press-year"
-                aria-labelledby={`press-year-${g.key}`}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                transition={{ duration: 0.5, ease }}
-              >
-                <h3 id={`press-year-${g.key}`} className="mg-press-year__label">
-                  <span className="mg-press-year__num">{g.label}</span>
-                  <span className="mg-press-year__count">
-                    {g.items.length} {g.items.length === 1 ? "Eintrag" : "Einträge"}
-                  </span>
-                </h3>
+      <div className="mg-press-archive">
+        {groups.map((g) => {
+          const open = openYears.includes(g.key) || g.items.length <= FIRST + 1;
+          const shown = open ? g.items : g.items.slice(0, FIRST);
+          return (
+            <section key={g.key} className="mg-press-year" aria-labelledby={`press-year-${g.key}`}>
+              <h3 id={`press-year-${g.key}`} className="mg-press-year__label">
+                <span className="mg-press-year__num">{g.label}</span>
+              </h3>
+              <div>
                 <ul className="mg-press-list">
-                  <AnimatePresence initial={false} mode="popLayout">
-                    {g.items.map((item) => (
-                      <motion.li
-                        key={item.href}
-                        layout="position"
-                        className="mg-press-list__item"
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, transition: { duration: 0.18 } }}
-                        transition={{ duration: 0.45, ease }}
-                      >
-                        <a
-                          href={item.href}
-                          className="mg-press-row"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <span className="mg-press-row__meta">
-                            <span className="mg-press-row__outlet">{item.outletLabel}</span>
-                            {item.period && item.period !== String(item.sortYear) ? (
-                              <span className="mg-press-row__period">{item.period}</span>
-                            ) : null}
-                          </span>
-                          <span className="mg-press-row__main">
-                            <span className="mg-press-row__title">{item.title}</span>
-                            {item.dek ? <span className="mg-press-row__dek">{item.dek}</span> : null}
-                          </span>
-                          <span className="mg-press-row__icon" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                              <path
-                                d="M7 17L17 7M17 7H9M17 7V15"
-                                stroke="currentColor"
-                                strokeWidth="1.75"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                          <span className="mg-sr-only"> (öffnet in neuem Fenster)</span>
-                        </a>
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
+                  {shown.map((item) => (
+                    <li key={item.href} className="mg-press-list__item">
+                      <a href={item.href} className="mg-press-row" target="_blank" rel="noopener noreferrer">
+                        <span className="mg-press-row__meta">
+                          <span className="mg-press-row__outlet">{item.outletLabel}</span>
+                          {item.period && item.period !== String(item.sortYear) ? (
+                            <span className="mg-press-row__period">{item.period}</span>
+                          ) : null}
+                        </span>
+                        <span className="mg-press-row__main">
+                          <span className="mg-press-row__title">{item.title}</span>
+                          {item.dek ? <span className="mg-press-row__dek">{item.dek}</span> : null}
+                        </span>
+                        <span className="mg-sr-only"> (öffnet in neuem Fenster)</span>
+                      </a>
+                    </li>
+                  ))}
                 </ul>
-              </motion.section>
-            ))}
-          </AnimatePresence>
-        </div>
-      </LayoutGroup>
+                {open ? null : (
+                  <button type="button" className="mg-btn mg-btn--ghost mg-press-year__more" onClick={() => setOpenYears((o) => [...o, g.key])}>
+                    Alle {g.items.length} aus {g.label}
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

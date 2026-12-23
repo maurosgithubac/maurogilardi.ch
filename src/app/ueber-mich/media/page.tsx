@@ -52,7 +52,7 @@ export default function UeberMichMediaPage() {
             <header className="mg-section-head mg-section-head--split mg-press__head">
               <Reveal className="mg-press__head-main">
                 <h2 id="press-title" className="mg-h2">
-                  Berichte, Profile, Turnierseiten
+                  Was andere schreiben.
                 </h2>
               </Reveal>
               <Reveal className="mg-press__head-aside" delay={0.1}>

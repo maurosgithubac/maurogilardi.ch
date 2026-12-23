@@ -1149,64 +1149,6 @@
   transform: translateX(4px);
 }
 
-.mg-support-bar {
-  position: fixed;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.5rem 0.6rem 1.1rem;
-  border-radius: var(--mg-r-full);
-  background: rgb(11 11 11 / 94%);
-  color: #ffffff;
-  box-shadow: var(--mg-shadow-float);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-.mg-support-bar__text {
-  display: grid;
-  flex: 1;
-  line-height: 1.2;
-  font-size: var(--mg-step--1);
-}
-
-.mg-support-bar__text span {
-  color: rgb(255 255 255 / 70%);
-  font-size: var(--mg-step--2);
-}
-
-.mg-support-bar__close {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.mg-support-bar__close svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-/* Nur mobil; Cookie-Hinweis hat Vorrang */
-@media (min-width: 720px) {
-  .mg-support-bar {
-    display: none;
-  }
-}
-
-html:has(.mg-cookie) .mg-support-bar {
-  display: none;
-}
-
 .mg-inquiry__twint {
   margin-top: 0.75rem;
 }

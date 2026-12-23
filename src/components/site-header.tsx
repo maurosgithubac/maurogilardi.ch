@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useDragControls } from "motion/react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MgLogo } from "@/components/brand/mg-logo";
-import { MG_EASE } from "@/components/motion/motion-provider";
 import { hotelplanner2027Events, HOTELPLANNER_TOUR_URL, liveHotelplannerEvent } from "@/content/hotelplanner2027";
 import { useFocusTrap, useOverlayLock } from "@/lib/ui/use-overlay";
 
@@ -42,6 +41,13 @@ const NAV: NavItem[] = [
   },
 ];
 
+/** Leiste unten auf dem Handy: die drei wichtigsten Ziele, daneben das Menü */
+const DOCK = [
+  { href: "/kalender", label: "Kalender" },
+  { href: "/blog", label: "Blog" },
+  { href: "/sponsoring", label: "Gönner" },
+];
+
 type Variant = "overlay" | "document";
 
 type Props = {
@@ -76,6 +82,23 @@ export function SiteHeader({ variant }: Props) {
     setMenuPath(pathname);
     setMenuOpen(false);
   }
+
+  const dockRef = useRef<HTMLElement>(null);
+  const sheetDrag = useDragControls();
+
+  // Leiste weicht beim Lesen nach unten aus und kommt beim Zurückscrollen wieder
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 10) return;
+      const end = y + window.innerHeight > document.documentElement.scrollHeight - 80;
+      dockRef.current?.toggleAttribute("data-away", y > last && y > 120 && !end);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   useOverlayLock(menuOpen);
@@ -196,22 +219,23 @@ export function SiteHeader({ variant }: Props) {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              initial={{ clipPath: "inset(0 0 100% 0 round 0 0 32px 32px)" }}
-              animate={{ clipPath: "inset(0 0 0% 0 round 0 0 0px 0px)" }}
-              exit={{ clipPath: "inset(0 0 100% 0 round 0 0 32px 32px)" }}
-              transition={{ duration: 0.6, ease: MG_EASE }}
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%", transition: { duration: 0.32, ease: [0.4, 0, 1, 1] } }}
+              transition={{ type: "spring", stiffness: 340, damping: 38, mass: 0.9 }}
+              drag="y"
+              dragControls={sheetDrag}
+              dragListener={false}
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.9 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.y > 120 || info.velocity.y > 500) closeMenu();
+              }}
             >
-              <motion.ul
-                className="mg-mobile-nav__list"
-                initial="hidden"
-                animate="show"
-                variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.15 } } }}
-              >
+              <div className="mg-mobile-nav__grip" onPointerDown={(e) => sheetDrag.start(e)} aria-hidden="true" />
+              <ul className="mg-mobile-nav__list">
                 {NAV.map((item) => (
-                  <motion.li
-                    key={item.href}
-                    variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: MG_EASE } } }}
-                  >
+                  <li key={item.href}>
                     <Link
                       href={item.href}
                       className="mg-mobile-nav__link"
@@ -232,24 +256,31 @@ export function SiteHeader({ variant }: Props) {
                         ))}
                       </ul>
                     ) : null}
-                  </motion.li>
+                  </li>
                 ))}
-              </motion.ul>
-              <motion.div
-                className="mg-mobile-nav__foot"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 0.45 } }}
-              >
+              </ul>
+              <div className="mg-mobile-nav__foot">
                 <Link href="/sponsoring#anfrage" className="mg-btn mg-btn--accent mg-btn--lg" onClick={closeMenu}>
                   Gönner werden
                 </Link>
                 <Link href="/#newsletter" className="mg-btn mg-btn--glass mg-btn--lg" onClick={closeMenu}>
                   Newsletter
                 </Link>
-              </motion.div>
+              </div>
             </motion.div>
           ) : null}
         </AnimatePresence>
+
+        <nav ref={dockRef} className="mg-dock" aria-label="Schnellzugriff">
+          {DOCK.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} onClick={closeMenu}>
+              {item.label}
+            </Link>
+          ))}
+          <button type="button" aria-expanded={menuOpen} aria-controls="mg-mobile-nav" onClick={() => setMenuOpen((open) => !open)}>
+            {menuOpen ? "Schliessen" : "Menü"}
+          </button>
+        </nav>
       </header>
       {variant === "document" ? <div className="mg-header-spacer" aria-hidden="true" /> : null}
     </>

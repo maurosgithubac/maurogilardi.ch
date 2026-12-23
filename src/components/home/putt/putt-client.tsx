@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Club100JoinButton } from "@/components/club100-join-button";
-import { at, contourPaths, curvePath, GREEN_TALL, GREEN_WIDE, sampleCurve, type GreenShape } from "./green";
+import { at, contourPaths, curvePath, GREEN_TALL, GREEN_WIDE, sampleCurve, } from "./green";
 
 export type PuttTier = { id: string; name: string; price: number };
 
@@ -24,24 +24,35 @@ const MEMBERS: Record<string, string> = {
 
 const chf = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’");
 
-function Green({ shape, pct, target, dots }: { shape: GreenShape; pct: number; target: number; dots: number }) {
-  const points = useMemo(() => sampleCurve(shape), [shape]);
-  const contours = useMemo(() => contourPaths(shape), [shape]);
-  const path = useMemo(() => curvePath(shape), [shape]);
+const SHAPES = [GREEN_WIDE, GREEN_TALL].map((shape) => ({
+  shape,
+  points: sampleCurve(shape),
+  contours: contourPaths(shape),
+  path: curvePath(shape),
+}));
+type Shape = (typeof SHAPES)[number];
+
+const doneDash = (p: number) => `${p.toFixed(4)} 2`;
+const shareDash = (p: number, share: number) => `0 ${p.toFixed(4)} ${share.toFixed(4)} 2`;
+
+/** Zeichnet nur, wenn sich das Modell ändert. Den Ball bewegt die Animation direkt, ohne React. */
+const Green = memo(function Green({ data, funded, share, dots }: { data: Shape; funded: number; share: number; dots: number }) {
+  const { shape, points, contours, path } = data;
   const tall = shape.id === "tall";
-  const ball = at(points, pct);
+  const target = Math.min(1, funded + share);
+  const ball = at(points, target);
   const hole = points[points.length - 1];
   const R = tall ? 11 : 15;
-  const marks = useMemo(() => {
-    const from = Math.min(1, target + (tall ? 0.045 : 0.022));
-    const to = tall ? 0.965 : 0.98;
-    if (from >= to) return [];
-    return Array.from({ length: dots }, (_, i) => {
-      const q = at(points, from + ((to - from) * (i + 0.5)) / dots);
-      return { x: q.x.toFixed(1), y: q.y.toFixed(1) };
-    });
-  }, [points, target, dots, tall]);
-  const dotR = Math.min(tall ? 4 : 5.5, Math.max(0.8, ((1 - target) * (tall ? 520 : 1300)) / dots / 3.4));
+  const from = Math.min(1, target + (tall ? 0.045 : 0.022));
+  const to = tall ? 0.965 : 0.98;
+  const marks =
+    from >= to
+      ? []
+      : Array.from({ length: dots }, (_, i) => {
+          const q = at(points, from + ((to - from) * (i + 0.5)) / dots);
+          return { x: q.x.toFixed(1), y: q.y.toFixed(1) };
+        });
+  const dotR = Math.min(tall ? 4 : 5.5, Math.max(0.8, ((1 - target) * (tall ? 520 : 1300)) / Math.max(1, dots) / 3.4));
 
   return (
     <svg className={`hn-green hn-green--${shape.id}`} viewBox={`0 0 ${shape.w} ${shape.h}`} aria-hidden="true">
@@ -57,10 +68,11 @@ function Green({ shape, pct, target, dots }: { shape: GreenShape; pct: number; t
           <path key={i} d={d} />
         ))}
       </g>
-      <path d={path} className="hn-green__done" pathLength={1} style={{ strokeDasharray: `${pct.toFixed(4)} 2` }} strokeWidth={tall ? 3 : 4} />
-      <g className="hn-green__dots" key={dots}>
+      <path d={path} className="hn-green__done" pathLength={1} strokeDasharray={doneDash(funded)} strokeWidth={tall ? 3 : 4} />
+      <path d={path} className="hn-green__share" pathLength={1} strokeDasharray={shareDash(funded, share)} strokeWidth={tall ? 5 : 6} />
+      <g className="hn-green__dots">
         {marks.map((m, i) => (
-          <circle key={i} cx={m.x} cy={m.y} r={dotR.toFixed(2)} style={{ animationDelay: `${Math.round((i / dots) * 520)}ms` }} />
+          <circle key={i} cx={m.x} cy={m.y} r={dotR.toFixed(2)} />
         ))}
       </g>
       <g transform={`translate(${hole.x} ${hole.y}) scale(${tall ? 0.72 : 1})`}>
@@ -70,13 +82,13 @@ function Green({ shape, pct, target, dots }: { shape: GreenShape; pct: number; t
         <path d="M0 2V-168" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
         <path d="M2-168C28-182 52-154 92-166L84-112C52-100 28-128 2-114Z" fill="#d71920" />
       </g>
-      <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)})`}>
+      <g className="hn-green__ball" transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)})`}>
         <ellipse cx={R * 0.5} cy={R * 0.62} rx={R * 1.15} ry={R * 0.72} fill="#000" opacity=".5" />
         <circle r={R} fill={`url(#hn-ball-${shape.id})`} />
       </g>
     </svg>
   );
-}
+});
 
 /**
  * Das Saisonbudget als Putt: Der Ball rollt so weit, wie die Saison finanziert ist.
@@ -86,38 +98,94 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
   const target = committed == null ? 0 : Math.min(1, committed / goal);
   const open = committed == null ? goal : Math.max(0, goal - committed);
   const [pick, setPick] = useState(tiers[1]?.id ?? tiers[0].id);
-  const [pct, setPct] = useState(target);
   const ref = useRef<HTMLDivElement>(null);
   const tier = tiers.find((t) => t.id === pick) ?? tiers[0];
   const missing = Math.ceil(open / tier.price);
+  // So weit rollt der Ball mit dem gewählten Modell
+  const share = Math.min(1 - target, tier.price / goal);
+  const motion = useRef({ pct: target, share, raf: 0, rolled: false });
 
+  /** Ball und Linien direkt setzen: flüssig auch auf dem Handy */
+  const paint = () => {
+    const { pct, share: part } = motion.current;
+    ref.current?.querySelectorAll("svg").forEach((svg, i) => {
+      const q = at(SHAPES[i].points, Math.min(1, pct + part));
+      svg.querySelector(".hn-green__done")!.setAttribute("stroke-dasharray", doneDash(pct));
+      svg.querySelector(".hn-green__share")!.setAttribute("stroke-dasharray", shareDash(pct, part));
+      svg.querySelector(".hn-green__ball")!.setAttribute("transform", `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)})`);
+    });
+  };
+
+  const run = (ms: number, step: (t: number) => void, then?: () => void) => {
+    cancelAnimationFrame(motion.current.raf);
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, now - t0) / ms);
+      step(t);
+      paint();
+      if (t < 1) motion.current.raf = requestAnimationFrame(tick);
+      else then?.();
+    };
+    motion.current.raf = requestAnimationFrame(tick);
+  };
+
+  const rollShare = (to: number) => {
+    const from = motion.current.share;
+    run(700, (t) => {
+      motion.current.share = from + (to - from) * (1 - Math.pow(1 - t, 3));
+    });
+  };
+
+  // Beim ersten Hinscrollen rollt der Putt los, danach kommt der eigene Beitrag in Rot dazu
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    let done = false;
+    const m = motion.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      m.rolled = true;
+      return;
+    }
     const io = new IntersectionObserver(
       ([e]) => {
-        if (done) return;
-        if (!e.isIntersecting) return setPct(0);
-        done = true;
+        if (m.rolled) return;
+        if (!e.isIntersecting) {
+          m.pct = 0;
+          m.share = 0;
+          return paint();
+        }
+        m.rolled = true;
         io.disconnect();
-        const t0 = performance.now();
-        const run = (now: number) => {
-          const t = Math.min(1, Math.max(0, now - t0) / 2600);
-          // Gleichmässig ausrollend, wie ein echter Putt
-          setPct(target * (1 - Math.pow(1 - t, 2.6)));
-          if (t < 1) raf = requestAnimationFrame(run);
-        };
-        raf = requestAnimationFrame(run);
+        run(
+          2400,
+          (t) => {
+            m.pct = target * (1 - Math.pow(1 - t, 2.6));
+          },
+          () => rollShare(shareRef.current),
+        );
       },
-      { threshold: 0.4 },
+      { threshold: 0.35 },
     );
     if (ref.current) io.observe(ref.current);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(m.raf);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
+
+  const shareRef = useRef(share);
+  useEffect(() => {
+    if (shareRef.current === share) return;
+    shareRef.current = share;
+    const m = motion.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      m.share = share;
+      return paint();
+    }
+    // React hat die Linie eben auf den Endwert gesetzt, die Animation startet beim alten Stand
+    m.pct = m.rolled ? target : m.pct;
+    paint();
+    if (m.rolled) rollShare(share);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [share]);
 
   const title =
     committed == null
@@ -135,8 +203,9 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
       </header>
 
       <div ref={ref} className="hn-putt__green">
-        <Green shape={GREEN_WIDE} pct={pct} target={target} dots={Math.max(1, missing)} />
-        <Green shape={GREEN_TALL} pct={pct} target={target} dots={Math.max(1, missing)} />
+        {SHAPES.map((data) => (
+          <Green key={data.shape.id} data={data} funded={target} share={share} dots={Math.max(0, missing - 1)} />
+        ))}
       </div>
 
       <div className="hn-putt__panel">

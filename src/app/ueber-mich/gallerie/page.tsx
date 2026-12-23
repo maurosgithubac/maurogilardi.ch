@@ -43,11 +43,11 @@ export default async function UeberMichGalleriePage() {
           <div className="mg-container">
             <Reveal as="header" y={20} className="mg-section-head mg-section-head--split mg-gallery-page__head">
               <div className="mg-gallery-page__intro">
-                <h2 id="gallery-title" className="mg-h3 mg-gallery-page__title">
-                  Bilder von Tour, Training und Events
+                <h2 id="gallery-title" className="mg-h2 mg-gallery-page__title">
+                  Tour, Training, Events.
                 </h2>
                 <p className="mg-body mg-gallery-page__lead">
-                  Antippen zum Vergrössern, mit den Pfeiltasten blättern.
+                  Tippe ein Bild an und wische dich durch.
                 </p>
               </div>
               {files.length > 0 ? (
@@ -77,8 +77,7 @@ export default async function UeberMichGalleriePage() {
               </div>
             ) : (
               <GalleryGrid
-                dense
-                mono
+                first={13}
                 items={files.map((file) => ({ src: aboutGalleryImageSrc(file), alt: aboutGalleryAltFromFilename(file) }))}
               />
             )}

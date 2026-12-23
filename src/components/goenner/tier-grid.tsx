@@ -18,9 +18,9 @@ export function TierGrid({ inquiryHref = "/sponsoring?modell={id}#anfrage", head
   const memberTiers = goennerMembershipTiers.filter((t) => t.id === "birdie" || t.id === "eagle" || t.id === "albatros");
 
   return (
-    <Stagger className="mg-tiers" stagger={0.08}>
+    <Stagger className="mg-tiers mg-swipe" stagger={0.08}>
       {club ? (
-        <StaggerItem className="mg-tier mg-tier--club mg-grain">
+        <StaggerItem className="mg-tier mg-tier--club">
           <div className="mg-tier__top">
             <Heading className="mg-tier__title">{club.title}</Heading>
             <p className="mg-tier__price">

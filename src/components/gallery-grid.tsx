@@ -1,153 +1,123 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MG_EASE } from "@/components/motion/motion-provider";
 import { Portal } from "@/components/portal";
 import { useFocusTrap, useOverlayLock } from "@/lib/ui/use-overlay";
 
 type Item = { src: string; alt: string };
 
-/**
- * Galerie mit Lightbox: das angeklickte Bild "fliegt" per shared layout ins Vollbild.
- * Pfeiltasten blättern, Escape schliesst, Fokus bleibt im Dialog.
- */
-export function GalleryGrid({
-  items,
-  dense = false,
-  mono = false,
-}: {
+type Props = {
   items: Item[];
-  /** kleine, gleich grosse Kacheln */
-  dense?: boolean;
-  /** Schwarzweiss (für farbige Originale) */
-  mono?: boolean;
-}) {
-  const [active, setActive] = useState<number | null>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setActive(null), []);
-  const open = active !== null;
+  /** wall = grosse und kleine Bilder im Wechsel, row = Reihe zum Wischen auf dem Handy, sonst Raster */
+  layout?: "wall" | "row";
+  /** Handy: so viele Bilder zuerst zeigen, der Rest kommt auf Knopfdruck */
+  first?: number;
+};
 
-  useOverlayLock(open);
-  useFocusTrap(dialogRef, open, close);
-
-  const step = useCallback(
-    (dir: 1 | -1) =>
-      setActive((i) =>
-        i === null ? i : (i + dir + items.length) % items.length,
-      ),
-    [items.length],
-  );
-
-  useEffect(() => {
-    if (!open) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "ArrowRight") step(1);
-      if (event.key === "ArrowLeft") step(-1);
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, step]);
-
-  const current = active !== null ? items[active] : null;
+/** Galerie mit Vollbild: mit dem Finger wischen, mit den Pfeiltasten blättern, Escape schliesst. */
+export function GalleryGrid({ items, layout = "wall", first }: Props) {
+  const [start, setStart] = useState<number | null>(null);
+  const [all, setAll] = useState(false);
+  const folded = first !== undefined && items.length > first && !all;
 
   return (
     <>
-      <ul className={["mg-gallery", dense ? "mg-gallery--dense" : "", mono ? "mg-gallery--mono" : ""].filter(Boolean).join(" ")}>
+      <ul className={`mg-gallery mg-gallery--${layout}`} data-folded={folded ? "true" : undefined} style={{ ["--mg-first" as string]: first }}>
         {items.map((item, i) => (
-          <li key={item.src} className="mg-gallery__item">
-            <button
-              type="button"
-              className="mg-gallery__btn"
-              onClick={() => setActive(i)}
-              aria-label={`Bild vergrössern: ${item.alt}`}
-            >
-              <motion.div
-                layoutId={`gallery-${item.src}`}
-                className="mg-gallery__frame"
-              >
+          <li key={item.src} className="mg-gallery__item" data-rest={first !== undefined && i >= first ? "true" : undefined}>
+            <button type="button" className="mg-gallery__btn" onClick={() => setStart(i)} aria-label={`Bild vergrössern: ${item.alt}`}>
+              <span className="mg-gallery__frame">
                 <Image
                   src={item.src}
                   alt={item.alt}
                   fill
-                  sizes={dense ? "(max-width: 640px) 34vw, (max-width: 960px) 25vw, 17vw" : "(max-width: 640px) 50vw, (max-width: 960px) 33vw, 25vw"}
+                  sizes={layout === "row" ? "(max-width: 719px) 66vw, 25vw" : "(max-width: 719px) 100vw, (max-width: 1079px) 50vw, 40vw"}
                   className="mg-cover mg-gallery__img"
                 />
-              </motion.div>
+              </span>
             </button>
           </li>
         ))}
       </ul>
-
-      <Portal>
-        <AnimatePresence>
-          {current && active !== null ? (
-            <motion.div
-              key="lightbox"
-              ref={dialogRef}
-              className={mono ? "mg-lightbox mg-lightbox--mono" : "mg-lightbox"}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Bild ${active + 1} von ${items.length}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <button
-                type="button"
-                className="mg-lightbox__backdrop"
-                aria-label="Schliessen"
-                tabIndex={-1}
-                onClick={close}
-              />
-              <motion.div
-                layoutId={`gallery-${current.src}`}
-                className="mg-lightbox__frame"
-                transition={{ duration: 0.55, ease: MG_EASE }}
-              >
-                <Image
-                  src={current.src}
-                  alt={current.alt}
-                  fill
-                  sizes="100vw"
-                  className="mg-lightbox__img"
-                  priority
-                />
-              </motion.div>
-              <div className="mg-lightbox__bar">
-                <button
-                  type="button"
-                  className="mg-btn mg-btn--glass mg-btn--sm"
-                  onClick={() => step(-1)}
-                  aria-label="Vorheriges Bild"
-                >
-                  ←
-                </button>
-                <span className="mg-lightbox__count mg-mono">
-                  {active + 1} / {items.length}
-                </span>
-                <button
-                  type="button"
-                  className="mg-btn mg-btn--glass mg-btn--sm"
-                  onClick={() => step(1)}
-                  aria-label="Nächstes Bild"
-                >
-                  →
-                </button>
-                <button
-                  type="button"
-                  className="mg-btn mg-btn--light mg-btn--sm"
-                  onClick={close}
-                >
-                  Schliessen
-                </button>
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </Portal>
+      {folded ? (
+        <button type="button" className="mg-btn mg-btn--ghost mg-btn--lg mg-gallery__more" onClick={() => setAll(true)}>
+          Alle {items.length} Bilder
+        </button>
+      ) : null}
+      {start !== null ? <Lightbox items={items} start={start} onClose={() => setStart(null)} /> : null}
     </>
+  );
+}
+
+function Lightbox({ items, start, onClose }: { items: Item[]; start: number; onClose: () => void }) {
+  const [active, setActive] = useState(start);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useOverlayLock(true);
+  useFocusTrap(dialogRef, true, onClose);
+
+  const go = useCallback(
+    (to: number, smooth = true) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const i = (to + items.length) % items.length;
+      const still = !smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollTo({ left: i * track.clientWidth, behavior: still ? "instant" : "smooth" });
+    },
+    [items.length],
+  );
+
+  useEffect(() => {
+    go(start, false);
+    const track = trackRef.current;
+    const onResize = () => setActive((i) => (go(i, false), i));
+    window.addEventListener("resize", onResize);
+    const onScroll = () => track && setActive(Math.round(track.scrollLeft / track.clientWidth));
+    track?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      track?.removeEventListener("scroll", onScroll);
+    };
+  }, [go, start]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") go(active + 1);
+      if (event.key === "ArrowLeft") go(active - 1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active, go]);
+
+  return (
+    <Portal>
+      <div ref={dialogRef} className="mg-page mg-viewer" role="dialog" aria-modal="true" aria-label="Galerie">
+        <div ref={trackRef} className="mg-viewer__track">
+          {items.map((item, i) => (
+            <div key={item.src} className="mg-viewer__slide" onClick={onClose}>
+              {Math.abs(i - active) <= 2 ? (
+                <Image src={item.src} alt={i === active ? item.alt : ""} fill sizes="100vw" className="mg-viewer__img" loading="eager" />
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <div className="mg-viewer__bar">
+          <button type="button" className="mg-viewer__step" onClick={() => go(active - 1)}>
+            Zurück
+          </button>
+          <p aria-live="polite">
+            {active + 1} von {items.length}
+          </p>
+          <button type="button" className="mg-viewer__step" onClick={() => go(active + 1)}>
+            Weiter
+          </button>
+          <button type="button" className="mg-btn mg-btn--light" onClick={onClose}>
+            Schliessen
+          </button>
+        </div>
+      </div>
+    </Portal>
   );
 }

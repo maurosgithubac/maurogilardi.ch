@@ -34,12 +34,13 @@
 
 .hn .hn-flight {
   position: relative;
-  height: calc(var(--hn-len) * 100svh);
+  height: calc(var(--hn-len) * 100lvh);
   background: var(--hn-black);
 }
 
 .hn-flight__anchor {
   position: absolute;
+  top: calc(var(--hn-at) * 100lvh);
   left: 0;
 }
 
@@ -54,9 +55,12 @@
 .hn-flight__stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  /* Grösste Höhe: Ein- und Ausklappen der Browserleiste verschiebt nichts */
+  height: 100lvh;
   overflow: hidden;
   background: var(--hn-black);
+  /* Seitlich wischen dreht den Ball, senkrecht bleibt Scrollen */
+  touch-action: pan-y;
 }
 
 .hn-flight__photo,
@@ -110,7 +114,7 @@
 
 .hn-hero {
   position: absolute;
-  inset: auto var(--hn-pad) clamp(1.75rem, 5vh, 3.75rem);
+  inset: auto var(--hn-pad) calc(clamp(1.75rem, 5vh, 3.75rem) + var(--mg-bar));
   display: grid;
   gap: clamp(1.75rem, 5.4vh, 4rem);
 }
@@ -250,74 +254,44 @@
     max-width: 26rem;
   }
 
+  .hn .hn-flight {
+    height: calc(var(--hn-len-swipe) * 100lvh);
+  }
+
+  .hn-flight__anchor {
+    top: calc(var(--hn-at-swipe) * 100lvh);
+  }
+
+  .hn-hero {
+    bottom: calc(var(--mg-dock) + var(--mg-bar) + 1.25rem);
+    gap: 1.4rem;
+  }
+
+  .hn-hero__side {
+    gap: 1.25rem;
+  }
+
   .hn-tour {
-    align-items: end;
-    padding-bottom: clamp(1.25rem, 4vh, 2.5rem);
-    background: linear-gradient(0deg, var(--hn-black) 34%, rgb(11 11 11 / 0%) 62%);
+    display: block;
+    padding: 0;
+    pointer-events: auto;
+    background: linear-gradient(0deg, var(--hn-black) 30%, rgb(11 11 11 / 0%) 58%);
   }
 
   .hn-tour__inner {
-    width: 100%;
-  }
-
-  /* Auf dem Handy zeigt die Liste nur den aktiven Termin, der Rest sind Striche */
-  .hn-tour__list {
-    display: flex;
-    gap: 0.4rem;
-    position: relative;
-    padding-bottom: 6.8rem;
-    margin-block: 1.1rem 0.9rem;
-  }
-
-  .hn-tour__list li {
-    flex: 1;
-  }
-
-  .hn-tour__list button {
-    display: block;
-    height: 2.75rem;
-    padding: 0;
-    opacity: 1;
-  }
-
-  .hn-tour__list button::before {
-    content: "";
-    display: block;
-    height: 3px;
-    background: rgb(255 255 255 / 28%);
-    transition: background 200ms ease;
-  }
-
-  .hn-tour__list [data-on="true"] button::before {
-    background: var(--mg-red);
-  }
-
-  .hn-tour__list button > span {
     position: absolute;
-    left: 0;
-    right: 0;
-    max-height: none;
-    opacity: 0;
-    transition: opacity 240ms ease;
+    left: var(--mg-gutter);
+    bottom: calc(var(--mg-globe-text) + 1.1rem);
+    width: auto;
   }
 
-  .hn-tour__list [data-on="true"] button > span {
-    opacity: 1;
+  .hn .hn-tour__title {
+    font-size: clamp(3rem, 15vw, 5.5rem);
   }
 
-  .hn-tour__date {
-    top: 1.35rem;
-  }
-
-  .hn-tour__name {
-    top: 2.95rem;
-    font-size: 1.35rem;
-  }
-
-  .hn-tour__place {
-    bottom: 0.2rem;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  .hn-tour__list,
+  .hn-tour__inner > .mg-btn {
+    display: none;
   }
 }
 
@@ -420,7 +394,7 @@
 .hn-rank__panel {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
 }
 
 .hn-rank__inner {
@@ -438,7 +412,7 @@
 
 .hn-rank__content {
   position: absolute;
-  inset: auto var(--hn-pad) clamp(1.75rem, 6vh, 4.5rem);
+  inset: auto var(--hn-pad) calc(clamp(1.75rem, 6vh, 4.5rem) + var(--mg-bar));
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -574,23 +548,15 @@
   stroke-linecap: round;
 }
 
-.hn-green__dots circle {
-  fill: #fff;
-  animation: hn-dot 320ms var(--mg-ease) both;
-  transform-box: fill-box;
-  transform-origin: center;
+/* Der eigene Beitrag */
+.hn-green__share {
+  fill: none;
+  stroke: var(--mg-red);
 }
 
-@keyframes hn-dot {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-
-  to {
-    opacity: 0.62;
-    transform: none;
-  }
+.hn-green__dots circle {
+  fill: #fff;
+  fill-opacity: 0.62;
 }
 
 .hn-putt__green {

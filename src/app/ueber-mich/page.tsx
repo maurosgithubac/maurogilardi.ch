@@ -5,7 +5,6 @@ import { AboutSubnav } from "@/components/about-subnav";
 import { PageHero } from "@/components/page-hero";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { SiteFooter } from "@/components/site-footer";
-import { SupportStickyBar } from "@/components/support-sticky-bar";
 import { SiteHeader } from "@/components/site-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { CountUp } from "@/components/motion/count-up";
@@ -135,7 +134,7 @@ export default function UeberMichPage() {
               </ul>
             </Reveal>
 
-            <Stagger as="ul" className="mg-projects" stagger={0.07}>
+            <Stagger as="ul" className="mg-projects mg-swipe" stagger={0.07}>
               {projectsShowcase.projects.map((project) => (
                 <StaggerItem as="li" key={project.name}>
                   <div className="mg-project">
@@ -155,7 +154,6 @@ export default function UeberMichPage() {
       </main>
 
       <SiteFooter />
-      <SupportStickyBar />
     </div>
   );
 }

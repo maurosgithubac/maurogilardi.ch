@@ -90,7 +90,7 @@ export default function UeberMichEquipmentPage() {
               </Reveal>
             </header>
 
-            <Stagger as="ol" className="mg-bag__grid" stagger={0.07} aria-label="Schläger im Bag, vom Driver bis zum Putter">
+            <Stagger as="ol" className="mg-bag__grid mg-swipe" stagger={0.07} aria-label="Schläger im Bag, vom Driver bis zum Putter">
               {equipmentBag.map((item) => {
                 const { brand, model, specs } = toSpecSheet(item);
                 return (

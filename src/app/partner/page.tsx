@@ -108,7 +108,7 @@ export default async function PartnerPage() {
               </Reveal>
             </header>
 
-            <Stagger as="ul" className="mg-offer" stagger={0.08}>
+            <Stagger as="ul" className="mg-offer mg-swipe" stagger={0.08}>
               {OFFER.map((o) => (
                 <StaggerItem as="li" key={o.title}>
                   <div className="mg-offer__card">

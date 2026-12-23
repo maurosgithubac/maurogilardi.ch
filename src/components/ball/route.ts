@@ -71,3 +71,56 @@ export function drawRoute(ctx: CanvasRenderingContext2D, dpr: number, dirs: Vec3
     ctx.stroke();
   }
 }
+
+/** Handy im Hochformat: Termine werden gewischt statt gescrollt. Gleiche Grenze wie im CSS. */
+export const SWIPE_QUERY = "(max-width: 899px) and (orientation: portrait)";
+
+/** Position in einer Wischreihe, in Karten (0 = erste Karte ganz links) */
+export function swipePosition(track: HTMLElement): number {
+  const a = track.children[0] as HTMLElement | undefined;
+  const b = track.children[1] as HTMLElement | undefined;
+  if (!a || !b) return 0;
+  return clamp(track.scrollLeft / (b.offsetLeft - a.offsetLeft), 0, track.children.length - 1);
+}
+
+/**
+ * Passt die Auflösung an, wenn die Grafik nicht nachkommt. Bringt die tiefere Auflösung nichts
+ * (Stromsparmodus zeigt immer nur 30 Bilder pro Sekunde), geht es zurück auf scharf.
+ */
+export function createPacer(start: number) {
+  let quality = start;
+  let previous = start;
+  let before = 0;
+  let average = 16;
+  let slow = 0;
+  let sum = 0;
+  let n = 0;
+  let locked = false;
+  return {
+    get quality() {
+      return quality;
+    },
+    /** true = Auflösung hat geändert */
+    tick(dt: number): boolean {
+      if (locked) return false;
+      average += (dt - average) * 0.1;
+      if (before) {
+        sum += dt;
+        if (++n < 24) return false;
+        const now = sum / n;
+        const helped = now < before * 0.85;
+        before = sum = n = slow = 0;
+        if (helped) return false;
+        quality = previous;
+        locked = true;
+        return true;
+      }
+      slow = dt > 26 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow <= 12 || quality <= 0.8) return false;
+      previous = quality;
+      before = average;
+      quality = Math.max(0.75, quality * 0.72);
+      return true;
+    },
+  };
+}

@@ -12,7 +12,6 @@ import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { blogPostingGraph } from "@/lib/seo/webpage-jsonld";
 import type { PostRow } from "@/types/content";
 import { SiteFooter } from "@/components/site-footer";
-import { SupportStickyBar } from "@/components/support-sticky-bar";
 import { SiteHeader } from "@/components/site-header";
 import { BlogPostBody } from "@/components/blog-post-body";
 import { MgLogo } from "@/components/brand/mg-logo";
@@ -221,7 +220,6 @@ export default async function BlogPostPage({ params }: Props) {
         ) : null}
       </main>
       <SiteFooter />
-      <SupportStickyBar />
     </div>
   );
 }
