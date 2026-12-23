@@ -202,7 +202,7 @@ export default async function BlogPostPage({ params }: Props) {
                   Alle Beiträge
                 </Link>
               </header>
-              <Stagger as="ul" className="mg-post-grid" stagger={0.08}>
+              <Stagger as="ul" className="mg-post-grid mg-turn" stagger={0.08}>
                 {related.map((r) => (
                   <StaggerItem as="li" key={r.id}>
                     <PostCard

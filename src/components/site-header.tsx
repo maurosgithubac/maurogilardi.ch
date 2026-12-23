@@ -234,8 +234,8 @@ export function SiteHeader({ variant }: Props) {
             >
               <div className="mg-mobile-nav__grip" onPointerDown={(e) => sheetDrag.start(e)} aria-hidden="true" />
               <ul className="mg-mobile-nav__list">
-                {NAV.map((item) => (
-                  <li key={item.href}>
+                {NAV.map((item, i) => (
+                  <li key={item.href} style={{ ["--i" as string]: i }}>
                     <Link
                       href={item.href}
                       className="mg-mobile-nav__link"

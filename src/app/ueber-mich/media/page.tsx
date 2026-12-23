@@ -1,6 +1,7 @@
 import { MediaPressExplorer } from "@/components/media-press-explorer";
 import { AboutSubpageShell } from "@/components/about-subpage-shell";
 import { Reveal } from "@/components/motion/reveal";
+import { PressCrawl } from "@/components/scene/press-crawl";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { enrichAndSortPressItems, pressOutlets, type PressOutlet } from "@/content/media-press";
 import { siteContent } from "@/content/siteContent";
@@ -47,6 +48,8 @@ export default function UeberMichMediaPage() {
         heroAlt={seoImageAlts.readingGreen}
         heroFocus="50% 40%"
       >
+        <PressCrawl title="Schlagzeilen." titleId="press-crawl-title" count={12} />
+
         <section className="mg-section mg-section--tight mg-press" aria-labelledby="press-title">
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split mg-press__head">

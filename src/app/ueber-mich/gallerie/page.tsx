@@ -1,5 +1,6 @@
 import { GalleryGrid } from "@/components/gallery-grid";
 import { AboutSubpageShell } from "@/components/about-subpage-shell";
+import { PhotoTunnel } from "@/components/scene/photo-tunnel";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { Reveal } from "@/components/motion/reveal";
 import { socialProfiles } from "@/content/socialProfiles";
@@ -39,6 +40,8 @@ export default async function UeberMichGalleriePage() {
         heroAlt={seoImageAlts.coastCourse}
         heroFocus="55% 40%"
       >
+        <PhotoTunnel title="Unterwegs." titleId="gallery-tunnel-title" />
+
         <section className="mg-section mg-section--tight mg-gallery-page" aria-labelledby="gallery-title">
           <div className="mg-container">
             <Reveal as="header" y={20} className="mg-section-head mg-section-head--split mg-gallery-page__head">

@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { ParallaxMedia, ScrollFadeOut } from "@/components/motion/parallax-media";
 import { Reveal } from "@/components/motion/reveal";
-import { SplitText } from "@/components/motion/split-text";
+import { TitleBall } from "@/components/scene/title-ball";
 
 type Props = {
   title: string;
@@ -14,8 +14,10 @@ type Props = {
   focus?: string;
 };
 
-/** Einheitlicher Seiten-Hero: Vollbild-Foto mit Parallax, Wort-Reveal im Titel, dunkler Verlauf. */
+/** Einheitlicher Seiten-Hero: Vollbild-Foto, das beim Scrollen nach hinten kippt, und ein Golfball als Punkt im Titel. */
 export function PageHero({ title, lead, image, imageAlt, actions, focus }: Props) {
+  const dot = title.endsWith(".");
+  const cut = title.lastIndexOf(" ") + 1;
   return (
     <section className="mg-page-hero mg-grain" data-theme="dark">
       <ParallaxMedia className="mg-hero__media">
@@ -31,7 +33,20 @@ export function PageHero({ title, lead, image, imageAlt, actions, focus }: Props
       </ParallaxMedia>
       <div className="mg-hero__scrim" aria-hidden="true" />
       <ScrollFadeOut className="mg-page-hero__content mg-container">
-        <SplitText as="h1" text={title} className="mg-page-hero__title" />
+        <h1 className="mg-page-hero__title">
+          {dot ? (
+            <>
+              {title.slice(0, cut)}
+              {/* Letztes Wort und Punkt bleiben zusammen */}
+              <span className="mg-dot-word">
+                {title.slice(cut, -1)}
+                <span className="mg-dot">.</span>
+              </span>
+            </>
+          ) : (
+            title
+          )}
+        </h1>
         {lead ? (
           <Reveal y={16} delay={0.35}>
             <p className="mg-lead mg-hero__lead">{lead}</p>
@@ -43,6 +58,7 @@ export function PageHero({ title, lead, image, imageAlt, actions, focus }: Props
           </Reveal>
         ) : null}
       </ScrollFadeOut>
+      {dot ? <TitleBall /> : null}
     </section>
   );
 }

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { siteContent } from "@/content/siteContent";
 import { AboutSubnav } from "@/components/about-subnav";
 import { PageHero } from "@/components/page-hero";
+import { FillText } from "@/components/scene/fill-text";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
+import { Scene } from "@/components/scene/scene";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
@@ -90,7 +92,7 @@ export default function UeberMichPage() {
               </Reveal>
             </div>
             <div className="mg-about-story__body">
-              <p className="mg-story__fill">{lead}</p>
+              <FillText className="mg-story__fill" text={lead} />
               {story.map((paragraph) => (
                 <Reveal key={paragraph.slice(0, 32)}>
                   <p className="mg-body mg-about-story__para">{paragraph}</p>
@@ -134,7 +136,7 @@ export default function UeberMichPage() {
               </ul>
             </Reveal>
 
-            <Stagger as="ul" className="mg-projects mg-swipe" stagger={0.07}>
+            <Scene as="ul" effect="deal" className="mg-projects mg-swipe">
               {projectsShowcase.projects.map((project) => (
                 <StaggerItem as="li" key={project.name}>
                   <div className="mg-project">
@@ -148,7 +150,7 @@ export default function UeberMichPage() {
                   </div>
                 </StaggerItem>
               ))}
-            </Stagger>
+            </Scene>
           </div>
         </section>
       </main>

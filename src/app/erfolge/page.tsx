@@ -5,7 +5,7 @@ import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CountUp } from "@/components/motion/count-up";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { careerStats, careerTimelineNewestFirst } from "@/content/career";
 import { erfolgeMetadata, erfolgeSchema } from "@/lib/seo/page-metadata";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
@@ -63,24 +63,7 @@ export default function ErfolgePage() {
           </Stagger>
         </section>
 
-        <section className="mg-section" aria-labelledby="erfolge-timeline-title">
-          <div className="mg-container">
-            <header className="mg-section-head mg-section-head--split">
-              <div>
-                <Reveal delay={0.05}>
-                  <h2 id="erfolge-timeline-title" className="mg-h2">
-                    Jahr für Jahr.
-                  </h2>
-                </Reveal>
-              </div>
-              <Reveal delay={0.1}>
-                <p className="mg-lead">In drei Saisons auf der Pro Golf Tour ging es von Rang 50 über Rang 13 auf Rang 4. Hier steht, was in jedem Jahr passiert ist, das neuste zuerst.</p>
-              </Reveal>
-            </header>
-
-            <ErfolgeTimeline entries={careerTimelineNewestFirst} />
-          </div>
-        </section>
+        <ErfolgeTimeline entries={careerTimelineNewestFirst} title="Jahr für Jahr" />
       </main>
 
       <SiteFooter />

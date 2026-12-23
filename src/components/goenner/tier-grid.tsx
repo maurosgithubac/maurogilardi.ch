@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Club100JoinButton } from "@/components/club100-join-button";
-import { Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Scene } from "@/components/scene/scene";
+import { StaggerItem } from "@/components/motion/reveal";
 import { goennerMembershipTiers } from "@/content/goennerMemberships";
 
 const chf = new Intl.NumberFormat("de-CH");
@@ -18,7 +19,7 @@ export function TierGrid({ inquiryHref = "/sponsoring?modell={id}#anfrage", head
   const memberTiers = goennerMembershipTiers.filter((t) => t.id === "birdie" || t.id === "eagle" || t.id === "albatros");
 
   return (
-    <Stagger className="mg-tiers mg-swipe" stagger={0.08}>
+    <Scene as="div" effect="deal" className="mg-tiers mg-swipe">
       {club ? (
         <StaggerItem className="mg-tier mg-tier--club">
           <div className="mg-tier__top">
@@ -64,6 +65,6 @@ export function TierGrid({ inquiryHref = "/sponsoring?modell={id}#anfrage", head
           </Link>
         </StaggerItem>
       ))}
-    </Stagger>
+    </Scene>
   );
 }

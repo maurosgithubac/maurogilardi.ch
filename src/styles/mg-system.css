@@ -161,7 +161,7 @@ html {
 
 @keyframes mg-hero-zoom {
   to {
-    transform: scale(1.14);
+    transform: perspective(1100px) translateY(16%) rotateX(-14deg) scale(1.32);
   }
 }
 
@@ -550,10 +550,14 @@ html {
     background: var(--mg-red);
   }
 
-  .mg-header .mg-burger,
-  .mg-header[data-open="true"] .mg-burger,
   .mg-mobile-nav__foot {
-    display: none;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1.25rem;
+  }
+
+  .mg-mobile-nav__foot .mg-btn {
+    min-height: 3.1rem;
+    padding-inline: 0.5rem;
   }
 
   /* Menü: steigt von unten auf, Einträge stehen beim Daumen, Herunterziehen schliesst */
@@ -590,8 +594,8 @@ html {
   }
 
   .mg-mobile-nav .mg-mobile-nav__link {
-    padding: 0.5rem 0;
-    font-size: min(2.7rem, 5.4svh);
+    padding: 0.42rem 0;
+    font-size: min(2.5rem, 4.7svh);
     font-weight: 500;
     letter-spacing: -0.03em;
   }
@@ -656,7 +660,7 @@ html {
 @keyframes mg-card-in {
   0% {
     opacity: 0.4;
-    transform: scale(0.93);
+    transform: perspective(900px) translateZ(-90px) rotateY(-32deg);
   }
 
   45%,
@@ -667,7 +671,7 @@ html {
 
   100% {
     opacity: 0.4;
-    transform: scale(0.93);
+    transform: perspective(900px) translateZ(-90px) rotateY(32deg);
   }
 }
 

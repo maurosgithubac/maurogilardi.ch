@@ -74,7 +74,7 @@ export default async function BlogPage() {
                   />
                 </Reveal>
                 {rest.length > 0 ? (
-                  <Stagger as="ul" className="mg-post-grid" stagger={0.06} amount={0.05}>
+                  <Stagger as="ul" className="mg-post-grid mg-turn" stagger={0.06} amount={0.05}>
                     {rest.map((post) => (
                       <StaggerItem as="li" key={post.id}>
                         <PostCard

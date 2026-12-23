@@ -25,11 +25,13 @@ type Props = {
 
 /** Längen in Bildschirmhöhen */
 const FLIGHT = 1.7;
-const STEP = 0.62;
+/** Jeder Termin: kurz scrollen, die Reihe läuft seitlich weiter */
+const STEP = 0.2;
+const ARRIVE = 0.5;
 const REST = 0.35;
 /** Handy: kürzerer Flug, danach wischt man durch die Termine */
 const FLIGHT_SWIPE = 1.25;
-const LENGTH_SWIPE = 1 + FLIGHT_SWIPE + STEP + 0.2;
+const LENGTH_SWIPE = 1 + FLIGHT_SWIPE + ARRIVE + 0.3;
 
 /** Start-Blickrichtung: Pazifik. Dort sitzt das MG-Logo, auf der Weltkarte stört es niemanden. */
 const LOGO_LAT = 14;
@@ -38,7 +40,7 @@ const LOGO_M = lookAt(LOGO_LAT, LOGO_LON);
 
 /**
  * Titelbild und Tourkalender in einer Bewegung: Der Ball fliegt nach dem Abschlag auf die Kamera zu,
- * füllt das Bild und wird zur Weltkugel, die sich von Termin zu Termin dreht.
+ * füllt das Bild und wird zur Weltkugel. Darunter laufen alle Termine seitlich durch.
  * Ohne WebGL oder ohne JavaScript bleiben Titel und Terminliste normal lesbar.
  */
 export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
@@ -50,17 +52,24 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
   const introRef = useRef<HTMLDivElement>(null);
   const tourRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLOListElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
   const count = stops.length;
-  const lengthVh = 1 + FLIGHT + count * STEP + REST;
+  const lengthVh = 1 + FLIGHT + ARRIVE + Math.max(0, count - 1) * STEP + REST;
 
   const goTo = useCallback((i: number) => {
     const root = rootRef.current;
     if (!root) return;
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const track = trackRef.current!;
+    if (window.matchMedia(SWIPE_QUERY).matches) {
+      const card = track.children[i] as HTMLElement;
+      track.scrollTo({ left: card.offsetLeft - (track.children[0] as HTMLElement).offsetLeft, behavior });
+      return;
+    }
     const vh = stageRef.current?.clientHeight ?? window.innerHeight;
-    const top = root.getBoundingClientRect().top + window.scrollY + (FLIGHT + (i + 1) * STEP) * vh;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    const top = root.getBoundingClientRect().top + window.scrollY + (FLIGHT + ARRIVE + i * STEP) * vh;
+    window.scrollTo({ top, behavior });
   }, []);
 
   useEffect(() => {
@@ -81,7 +90,8 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     let visible = true;
     let w = 0;
     let h = 0;
-    let listEdge = 0;
+    /** Abstand von Karte zu Karte */
+    let cardStep = 0;
     let swipe = false;
     let swiped = 0;
     let lineDpr = 1;
@@ -99,8 +109,8 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       swipe = swipeMedia.matches;
       w = stage.clientWidth;
       h = stage.clientHeight;
-      const list = tourRef.current!.firstElementChild!.getBoundingClientRect();
-      listEdge = list.right - stage.getBoundingClientRect().left;
+      const [a, b] = track.children as unknown as HTMLElement[];
+      cardStep = a && b ? b.offsetLeft - a.offsetLeft : 0;
       ball?.resize(w, h, pacer.quality);
       lineDpr = Math.min(window.devicePixelRatio || 1, 2);
       lineRef.current!.width = Math.round(w * lineDpr);
@@ -128,9 +138,11 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       const min = Math.min(w, h);
       const flight = swipe ? FLIGHT_SWIPE : FLIGHT;
       const f = clamp(cur / flight);
-      const leg = Math.max(0, cur - flight) / STEP;
+      // Zuerst von daheim zum ersten Termin, danach Termin für Termin
+      const gone = Math.max(0, cur - flight);
+      const leg = gone < ARRIVE ? gone / ARRIVE : 1 + (gone - ARRIVE) / STEP;
       const step = Math.min(count, Math.floor(leg));
-      let pos = reduce ? Math.round(clamp(leg, 0, count)) : Math.min(count, step + easeInOut(clamp((leg - step - 0.3) / 0.7)));
+      let pos = reduce ? Math.round(clamp(leg, 0, count)) : Math.min(count, step + easeInOut(clamp(leg - step)));
       let swipeTo = 0;
       if (swipe && count > 0) {
         // Der Globus folgt dem Finger, minimal geglättet
@@ -150,10 +162,9 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       const lon = points[i0].lon + (((points[i1].lon - points[i0].lon + 540) % 360) - 180) * k;
       const hop = Math.sin(Math.PI * k);
       const arrive = clamp(at);
-      const mapR = (wide ? Math.min(h * 0.43, w * 0.3) : min * 0.47) * mix(1, 1.3, arrive) * (1 - hop * 0.1);
-      // Auf dem Desktop bleibt links Platz für die Terminliste
-      const mapX = wide ? Math.max(w * 0.7, listEdge + mapR + 28) : w * 0.5;
-      const mapY = wide ? h * 0.53 : h * 0.35;
+      const mapR = (wide ? Math.min(h * 0.4, w * 0.27) : min * 0.47) * mix(1, 1.3, arrive) * (1 - hop * 0.1);
+      const mapX = wide ? w * 0.66 : w * 0.5;
+      const mapY = wide ? h * 0.47 : h * 0.35;
 
       // Ball beim Abschlag
       const r0Full = wide ? Math.min(h * 0.105, w * 0.066) : min * 0.125;
@@ -218,6 +229,10 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       const inn = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.86, 1, f);
       tourRef.current!.style.opacity = String(inn);
       tourRef.current!.style.visibility = inn < 0.01 ? "hidden" : "visible";
+      // Desktop: Die Reihe läuft beim Scrollen seitlich mit
+      const strip = Math.max(0, pos - 1);
+      track.style.transform = swipe ? "" : `translate3d(${-strip * cardStep}px,0,0)`;
+      barRef.current!.style.transform = `scaleX(${count > 1 ? strip / (count - 1) : 1})`;
       const idx = Math.max(swipe ? 1 : 0, Math.round(pos));
       if (idx !== shown) {
         shown = idx;
@@ -309,7 +324,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
   }, [home, stops, count, lengthVh]);
 
   return (
-    <section ref={rootRef} className="hn-flight" data-theme="dark" aria-label="Start" style={{ ["--hn-len" as string]: lengthVh, ["--hn-len-swipe" as string]: LENGTH_SWIPE, ["--hn-at" as string]: FLIGHT + 0.02, ["--hn-at-swipe" as string]: FLIGHT_SWIPE + STEP }}>
+    <section ref={rootRef} className="hn-flight" data-ball-scene="" data-theme="dark" aria-label="Start" style={{ ["--hn-len" as string]: lengthVh, ["--hn-len-swipe" as string]: LENGTH_SWIPE, ["--hn-at" as string]: FLIGHT + ARRIVE, ["--hn-at-swipe" as string]: FLIGHT_SWIPE + ARRIVE }}>
       <span id="termine" className="hn-flight__anchor" aria-hidden="true" />
       <div ref={stageRef} className="hn-flight__stage">
         <div ref={photoRef} className="hn-flight__photo">
@@ -317,46 +332,38 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
         </div>
         <canvas ref={ballRef} className="hn-flight__ball" aria-hidden="true" />
         <canvas ref={lineRef} className="hn-flight__lines" aria-hidden="true" />
+        {/* Hier löst sich der Ball für den Rest der Seite */}
+        <span className="mg-ball-far hn-flight__exit" data-ball-stop="far" data-ball-at="0,1" aria-hidden="true" />
         <div ref={introRef} className="hn-flight__intro">
           {intro}
         </div>
         <div ref={tourRef} className="hn-tour">
           <div className="hn-tour__inner">
             <h2 className="hn-tour__title">{tourTitle}</h2>
-            <ol className="hn-tour__list" aria-label="Nächste Termine">
-              {stops.map((s, i) => (
-                <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
-                  <button type="button" onClick={() => goTo(i)} aria-current={active === i + 1 ? "true" : undefined}>
-                    <span className="hn-tour__date">{s.dates}</span>
-                    <span className="hn-tour__name">{s.name}</span>
-                    <span className="hn-tour__place">{s.place}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <p className="hn-tour__count">{count} Termine</p>
             <Link href="/kalender" className="mg-btn mg-btn--glass">
-              Kalender
+              Zum Kalender
             </Link>
           </div>
-          {/* Handy: wischen, der Globus dreht mit */}
-          <ol ref={trackRef} className="mg-globe-track" aria-label="Nächste Termine">
+          {/* Alle Termine nebeneinander: am Handy wischen, am Computer weiterscrollen. Der Globus dreht mit. */}
+          <ol ref={trackRef} className="mg-globe-track hn-strip" aria-label="Alle Termine">
             {stops.map((s, i) => (
               <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
-                <p className="mg-globe-track__date">{s.dates}</p>
-                <h3 className="mg-globe-track__name">{s.name}</h3>
-                <p>{s.place}</p>
+                <button type="button" onClick={() => goTo(i)} aria-current={active === i + 1 ? "true" : undefined}>
+                  <span className="mg-globe-track__date">{s.dates}</span>
+                  <span className="mg-globe-track__name">{s.name}</span>
+                  <span>{s.place}</span>
+                </button>
               </li>
             ))}
           </ol>
-          <div className="mg-globe-steps" aria-hidden="true">
-            {stops.map((s, i) => (
-              <span key={s.id} data-on={active === i + 1 ? "true" : undefined} />
-            ))}
+          <div className="hn-tour__bar" aria-hidden="true">
+            <span ref={barRef} />
           </div>
         </div>
       </div>
       <noscript>
-        <style>{`.hn .hn-flight{height:auto}.hn-flight__stage{position:relative;height:auto;padding-top:100svh}.hn-flight__photo,.hn-flight__intro{bottom:auto;height:100svh}.hn-tour{position:relative;opacity:1;visibility:visible}`}</style>
+        <style>{`.hn .hn-flight{height:auto}.hn-flight__stage{position:relative;height:auto;padding-top:100svh}.hn .hn-strip{position:static;flex-wrap:wrap;width:auto}.hn-flight__photo,.hn-flight__intro{bottom:auto;height:100svh}.hn-tour{position:relative;opacity:1;visibility:visible}`}</style>
       </noscript>
     </section>
   );

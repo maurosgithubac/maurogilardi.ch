@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { CountUp } from "@/components/motion/count-up";
 import { ParallaxFloat } from "@/components/motion/parallax-media";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Scene } from "@/components/scene/scene";
 import { SplitText } from "@/components/motion/split-text";
 import { careerStats } from "@/content/career";
 import { siteContent } from "@/content/siteContent";
@@ -94,7 +95,7 @@ export default async function PartnerPage() {
           </Stagger>
         </section>
 
-        <section className="mg-section" aria-labelledby="offer-title">
+        <section className="mg-section mg-offer-head" aria-labelledby="offer-title">
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split">
               <div>
@@ -108,18 +109,19 @@ export default async function PartnerPage() {
               </Reveal>
             </header>
 
-            <Stagger as="ul" className="mg-offer mg-swipe" stagger={0.08}>
-              {OFFER.map((o) => (
-                <StaggerItem as="li" key={o.title}>
-                  <div className="mg-offer__card">
-                    <h3 className="mg-h3">{o.title}</h3>
-                    <p className="mg-body">{o.text}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </Stagger>
           </div>
         </section>
+
+        <Scene effect="cube" axis="y" className="sc-cube sc-cube--box" length={OFFER.length * 0.55} lengthPhone={OFFER.length * 0.45} label="Was Partner bekommen">
+          <ol className="sc-cube__faces">
+            {OFFER.map((o) => (
+              <li key={o.title} className="sc-cube__face" data-part="face">
+                <h3>{o.title}</h3>
+                <p>{o.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Scene>
 
         <section className="mg-section mg-partner-teaser mg-grain" data-theme="dark" aria-labelledby="why-me-title">
           <div className="mg-container mg-partner-teaser__grid">
@@ -155,7 +157,7 @@ export default async function PartnerPage() {
                 </h2>
               </Reveal>
             </header>
-            <Stagger as="ul" className="mg-logo-grid" stagger={0.04}>
+            <Stagger as="ul" className="mg-logo-grid mg-turn" stagger={0.04}>
               {partners.map((p) => (
                 <StaggerItem as="li" key={p.id} className="mg-logo-grid__item">
                   {p.href ? (

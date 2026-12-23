@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { TourFlight, type FlightStop } from "@/components/home/flight/tour-flight";
+import { MAX_STOPS } from "@/components/ball/ball-renderer";
 import { seasonCampaign } from "@/content/campaign";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
 import { todayIso } from "@/lib/season-status";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-
-const MAX_STOPS = 6;
 
 /** Gleiche Quelle wie /kalender: Tabelle im Admin, sonst die festen Startwerte. */
 async function loadRows(): Promise<KalenderEventRow[]> {
@@ -34,7 +33,7 @@ function dates(start: string, end: string): string {
 export async function HomeHero() {
   const rows = await loadRows();
   const today = todayIso(new Date());
-  const upcoming = rows.filter((r) => (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null).slice(0, MAX_STOPS);
+  const upcoming = rows.filter((r) => (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null).slice(0, MAX_STOPS - 1);
   const stops: FlightStop[] = upcoming.map((r) => ({
     id: r.id,
     name: r.name,

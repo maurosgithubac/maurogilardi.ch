@@ -1,10 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { AboutSubpageShell } from "@/components/about-subpage-shell";
-import { CountUp } from "@/components/motion/count-up";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Reveal } from "@/components/motion/reveal";
+import { ClubRing } from "@/components/scene/club-ring";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
-import { equipmentBag, equipmentTheGolfersMalans, type EquipmentBagItem } from "@/content/equipment";
+import { equipmentTheGolfersMalans } from "@/content/equipment";
 import { uebermichEquipmentMetadata } from "@/lib/seo/page-metadata";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
 import { ueberMichChildGraph } from "@/lib/seo/webpage-jsonld";
@@ -15,33 +14,6 @@ const PAGE_PATH = "/ueber-mich/equipment";
 const EQUIPMENT_DESCRIPTION = "Mein Bag: Schläger von Driver bis Putter — und wo ich mich beraten lasse.";
 
 export const metadata = uebermichEquipmentMetadata;
-
-type Spec = { label: string; value: string };
-
-/** Zerlegt «Marke Modell · Loft · Bounce» aus dem Inhalt in Marke, Modell und Spec-Zeilen. */
-function toSpecSheet(item: EquipmentBagItem) {
-  const [name, ...details] = item.head.split("·").map((part) => part.trim());
-  const [brand, ...modelWords] = name.split(" ");
-  const specs: Spec[] = [];
-
-  for (const detail of details) {
-    if (detail.includes("°")) {
-      specs.push({ label: "Loft", value: detail });
-    } else if (/^bounce\s/i.test(detail)) {
-      specs.push({ label: "Bounce", value: detail.replace(/^bounce\s+/i, "") });
-    } else {
-      specs.push({ label: "Detail", value: detail });
-    }
-  }
-
-  if (item.shaft) {
-    specs.push({ label: item.id === "putter" ? "Ausführung" : "Schaft", value: item.shaft });
-  }
-
-  return { brand, model: modelWords.join(" ") || name, specs };
-}
-
-const bagBrands = new Set(equipmentBag.map((item) => item.head.split(" ")[0]));
 
 export default function UeberMichEquipmentPage() {
   return (
@@ -63,87 +35,7 @@ export default function UeberMichEquipmentPage() {
         heroFocus="60% 50%"
         heroBgClassName="about-hero-bg--focus-top"
       >
-        <section className="mg-section mg-bag" aria-labelledby="mg-bag-title">
-          <div className="mg-container">
-            <header className="mg-section-head mg-section-head--split mg-bag__head">
-              <Reveal className="mg-bag__head-main">
-                <h2 id="mg-bag-title" className="mg-h2">
-                  Von Driver bis Putter.
-                </h2>
-              </Reveal>
-              <Reveal className="mg-bag__head-aside" delay={0.1}>
-                <p className="mg-lead">Kopf, Loft und Schaft, so ist mein Bag aktuell aufgebaut.</p>
-                <dl className="mg-bag__stats">
-                  <div className="mg-stat">
-                    <dt className="mg-stat__label">Positionen im Bag</dt>
-                    <dd className="mg-stat__value mg-bag__stat-value">
-                      <CountUp to={equipmentBag.length} />
-                    </dd>
-                  </div>
-                  <div className="mg-stat">
-                    <dt className="mg-stat__label">Marken</dt>
-                    <dd className="mg-stat__value mg-bag__stat-value">
-                      <CountUp to={bagBrands.size} />
-                    </dd>
-                  </div>
-                </dl>
-              </Reveal>
-            </header>
-
-            <Stagger as="ol" className="mg-bag__grid mg-swipe" stagger={0.07} aria-label="Schläger im Bag, vom Driver bis zum Putter">
-              {equipmentBag.map((item) => {
-                const { brand, model, specs } = toSpecSheet(item);
-                return (
-                  <StaggerItem as="li" key={item.id} className="mg-bag__item">
-                    <div className="mg-bag__card">
-                      <article className="mg-bag__article" aria-labelledby={`mg-bag-${item.id}`}>
-                        <div className="mg-bag__media">
-                          {item.imageSrc ? (
-                            <Image
-                              src={item.imageSrc}
-                              alt={`${item.slot}: ${brand} ${model}`}
-                              fill
-                              className="mg-bag__img"
-                              sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 1023px) 46vw, 400px"
-                            />
-                          ) : (
-                            <span className="mg-bag__placeholder">Foto folgt</span>
-                          )}
-                        </div>
-                        <div className="mg-bag__body">
-                          <p className="mg-bag__meta">
-                            <span className="mg-bag__slot">{item.slot}</span>
-                          </p>
-                          <h3 id={`mg-bag-${item.id}`} className="mg-bag__model">
-                            <span className="mg-bag__brand">{brand}</span>
-                            <span className="mg-bag__name">{model}</span>
-                          </h3>
-                          {specs.length > 0 ? (
-                            <dl className="mg-bag__specs">
-                              {specs.map((spec) => (
-                                <div key={`${item.id}-${spec.label}`} className="mg-bag__spec">
-                                  <dt>{spec.label}</dt>
-                                  <dd>{spec.value}</dd>
-                                </div>
-                              ))}
-                            </dl>
-                          ) : null}
-                        </div>
-                      </article>
-                    </div>
-                  </StaggerItem>
-                );
-              })}
-            </Stagger>
-
-            <Reveal as="p" className="mg-bag__footnote">
-              <span className="mg-muted">Nach Saison und Testing kann sich etwas ändern.</span>
-              <Link href="/ueber-mich/sponsoren" className="mg-link-arrow">
-                Zu meinen Sponsoren
-              </Link>
-            </Reveal>
-          </div>
-        </section>
+        <ClubRing title="Von Driver bis Putter." titleId="mg-bag-title" detail />
 
         <section className="mg-section mg-fitter" aria-labelledby="mg-fitter-title">
           <div className="mg-container mg-fitter__layout">

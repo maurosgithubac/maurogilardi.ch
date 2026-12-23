@@ -71,7 +71,7 @@ function TierBlock({ block }: { block: SiteSponsorTier }) {
         </p>
       </Reveal>
 
-      <Stagger as="ul" className="mg-sponsor-grid" stagger={0.06} aria-label={`${block.title} – Logos`}>
+      <Stagger as="ul" className="mg-sponsor-grid mg-turn" stagger={0.06} aria-label={`${block.title} – Logos`}>
         {block.sponsors.map((s) => {
           const label = linkLabel(s.href);
           return (

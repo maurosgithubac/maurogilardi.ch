@@ -84,7 +84,7 @@ const Green = memo(function Green({ data, funded, share, dots }: { data: Shape; 
       </g>
       <g className="hn-green__ball" transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)})`}>
         <ellipse cx={R * 0.5} cy={R * 0.62} rx={R * 1.15} ry={R * 0.72} fill="#000" opacity=".5" />
-        <circle r={R} fill={`url(#hn-ball-${shape.id})`} />
+        <circle r={R} data-ball-stop="putt" fill={`url(#hn-ball-${shape.id})`} />
       </g>
     </svg>
   );

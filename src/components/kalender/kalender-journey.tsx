@@ -9,7 +9,7 @@ import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 type Stop = { id: string; lon: number; lat: number; event: KalenderEvent | null; legKm: number };
 
 /** Bildschirmhöhen pro Etappe */
-const STEP = 0.55;
+const STEP = 0.32;
 
 const km = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’")} km`;
 

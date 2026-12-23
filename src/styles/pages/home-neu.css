@@ -46,7 +46,6 @@
 
 /* Abschnitte beginnen am oberen Bildrand, die Kopfleiste schwebt darüber */
 .hn-flight__anchor,
-.hn-intro,
 .hn-putt,
 .hn-news {
   scroll-margin-top: calc(-1 * (var(--mg-header-h) + 1.5rem));
@@ -57,7 +56,7 @@
   top: 0;
   /* Grösste Höhe: Ein- und Ausklappen der Browserleiste verschiebt nichts */
   height: 100lvh;
-  overflow: hidden;
+  overflow: clip;
   background: var(--hn-black);
   /* Seitlich wischen dreht den Ball, senkrecht bleibt Scrollen */
   touch-action: pan-y;
@@ -146,12 +145,15 @@
   color: #fff;
 }
 
+/* Mitte der Weltkugel, siehe mapX und mapY in tour-flight.tsx */
+.hn-flight__exit {
+  top: 47%;
+  left: 66%;
+}
+
 .hn-tour {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  padding: calc(var(--mg-header-h) + 1.5rem) var(--hn-pad) 2rem;
   pointer-events: none;
   /* Wird beim Scrollen eingeblendet (tour-flight.tsx) */
   opacity: 0;
@@ -159,70 +161,104 @@
 }
 
 .hn-tour__inner {
-  width: min(33rem, 40vw);
+  position: absolute;
+  top: calc(var(--mg-header-h) + clamp(1rem, 5vh, 3.5rem));
+  left: var(--hn-pad);
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+  color: #fff;
+}
+
+.hn-tour__inner > a,
+.hn-strip button {
   pointer-events: auto;
 }
 
 .hn .hn-tour__title {
-  font-size: clamp(2.7rem, 1rem + 6.2vw, 7.6rem);
+  font-size: clamp(2.9rem, 1rem + 7vw, 8.6rem);
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.028em;
-  color: #fff;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
 }
 
-.hn-tour__list {
-  list-style: none;
-  margin: clamp(1rem, 3vh, 2rem) 0 clamp(1.1rem, 3vh, 2rem);
-  padding: 0;
+.hn-tour__count {
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem);
 }
 
-.hn-tour__list button {
+.hn-tour__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgb(255 255 255 / 20%);
+}
+
+.hn-tour__bar span {
+  display: block;
+  height: 100%;
+  background: var(--mg-red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.hn-strip button {
   display: grid;
-  grid-template-columns: 9.6rem 1fr;
-  column-gap: 1.25rem;
+  gap: 0.3rem;
+  align-content: start;
   width: 100%;
-  padding: clamp(0.4rem, 1.1vh, 0.7rem) 0;
+  padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  opacity: 0.5;
-  transition: opacity 260ms ease;
 }
 
-.hn-tour__list button:hover,
-.hn-tour__list [data-on="true"] button {
-  opacity: 1;
-}
+/* Computer: alle Termine in einer langen Reihe, sie läuft beim Scrollen seitlich */
+@media (min-width: 900px), (orientation: landscape) {
+  .hn .hn-strip {
+    position: absolute;
+    left: var(--hn-pad);
+    bottom: clamp(1.5rem, 5vh, 3.5rem);
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #a6a6a6;
+    will-change: transform;
+  }
 
-.hn-tour__date {
-  position: relative;
-  font-size: 0.98rem;
-  line-height: 1.5;
-}
+  .hn-strip > li {
+    flex: 0 0 clamp(15rem, 23vw, 25rem);
+    padding-right: 2rem;
+    opacity: 0.5;
+    transition: opacity 260ms ease;
+  }
 
-.hn-tour__name {
-  font-size: 1.16rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
+  .hn-strip > li:hover,
+  .hn-strip > li[data-on="true"] {
+    opacity: 1;
+  }
 
-/* Ort klappt nur beim aktiven Termin auf */
-.hn-tour__place {
-  grid-column: 2;
-  max-height: 0;
-  overflow: hidden;
-  color: #a6a6a6;
-  font-size: 0.98rem;
-  line-height: 1.45;
-  transition: max-height 420ms var(--mg-ease);
-}
+  .hn-strip .mg-globe-track__date {
+    color: #fff;
+  }
 
-.hn-tour__list [data-on="true"] .hn-tour__place {
-  max-height: 3.2em;
+  .hn-strip .mg-globe-track__name {
+    color: #fff;
+    font-size: clamp(1.35rem, 0.9rem + 1.2vw, 2.3rem);
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+  }
+
+  .hn-tour::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    background: linear-gradient(0deg, var(--hn-black) 30%, rgb(11 11 11 / 0%));
+  }
 }
 
 @media (max-width: 899px) and (orientation: portrait) {
@@ -272,26 +308,39 @@
   }
 
   .hn-tour {
-    display: block;
-    padding: 0;
     pointer-events: auto;
     background: linear-gradient(0deg, var(--hn-black) 30%, rgb(11 11 11 / 0%) 58%);
   }
 
   .hn-tour__inner {
-    position: absolute;
-    left: var(--mg-gutter);
+    top: auto;
     bottom: calc(var(--mg-globe-text) + 1.1rem);
-    width: auto;
+    right: var(--mg-gutter);
+    grid-template-columns: 1fr auto;
+    align-items: end;
   }
 
   .hn .hn-tour__title {
-    font-size: clamp(3rem, 15vw, 5.5rem);
+    font-size: clamp(2.7rem, 13.4vw, 5.5rem);
+    white-space: nowrap;
   }
 
-  .hn-tour__list,
   .hn-tour__inner > .mg-btn {
     display: none;
+  }
+
+  /* Ein kräftiger Wisch fliegt über mehrere Termine */
+  .hn .hn-strip > li {
+    scroll-snap-stop: normal;
+  }
+
+  .hn-flight__exit {
+    top: 35%;
+    left: 50%;
+  }
+
+  .hn-tour__bar {
+    inset: auto var(--mg-gutter) calc(var(--mg-dock) + var(--mg-bar) + 1.5rem);
   }
 }
 
@@ -314,105 +363,28 @@
     flex-wrap: nowrap;
   }
 
-  .hn-tour__inner {
-    width: 46vw;
-  }
-
-  .hn-tour__inner > .mg-btn,
-  .hn-tour__place {
-    display: none;
-  }
-
   .hn .hn-tour__title {
-    font-size: 1.5rem;
+    font-size: 2.4rem;
   }
 
-  .hn-tour__list {
-    margin-block: 0.6rem 0;
-  }
-
-  .hn-tour__list button {
-    grid-template-columns: 7.6rem 1fr;
-    padding: 0.16rem 0;
-  }
-
-  .hn-tour__date,
-  .hn-tour__name {
-    font-size: 0.86rem;
-  }
-}
-
-
-/* ——— Einleitung ——— */
-
-.hn-intro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--hn-white);
-}
-
-.hn-intro__photo {
-  position: relative;
-  min-height: min(100svh, 60rem);
-}
-
-.hn-intro__photo img {
-  object-position: 38% 50%;
-}
-
-.hn-intro__copy {
-  align-self: center;
-  display: grid;
-  justify-items: start;
-  gap: clamp(1.75rem, 3vw, 2.75rem);
-  padding: var(--hn-space) max(var(--mg-gutter), (100vw - var(--mg-max)) / 2) var(--hn-space) var(--mg-gutter);
-}
-
-@media (max-width: 899px) {
-  .hn-intro {
-    grid-template-columns: 1fr;
-  }
-
-  .hn-intro__photo {
-    min-height: 0;
-    aspect-ratio: 4 / 5;
-  }
-
-  .hn-intro__copy {
-    padding: 3.5rem var(--mg-gutter) 5rem;
+  .hn-tour__inner > .mg-btn {
+    display: none;
   }
 }
 
 /* ——— Schlussränge ——— */
 
-.hn-rank__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.hn-rank__panel {
-  position: sticky;
-  top: 0;
-  height: 100lvh;
-}
-
-.hn-rank__inner {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  background: var(--hn-black);
-}
-
 .hn-rank__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgb(11 11 11 / 88%) 0, rgb(11 11 11 / 34%) 48%, rgb(11 11 11 / 0%) 78%);
+  background:
+    linear-gradient(180deg, rgb(11 11 11 / 62%) 0, rgb(11 11 11 / 0%) 34%),
+    linear-gradient(0deg, rgb(11 11 11 / 88%) 0, rgb(11 11 11 / 34%) 48%, rgb(11 11 11 / 0%) 78%);
 }
 
 .hn-rank__content {
   position: absolute;
-  inset: auto var(--hn-pad) calc(clamp(1.75rem, 6vh, 4.5rem) + var(--mg-bar));
+  inset: auto var(--hn-pad) var(--sc-bottom);
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -441,13 +413,6 @@
   display: block;
 }
 
-.hn-rank__end {
-  position: relative;
-  z-index: 1;
-  padding: 2.5rem var(--hn-pad);
-  background: var(--hn-black);
-}
-
 @media (max-width: 899px) {
   .hn-rank__content {
     display: grid;
@@ -460,47 +425,6 @@
 
   .hn .hn-rank__title {
     text-align: left;
-  }
-}
-
-/* Das überdeckte Bild sinkt beim Scrollen nach hinten */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .hn-rank__panel {
-      view-timeline: --hn-panel block;
-    }
-
-    .hn-rank__img {
-      animation: hn-zoom linear both;
-      animation-timeline: --hn-panel;
-      animation-range: entry 0% cover 100%;
-    }
-
-    .hn-rank__num {
-      animation: hn-rise linear both;
-      animation-timeline: --hn-panel;
-      animation-range: entry 25% entry 100%;
-    }
-  }
-}
-
-@keyframes hn-zoom {
-  from {
-    transform: scale(1.22);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes hn-rise {
-  from {
-    transform: translateY(38%);
-  }
-
-  to {
-    transform: none;
   }
 }
 
@@ -685,97 +609,13 @@
   }
 }
 
-/* ——— Partner ——— */
-
-.hn-partner {
-  position: relative;
-}
-
-.hn-partner__photo {
-  position: relative;
-  height: 100svh;
-}
-
-.hn-partner__photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, rgb(11 11 11 / 90%) 0, rgb(11 11 11 / 40%) 45%, rgb(11 11 11 / 10%) 100%);
-}
-
-.hn-partner__copy {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100svh;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  align-content: end;
-  justify-content: space-between;
-  gap: 2rem 4rem;
-  padding: 0 var(--hn-pad) clamp(2.25rem, 6vh, 4.5rem);
-  color: #fff;
-}
-
-.hn-partner__copy .hn-h2 {
-  max-width: 7.5em;
-}
-
-.hn-partner__logos {
-  padding: clamp(4rem, 8vw, 7.5rem) var(--hn-pad);
-  background: #fff;
-}
-
-.hn-partner__logos ul {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 8vw, 9rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hn-partner__logos img {
-  width: 100%;
-  height: clamp(3.25rem, 5vw, 5rem);
-  object-fit: contain;
-}
-
 /* ——— Tagebuch und Newsletter ——— */
 
 .hn-journal {
   display: grid;
   justify-items: start;
   gap: clamp(2rem, 3.4vw, 3.5rem);
-  padding: 0 var(--hn-pad) var(--hn-space);
-}
-
-.hn-lead {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 2rem 4vw;
-  width: 100%;
-  color: inherit;
-  text-decoration: none;
-}
-
-.hn-lead__media {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
-}
-
-.hn .hn-lead .hn-h2 {
-  font-size: clamp(2.1rem, 1.1rem + 3.2vw, 4.6rem);
-}
-
-.hn-lead:hover .hn-h2 {
-  text-decoration: underline;
-  text-decoration-thickness: 0.035em;
-  text-underline-offset: 0.12em;
+  padding: var(--hn-space) var(--hn-pad) clamp(3rem, 6vw, 6rem);
 }
 
 .hn-news {
@@ -811,14 +651,6 @@
 }
 
 @media (max-width: 899px) {
-  .hn-partner__logos ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hn-lead {
-    grid-template-columns: 1fr;
-  }
-
   .hn-news::after {
     background: linear-gradient(0deg, rgb(11 11 11 / 94%) 34%, rgb(11 11 11 / 20%) 78%);
   }

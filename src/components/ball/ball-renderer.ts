@@ -193,8 +193,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Gibt null zurück, wenn der Browser kein WebGL2 kann. */
-export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: string, logoUrl: string): Promise<BallRenderer | null> {
+/** Gibt null zurück, wenn der Browser kein WebGL2 kann. Ohne Weltkarte (`maskUrl` null) nur für den Ball selbst. */
+export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: string | null, logoUrl: string): Promise<BallRenderer | null> {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl) return null;
 
@@ -225,7 +225,7 @@ export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: str
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-  const [mask, logo] = await Promise.all([loadImage(maskUrl), loadImage(logoUrl)]);
+  const [mask, logo] = await Promise.all([maskUrl ? loadImage(maskUrl) : new ImageData(1, 1), loadImage(logoUrl)]);
   // SVG zuerst auf eine Leinwand, sonst laden manche Browser es ohne feste Grösse nicht als Textur
   const lc = document.createElement("canvas");
   lc.width = 1024;
