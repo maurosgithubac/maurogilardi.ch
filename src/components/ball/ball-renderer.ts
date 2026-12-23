@@ -3,7 +3,7 @@
  *
  * Die Dimples liegen auf einem Fibonacci-Gitter. Für jedes Pixel wird der nächste Dimple direkt berechnet
  * (inverse Abbildung nach Keinert et al. 2015), deshalb bleibt der Ball in jeder Grösse scharf.
- * `map` blendet vom echten Ball (rund 390 Dimples, MG-Logo) zur Welt über (6000 Dimples, Land schwarz gefüllt).
+ * `map` blendet vom echten Ball (rund 390 Dimples) zur Welt über (6000 Dimples, Land schwarz gefüllt).
  */
 
 export type Vec3 = [number, number, number];
@@ -70,7 +70,7 @@ precision highp float;
 precision highp int;
 out vec4 o;
 uniform vec2 uC; uniform float uR; uniform mat3 uM; uniform float uMap; uniform float uH;
-uniform sampler2D uMask; uniform sampler2D uLogo; uniform float uLogoA; uniform mat3 uLM;
+uniform sampler2D uMask;
 uniform vec4 uS[${MAX_STOPS}]; uniform int uN;
 const float PI=3.14159265359, PHI=1.61803398875;
 
@@ -140,15 +140,6 @@ void main(){
   vec3 cool=vec3(.90,.94,1.), warm=vec3(1.,.985,.96);
   vec3 base=vec3(.955);
   float ink=land;
-  // aufgedrucktes MG-Logo
-  if(uLogoA>.001){
-    vec3 l=uLM*P;
-    if(l.z>0.){
-      vec2 u=l.xy/vec2(.92,.92*.4677)+.5;
-      if(all(greaterThan(u,vec2(0.)))&&all(lessThan(u,vec2(1.))))
-        ink=max(ink,texture(uLogo,vec2(u.x,1.-u.y)).a*uLogoA);
-    }
-  }
   base=mix(base,vec3(.045),ink);
   base=mix(base,vec3(.86,.075,.10),red);
   vec3 col=base*(warm*df*mix(1.0,.95,uMap)*mix(.55,1.,sh)+cool*(.055+.10*V.z*uMap+.035))*ao;
@@ -171,9 +162,6 @@ export type BallFrame = {
   r: number;
   m: Mat3;
   map: number;
-  logo: number;
-  /** Mitte des Logos auf dem Ball */
-  logoM: Mat3;
   stops: { v: Vec3; on: number }[];
 };
 
@@ -194,7 +182,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Gibt null zurück, wenn der Browser kein WebGL2 kann. Ohne Weltkarte (`maskUrl` null) nur für den Ball selbst. */
-export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: string | null, logoUrl: string): Promise<BallRenderer | null> {
+export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: string | null): Promise<BallRenderer | null> {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl) return null;
 
@@ -225,32 +213,19 @@ export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: str
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-  const [mask, logo] = await Promise.all([maskUrl ? loadImage(maskUrl) : new ImageData(1, 1), loadImage(logoUrl)]);
-  // SVG zuerst auf eine Leinwand, sonst laden manche Browser es ohne feste Grösse nicht als Textur
-  const lc = document.createElement("canvas");
-  lc.width = 1024;
-  lc.height = 479;
-  lc.getContext("2d")!.drawImage(logo, 0, 0, 1024, 479);
-
-  const tex = (unit: number, src: TexImageSource, mip: boolean) => {
-    const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mip ? gl.CLAMP_TO_EDGE : gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
-    return t;
-  };
-  const t0 = tex(0, mask, false);
-  const t1 = tex(1, lc, true);
+  const mask = maskUrl ? await loadImage(maskUrl) : new ImageData(1, 1);
+  const land = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, land);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mask);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  const U = { c: u("uC"), r: u("uR"), m: u("uM"), map: u("uMap"), la: u("uLogoA"), lm: u("uLM"), s: u("uS"), n: u("uN") };
+  const U = { c: u("uC"), r: u("uR"), m: u("uM"), map: u("uMap"), s: u("uS"), n: u("uN") };
   gl.uniform1i(u("uMask"), 0);
-  gl.uniform1i(u("uLogo"), 1);
 
   let dpr = 1;
   let H = 1;
@@ -283,9 +258,7 @@ export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: str
       gl.uniform1f(U.r, r);
       // GLSL liest spaltenweise, unsere Matrizen sind zeilenweise → transponieren
       gl.uniformMatrix3fv(U.m, true, f.m);
-      gl.uniformMatrix3fv(U.lm, true, f.logoM);
       gl.uniform1f(U.map, f.map);
-      gl.uniform1f(U.la, f.logo);
       const n = Math.min(MAX_STOPS, f.stops.length);
       for (let i = 0; i < n; i++) stops.set([...f.stops[i].v, f.stops[i].on], i * 4);
       gl.uniform4fv(U.s, stops);
@@ -293,8 +266,7 @@ export async function createBallRenderer(canvas: HTMLCanvasElement, maskUrl: str
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy() {
-      gl.deleteTexture(t0);
-      gl.deleteTexture(t1);
+      gl.deleteTexture(land);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
     },

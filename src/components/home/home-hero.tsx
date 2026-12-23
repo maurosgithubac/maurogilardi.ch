@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TourFlight, type FlightStop } from "@/components/home/flight/tour-flight";
 import { MAX_STOPS } from "@/components/ball/ball-renderer";
+import { SeasonBackdrop, SeasonFront, SeasonGreeting, SeasonOnTitle } from "@/components/season/season";
 import { seasonCampaign } from "@/content/campaign";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
@@ -51,28 +52,39 @@ export async function HomeHero() {
       stops={stops}
       tourTitle={stops.length > 0 ? `Tour ${year}` : "Der nächste Kalender folgt."}
       photo={
-        <Image
-          src="/brand-assets/images/home/mauro-gilardi-abschlag-driver.jpg"
-          alt="Mauro Gilardi im Durchschwung nach einem Abschlag mit dem Driver"
-          width={1920}
-          height={1920}
-          priority
-          sizes="(max-width: 900px) 135vw, 78vw"
-          className="hn-hero__img"
-        />
+        <>
+          <Image
+            src="/brand-assets/images/home/mauro-gilardi-abschlag-driver.jpg"
+            alt="Mauro Gilardi im Durchschwung nach einem Abschlag mit dem Driver"
+            width={1920}
+            height={1920}
+            priority
+            sizes="(max-width: 900px) 135vw, 78vw"
+            className="hn-hero__img"
+          />
+          <SeasonBackdrop />
+        </>
       }
       intro={
-        <div className="hn-hero">
-          <h1 className="hn-hero__title">
-            <span>Mauro</span> <span>Gilardi</span>
-          </h1>
-          <div className="hn-hero__side">
-            <p className="hn-hero__lead">Golfprofi. {seasonCampaign.year} auf der HotelPlanner Tour.</p>
-            <Link href="/sponsoring" className="mg-btn mg-btn--accent mg-btn--lg" data-track="hero_cta">
-              Gönner werden
-            </Link>
+        <>
+          <SeasonFront />
+          <div className="hn-hero">
+            <SeasonGreeting />
+            <h1 className="hn-hero__title">
+              <span className="season-host">
+                Mauro
+                <SeasonOnTitle />
+              </span>{" "}
+              <span>Gilardi</span>
+            </h1>
+            <div className="hn-hero__side">
+              <p className="hn-hero__lead">Golfprofi. {seasonCampaign.year} auf der HotelPlanner Tour.</p>
+              <Link href="/sponsoring" className="mg-btn mg-btn--accent mg-btn--lg" data-track="hero_cta">
+                Gönner werden
+              </Link>
+            </div>
           </div>
-        </div>
+        </>
       }
     />
   );

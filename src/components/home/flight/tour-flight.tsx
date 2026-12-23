@@ -33,10 +33,10 @@ const REST = 0.35;
 const FLIGHT_SWIPE = 1.25;
 const LENGTH_SWIPE = 1 + FLIGHT_SWIPE + ARRIVE + 0.3;
 
-/** Start-Blickrichtung: Pazifik. Dort sitzt das MG-Logo, auf der Weltkarte stört es niemanden. */
-const LOGO_LAT = 14;
-const LOGO_LON = -152;
-const LOGO_M = lookAt(LOGO_LAT, LOGO_LON);
+/** Start-Blickrichtung: Pazifik */
+const START_LAT = 14;
+const START_LON = -152;
+const START_M = lookAt(START_LAT, START_LON);
 
 /**
  * Titelbild und Tourkalender in einer Bewegung: Der Ball fliegt nach dem Abschlag auf die Kamera zu,
@@ -82,6 +82,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     const ctx = lineRef.current!.getContext("2d")!;
 
     const points = [home, ...stops];
+    const worn = stage.getElementsByClassName("season-on-ball") as HTMLCollectionOf<HTMLElement>;
     const dirs = points.map((p) => snapToDimple(latLonToVec(p.lat, p.lon)));
 
     let ball: BallRenderer | null = null;
@@ -193,15 +194,15 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
       if (!flick.on) {
         flick.turn += flick.speed * dt;
         flick.speed *= Math.exp(-dt / 700);
-        // Dreht aus und zeigt am Schluss wieder das Logo
+        // Dreht aus und kehrt in die Ausgangslage zurück
         if (Math.abs(flick.speed) < 0.02) flick.turn *= Math.exp(-dt / 900);
       }
       flick.turn = ((((flick.turn + 180) % 360) + 360) % 360) - 180;
       const spin = smooth(0, 1, f);
-      const vLat = mix(LOGO_LAT + (Math.sin(drift * 2.1) * 7 - ptr.y * 14) * idle, lat, spin);
-      const vLon = mix(LOGO_LON - 360 + (Math.sin(drift * 1.6) * 11 - ptr.x * 20 - flick.turn) * idle - (1 - launch) * 540, lon, Math.pow(spin, 1.15));
+      const vLat = mix(START_LAT + (Math.sin(drift * 2.1) * 7 - ptr.y * 14) * idle, lat, spin);
+      const vLon = mix(START_LON - 360 + (Math.sin(drift * 1.6) * 11 - ptr.x * 20 - flick.turn) * idle - (1 - launch) * 540, lon, Math.pow(spin, 1.15));
       const roll = mix(-0.16, 0, spin) + Math.sin(f * Math.PI) * 0.5;
-      const m = !reduce ? lookAt(vLat, vLon, roll) : f > 0.5 ? lookAt(lat, lon) : LOGO_M;
+      const m = !reduce ? lookAt(vLat, vLon, roll) : f > 0.5 ? lookAt(lat, lon) : START_M;
       const map = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.5, 0.64, f);
       if (reduce) {
         const isMap = f > 0.5;
@@ -212,10 +213,10 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
 
       ball?.draw({
         x, y, r, map, m,
-        logo: 1 - smooth(0.3, 0.5, f),
-        logoM: LOGO_M,
         stops: dirs.map((v, i) => ({ v, on: i <= pos + 0.05 ? clamp(1 - Math.abs(pos - i) * 1.4) : 0 })),
       });
+      // Was am Ball hängt (Feiertage, components/season), fliegt mit. 100 Einheiten = Radius
+      for (const el of worn) el.style.transform = `translate3d(${x}px,${y}px,0) scale(${r / 100})`;
       drawRoute(ctx, lineDpr, dirs, m, x, y, r, pos, reduce ? map : smooth(0.94, 1, f));
 
       // Foto, Titel und Terminliste
@@ -293,7 +294,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
     }
     if (fine && !reduce) window.addEventListener("pointermove", onMove, { passive: true });
 
-    createBallRenderer(ballRef.current!, "/geo/land-mask.png", "/brand-assets/logos/mauro-gilardi-golf-logo.svg")
+    createBallRenderer(ballRef.current!, "/geo/land-mask.png")
       .then((b) => {
         if (dead) return b?.destroy();
         ball = b;

@@ -1,0 +1,421 @@
+/*
+ * Kleine Elemente zu Feiertagen auf der Startseite. Präfix season-.
+ * Daten und Texte: content/seasons.ts. Nur Schwarz, Weiss, Rot.
+ */
+
+.season-back,
+.season-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Lage und Grösse setzt tour-flight.tsx in jedem Bild. Nullpunkt = Ballmitte, 100px = Radius */
+.season-on-ball {
+  --r: 100px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.season-on-ball > * {
+  position: absolute;
+  max-width: none;
+}
+
+.hn-flight[data-ball="true"] .season-on-ball {
+  visibility: inherit;
+}
+
+/* Weihnachtskugel: Faden, der oben ausläuft, und Aufhänger */
+.season-thread {
+  width: 1.5px;
+  height: calc(var(--r) * 0.62);
+  margin: calc(var(--r) * -1.68) 0 0 -0.75px;
+  background: linear-gradient(0deg, #fff 40%, transparent);
+  transform-origin: 50% 0;
+}
+
+.season-thread i {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--r) * -0.1);
+  width: calc(var(--r) * 0.34);
+  height: calc(var(--r) * 0.17);
+  background: #d71920;
+  transform: translateX(-50%);
+}
+
+.season-ears {
+  width: calc(var(--r) * 1);
+  height: calc(var(--r) * 1);
+  margin: calc(var(--r) * -1.84) 0 0 calc(var(--r) * -0.5);
+}
+
+.season-ear {
+  transform-origin: 0 0;
+  transform: rotate(-7deg);
+}
+
+.season-ear--right {
+  transform: rotate(9deg);
+}
+
+.season-horns {
+  width: calc(var(--r) * 1.5);
+  height: calc(var(--r) * 0.75);
+  margin: calc(var(--r) * -1.42) 0 0 calc(var(--r) * -0.75);
+}
+
+/* Liegt auf dem Ball, 100 Einheiten = Radius */
+.season-face {
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+  rotate: -7deg;
+}
+
+/* ——— Auf den Buchstaben. 1em = Titelgrösse, --top = Oberkante der Kleinbuchstaben ——— */
+
+.hn .hn-hero__title .season-host {
+  position: relative;
+  width: max-content;
+}
+
+.season-host {
+  --top: 0.288em;
+}
+
+.season-candle,
+.season-top {
+  position: absolute;
+  bottom: calc(100% - var(--top));
+  pointer-events: none;
+}
+
+.hn .hn-hero__title .season-candle {
+  left: var(--at);
+  width: 0.034em;
+  height: 0.13em;
+  margin-left: -0.017em;
+  background: #d71920;
+}
+
+.season-candle[data-n="1"] {
+  --at: 1.03em;
+}
+
+.season-candle[data-n="2"] {
+  --at: 1.43em;
+}
+
+.season-candle[data-n="3"] {
+  --at: 1.92em;
+}
+
+.season-candle[data-n="4"] {
+  --at: 2.52em;
+}
+
+.season-candle[data-lit]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.012em);
+  width: 0.036em;
+  height: 0.062em;
+  margin-left: -0.018em;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: #fff;
+  box-shadow: 0 0 0.09em 0.012em rgb(255 255 255 / 55%);
+  transform-origin: 50% 100%;
+}
+
+.season-top {
+  left: 2.52em;
+}
+
+.season-hat {
+  width: 0.36em;
+  margin: 0 0 -0.035em -0.2em;
+  transform: rotate(9deg);
+}
+
+.season-crown {
+  width: 0.3em;
+  margin: 0 0 -0.012em -0.15em;
+  transform: rotate(7deg);
+}
+
+.season-flag {
+  width: 0.26em;
+  margin: 0 0 -0.01em -0.02em;
+  overflow: visible;
+}
+
+.season-heart {
+  width: 0.2em;
+  margin: 0 0 0.02em -0.1em;
+}
+
+.season-bell {
+  width: 0.2em;
+  margin: 0 0 0.01em -0.1em;
+  transform-origin: 50% 0;
+}
+
+.season-flower {
+  width: 0.2em;
+  margin: 0 0 -0.01em -0.1em;
+  transform-origin: 50% 100%;
+}
+
+.season-lantern {
+  width: 0.27em;
+  margin: 0 0 -0.02em -0.02em;
+  overflow: visible;
+}
+
+.season-lantern__light {
+  transform-origin: 84px 12px;
+  filter: drop-shadow(0 0 12px rgb(215 25 32 / 80%));
+}
+
+.season-flag__cloth {
+  transform-origin: 10px 40px;
+}
+
+/* ——— Gruss ——— */
+
+.season-greeting {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + clamp(0.75rem, 2.4vh, 1.5rem));
+  font-size: clamp(1.12rem, 0.95rem + 0.7vw, 1.6rem);
+  line-height: 1.2;
+  color: #fff;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .season-greeting,
+  .season-candle,
+  .season-top {
+    animation: season-in 900ms 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .season-hat,
+  .season-crown {
+    animation: season-drop 900ms 700ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .season-candle[data-lit]::after {
+    animation:
+      season-light 500ms calc(1100ms + var(--n, 0) * 260ms) backwards,
+      season-flicker 2.6s calc(var(--n, 0) * -0.7s) ease-in-out infinite;
+  }
+
+  .season-candle[data-n="2"] {
+    --n: 1;
+  }
+
+  .season-candle[data-n="3"] {
+    --n: 2;
+  }
+
+  .season-candle[data-n="4"] {
+    --n: 3;
+  }
+
+  .season-flag__cloth {
+    animation: season-wave 3.4s ease-in-out infinite;
+  }
+
+  .season-heart {
+    animation:
+      season-in 900ms 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+      season-beat 1.8s 1.4s ease-in-out infinite;
+  }
+
+  .season-bell {
+    animation:
+      season-in 900ms 500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+      season-ring 4.5s 1.4s ease-in-out infinite;
+  }
+
+  .season-flower {
+    animation: season-grow 1100ms 700ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .season-lantern__light {
+    animation: season-swing 3.6s ease-in-out infinite;
+  }
+
+  .hn-flight[data-ball="true"] .season-horns {
+    animation: season-ears 700ms 1600ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .hn-flight[data-ball="true"] .season-face {
+    animation: season-drop-face 700ms 1800ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .hn-flight[data-ball="true"] .season-thread {
+    animation: season-thread 700ms 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .hn-flight[data-ball="true"] .season-ears {
+    animation: season-ears 700ms 1600ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  }
+
+  .season-ear {
+    animation: season-ear 5s 3s ease-in-out infinite;
+  }
+
+  .season-ear--right {
+    animation-name: season-ear-right;
+  }
+}
+
+@keyframes season-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@keyframes season-drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.35em;
+  }
+}
+
+@keyframes season-light {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes season-flicker {
+  0%,
+  100% {
+    transform: rotate(-3deg) scaleY(1);
+  }
+
+  35% {
+    transform: rotate(4deg) scaleY(1.12);
+  }
+
+  65% {
+    transform: rotate(-1deg) scaleY(0.92);
+  }
+}
+
+@keyframes season-wave {
+  0%,
+  100% {
+    transform: skewY(-3deg);
+  }
+
+  50% {
+    transform: skewY(4deg) scaleX(0.95);
+  }
+}
+
+@keyframes season-beat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+
+  12%,
+  30% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes season-ring {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+
+  6%,
+  22% {
+    transform: rotate(13deg);
+  }
+
+  14%,
+  30% {
+    transform: rotate(-13deg);
+  }
+}
+
+@keyframes season-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes season-swing {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes season-drop-face {
+  from {
+    opacity: 0;
+    translate: 0 -60%;
+  }
+}
+
+@keyframes season-thread {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes season-ears {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes season-ear {
+  0%,
+  88%,
+  100% {
+    transform: rotate(-7deg);
+  }
+
+  93% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes season-ear-right {
+  0%,
+  90%,
+  100% {
+    transform: rotate(9deg);
+  }
+
+  95% {
+    transform: rotate(18deg);
+  }
+}

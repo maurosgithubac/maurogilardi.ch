@@ -5,7 +5,7 @@ import { createBallRenderer, lookAt, type BallRenderer } from "@/components/ball
 import { clamp, easeInOut, mix, smooth } from "@/components/ball/route";
 import { LIVE_QUERY } from "@/components/scene/scene";
 
-const LOGO = lookAt(14, -152);
+const REST_VIEW = lookAt(14, -152);
 
 /**
  * dot  = Punkt eines Titels, der Ball bleibt dort liegen
@@ -121,7 +121,7 @@ export function JourneyBall() {
         const own = s.el as HTMLCanvasElement;
         const r = Math.min(half - 2, own.offsetWidth / 2);
         const px = Math.round(r * 2 * dpr);
-        ball!.draw({ x: half, y: half, r, m: LOGO, map: 0, logo: 1, logoM: LOGO, stops: [] });
+        ball!.draw({ x: half, y: half, r, m: REST_VIEW, map: 0, stops: [] });
         own.width = own.height = px;
         const at = Math.round((half - r) * dpr);
         own.getContext("2d")!.drawImage(canvas, at, at, px, px, 0, 0, px, px);
@@ -183,7 +183,7 @@ export function JourneyBall() {
       const r = Math.min(half - 2, s.r);
       const turn = easeInOut(clamp(t / until));
       const m = lookAt(14 + Math.sin(turn * Math.PI) * 46, -152 + turn * 720 * (i % 2 ? 1 : -1), Math.sin(turn * Math.PI) * 0.8);
-      ball.draw({ x: half, y: half, r, m, map: 0, logo: 1, logoM: LOGO, stops: [] });
+      ball.draw({ x: half, y: half, r, m, map: 0, stops: [] });
       canvas.style.transform = `translate3d(${(s.x - half).toFixed(1)}px,${(s.y - half).toFixed(1)}px,0)`;
       canvas.style.clipPath = cut > 0 ? `inset(0 0 ${(half - r + cut).toFixed(1)}px 0)` : "";
       const seen = smooth(0, 0.08, a.kind === "far" ? t : 1) * smooth(0, 0.08, b.kind === "far" ? 1 - t : 1);
@@ -226,7 +226,7 @@ export function JourneyBall() {
 
     const ro = new ResizeObserver(measure);
     window.addEventListener("scroll", schedule, { passive: true });
-    Promise.all([createBallRenderer(canvas, null, "/brand-assets/logos/mauro-gilardi-golf-logo.svg"), document.fonts?.ready])
+    Promise.all([createBallRenderer(canvas, null), document.fonts?.ready])
       .then(([made]) => {
         if (dead || !made) return made?.destroy();
         ball = made;

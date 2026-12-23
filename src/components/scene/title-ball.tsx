@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import { createBallRenderer, lookAt, type BallRenderer } from "@/components/ball/ball-renderer";
 import { clamp, easeInOut, mix } from "@/components/ball/route";
 
-const LOGO = lookAt(14, -152);
-
 /**
  * Der Punkt im Seitentitel ist ein Golfball: Er fliegt an der Kamera vorbei, landet als Punkt
  * und rollt beim Scrollen gross aus dem Bild. Ohne WebGL steht dort ein normaler Punkt.
@@ -69,7 +67,7 @@ export function TitleBall() {
 
       const spin = (1 - fall) * -420 + go * 330;
       const m = lookAt(14 + (1 - fall) * 50 - go * 24, -152 + spin, (1 - fall) * 0.9 - go * 0.5);
-      ball.draw({ x, y, r, m, map: 0, logo: 1, logoM: LOGO, stops: [] });
+      ball.draw({ x, y, r, m, map: 0, stops: [] });
       if (t < 1 || cur !== to) schedule();
     };
     const schedule = () => {
@@ -84,7 +82,7 @@ export function TitleBall() {
     });
     io.observe(hero);
     window.addEventListener("scroll", schedule, { passive: true });
-    Promise.all([createBallRenderer(canvas, null, "/brand-assets/logos/mauro-gilardi-golf-logo.svg"), document.fonts?.ready])
+    Promise.all([createBallRenderer(canvas, null), document.fonts?.ready])
       .then(([made]) => {
         if (dead || !made) return made?.destroy();
         ball = made;

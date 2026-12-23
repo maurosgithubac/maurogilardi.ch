@@ -98,7 +98,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
       const x = wide ? Math.max(w * 0.7, Math.min(edge + r + 28, w * 0.9)) : w * 0.5;
       const y = wide ? h * 0.53 : h * 0.37;
 
-      ball?.draw({ x, y, r, m, map: 1, logo: 0, logoM: m, stops: dirs.map((v, n) => ({ v, on: clamp(1 - Math.abs(pos - n) * 1.4) })) });
+      ball?.draw({ x, y, r, m, map: 1, stops: dirs.map((v, n) => ({ v, on: clamp(1 - Math.abs(pos - n) * 1.4) })) });
       drawRoute(ctx!, dpr, dirs, m, x, y, r, pos, 1);
 
       const step = Math.round(pos);
@@ -131,7 +131,7 @@ export function KalenderJourney({ events, totals, homeName }: { events: Kalender
     const now = new Date().toLocaleDateString("sv-SE");
     const next = stops.findIndex((s) => s.event && s.event.end >= now);
     if (swipeMedia.matches && next > 1) track.scrollLeft = (track.children[next] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft;
-    createBallRenderer(ballRef.current, "/geo/land-mask.png", "/brand-assets/logos/mauro-gilardi-golf-logo.svg")
+    createBallRenderer(ballRef.current, "/geo/land-mask.png")
       .then((made) => {
         if (dead) return made?.destroy();
         ball = made;
