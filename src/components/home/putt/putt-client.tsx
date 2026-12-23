@@ -197,9 +197,7 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
   return (
     <>
       <header className="hn-putt__head">
-        <h2 id="support-title" className="hn-h2">
-          {title}
-        </h2>
+        <h3 className="hn-putt__goal">{title}</h3>
       </header>
 
       <div ref={ref} className="hn-putt__green">
@@ -210,7 +208,7 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
 
       <div className="hn-putt__panel">
         <fieldset className="hn-putt__tiers">
-          <legend>Wähle dein Modell</legend>
+          <legend>So wirst du Teil davon: Wähle dein Modell</legend>
           {tiers.map((t) => (
             <label key={t.id} className="hn-tier">
               <input type="radio" name="hn-tier" value={t.id} checked={t.id === pick} onChange={() => setPick(t.id)} />

@@ -171,8 +171,24 @@
 }
 
 .hn-tour__inner > a,
-.hn-strip button {
+.hn-strip button,
+.hn-strip a {
   pointer-events: auto;
+}
+
+/* Nur ein Turnier (laufend oder als Nächstes): grösser, als Link zum Kalender */
+.hn-strip--single a {
+  display: grid;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hn-strip--single a:hover .mg-globe-track__name,
+.hn-strip--single a:focus-visible .mg-globe-track__name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
 }
 
 .hn .hn-tour__title {
@@ -243,6 +259,15 @@
 
   .hn-strip .mg-globe-track__date {
     color: #fff;
+  }
+
+  .hn .hn-strip--single > li {
+    flex-basis: min(44rem, 52vw);
+    opacity: 1;
+  }
+
+  .hn .hn-strip--single .mg-globe-track__name {
+    font-size: clamp(1.9rem, 1rem + 2.4vw, 3.6rem);
   }
 
   .hn-strip .mg-globe-track__name {
@@ -327,6 +352,18 @@
 
   .hn-tour__inner > .mg-btn {
     display: none;
+  }
+
+  /* Kalender-Knopf unter dem Titel, nicht daneben (sonst zu breit) */
+  .hn-tour__inner:has(> .hn-tour__cta) {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 0.8rem;
+  }
+
+  .hn-tour__inner > .hn-tour__cta {
+    display: inline-flex;
+    grid-row: 2;
   }
 
   /* Ein kräftiger Wisch fliegt über mehrere Termine */
@@ -443,8 +480,116 @@
   padding-inline: var(--hn-pad);
 }
 
-.hn-putt__head .hn-h2 {
-  max-width: 9em;
+.hn-putt__goal {
+  max-width: 18em;
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+/* Werde Teil vom Team: Kosten, Stand, Link */
+.hn-team {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(1.1rem, 2vw, 1.6rem);
+  padding-inline: var(--hn-pad);
+}
+
+.hn-team__kicker {
+  margin: 0;
+  color: var(--mg-red);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hn .hn-team__title {
+  max-width: 11em;
+}
+
+.hn-team__lead {
+  max-width: 40rem;
+  margin: 0;
+  color: #cfcfcf;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.hn-team__costs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem clamp(1rem, 3vw, 3rem);
+  margin: clamp(0.5rem, 2vw, 1.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hn-team__costs li {
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 25%);
+}
+
+.hn-team__costs h3 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.hn-team__costs p {
+  margin: 0;
+  color: #a6a6a6;
+  line-height: 1.45;
+}
+
+.hn-team__progress {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 44rem;
+  margin-top: clamp(0.5rem, 2vw, 1.25rem);
+}
+
+.hn-team__progress p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  color: #cfcfcf;
+}
+
+.hn-team__progress strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.hn-team__bar {
+  height: 4px;
+  background: rgb(255 255 255 / 18%);
+}
+
+.hn-team__bar span {
+  display: block;
+  height: 100%;
+  background: var(--mg-red);
+  transform-origin: 0 50%;
+}
+
+.hn-team__more {
+  width: fit-content;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 719px) {
+  .hn-team__costs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hn-green {

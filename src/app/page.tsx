@@ -10,7 +10,6 @@ import { PartnerSection } from "@/components/home/partner-section";
 import { FaqSection, type FlipCard } from "@/components/home/faq-section";
 import { JournalSection, NewsletterSection } from "@/components/home/journal-section";
 import { ClubRing } from "@/components/scene/club-ring";
-import { JourneyBall } from "@/components/scene/journey-ball";
 import { PhotoTunnel } from "@/components/scene/photo-tunnel";
 import { PressCrawl } from "@/components/scene/press-crawl";
 import { aboutFaqItemsFlat } from "@/content/aboutFaq";
@@ -78,8 +77,7 @@ export default async function Home() {
       <LiveBanner />
       <main id="inhalt">
         <HomeHero />
-        <IntroSection />
-        <RankStack />
+        <JournalSection posts={posts} />
         <ClubRing
           title="Mein Bag."
           titleId="hn-bag-title"
@@ -90,6 +88,8 @@ export default async function Home() {
           }
         />
         <PuttSection />
+        <IntroSection />
+        <RankStack />
         <PartnerSection />
         <PhotoTunnel
           title="Unterwegs."
@@ -101,7 +101,6 @@ export default async function Home() {
             </Link>
           }
         />
-        <JournalSection posts={posts} />
         <PressCrawl
           title="In den Medien."
           titleId="hn-press-title"
@@ -114,7 +113,6 @@ export default async function Home() {
         />
         <FaqSection cards={FAQ_CARDS} />
         <NewsletterSection />
-        <JourneyBall />
       </main>
       <SiteFooter showContactForm={false} />
     </div>

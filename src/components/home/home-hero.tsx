@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { TourFlight, type FlightStop } from "@/components/home/flight/tour-flight";
-import { MAX_STOPS } from "@/components/ball/ball-renderer";
 import { SeasonBackdrop, SeasonFront, SeasonGreeting, SeasonOnTitle } from "@/components/season/season";
 import { seasonCampaign } from "@/content/campaign";
 import { HOME_BASE } from "@/content/pgtVenueCoordinates";
@@ -34,23 +33,27 @@ function dates(start: string, end: string): string {
 export async function HomeHero() {
   const rows = await loadRows();
   const today = todayIso(new Date());
-  const upcoming = rows.filter((r) => (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null).slice(0, MAX_STOPS - 1);
-  const stops: FlightStop[] = upcoming.map((r) => ({
-    id: r.id,
-    name: r.name,
-    dates: dates(r.start_date, r.end_date || r.start_date),
-    place: [r.location, r.country].filter(Boolean).join(", "),
-    lat: r.lat as number,
-    lon: r.lon as number,
-  }));
-
-  const year = upcoming[0]?.start_date.slice(0, 4) ?? String(seasonCampaign.year);
+  // Nur ein Turnier (keine Camps): das laufende, sonst das nächste. Der ganze Kalender steht auf /kalender.
+  const next = rows.find((r) => r.kind !== "camp" && (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null);
+  const running = next != null && next.start_date <= today;
+  const stops: FlightStop[] = next
+    ? [
+        {
+          id: next.id,
+          name: next.name,
+          dates: dates(next.start_date, next.end_date || next.start_date),
+          place: [next.location, next.country].filter(Boolean).join(", "),
+          lat: next.lat as number,
+          lon: next.lon as number,
+        },
+      ]
+    : [];
 
   return (
     <TourFlight
       home={HOME_BASE}
       stops={stops}
-      tourTitle={stops.length > 0 ? `Tour ${year}` : "Der nächste Kalender folgt."}
+      tourTitle={!next ? "Der nächste Kalender folgt." : running ? "Läuft gerade." : "Als Nächstes."}
       photo={
         <>
           <Image
@@ -59,6 +62,7 @@ export async function HomeHero() {
             width={1920}
             height={1920}
             priority
+            quality={85}
             sizes="(max-width: 900px) 135vw, 78vw"
             className="hn-hero__img"
           />

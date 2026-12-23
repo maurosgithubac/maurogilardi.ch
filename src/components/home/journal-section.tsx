@@ -17,7 +17,7 @@ export function JournalSection({ posts }: { posts: HomePost[] }) {
         {posts.map((post) => (
           <li key={post.id}>
             <Link href={`/blog/${post.slug}`} className="hn-post">
-              {post.image_url ? <Image src={post.image_url} alt="" fill sizes="(max-width: 719px) 80vw, 33vw" /> : null}
+              {post.image_url ? <Image src={post.image_url} alt="" fill quality={85} sizes="(max-width: 719px) 80vw, 33vw" /> : null}
               <h3>{post.title}</h3>
             </Link>
           </li>

@@ -55,9 +55,10 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 750, 1080, 1280, 1920],
+    // Bis 3840: grosse Bilder bleiben auf Retina- und 4K-Bildschirmen scharf
+    deviceSizes: [640, 750, 1080, 1280, 1920, 2560, 3840],
     imageSizes: [64, 128, 256, 384, 640],
-    qualities: [75],
+    qualities: [75, 85],
     minimumCacheTTL: 2678400, // 31 days — most assets change only on deploy
     remotePatterns: [
       {

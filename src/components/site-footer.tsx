@@ -2,15 +2,13 @@ import Link from "next/link";
 import { siteContent } from "@/content/siteContent";
 import { socialProfiles } from "@/content/socialProfiles";
 import { MgLogo } from "@/components/brand/mg-logo";
-import { FooterContactForm } from "@/components/footer-contact-form";
+import { FooterContactToggle } from "@/components/footer-contact-toggle";
 import { SiteFooterLegalLinks } from "@/components/site-footer-legal-links";
-import { Reveal } from "@/components/motion/reveal";
-import { SplitText } from "@/components/motion/split-text";
 
 type SiteFooterProps = {
   /** @deprecated Altbestand — der Footer ist immer dunkel */
   variant?: "default" | "on-dark";
-  /** false = schlanke Variante ohne CTA und Kontaktformular (z. B. Admin) */
+  /** false = ohne Kontaktformular (z. B. Startseite, Admin) */
   showContactForm?: boolean;
 };
 
@@ -68,34 +66,8 @@ export function SiteFooter({ showContactForm = true }: SiteFooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mg-footer mg-grain" data-theme="dark">
-            {showContactForm ? (
-        <section className="mg-footer__cta mg-container" aria-labelledby="mg-footer-cta-title">
-          <SplitText
-            as="h2"
-            id="mg-footer-cta-title"
-            className="mg-footer__cta-title"
-            text="Nächster Halt: HotelPlanner Tour."
-          />
-          <Reveal className="mg-footer__cta-row" delay={0.15}>
-            <p className="mg-lead">
-              Jeder Gönner, jeder Partner und jede Nachricht trägt mich ein Stück weiter Richtung DP World Tour.
-            </p>
-            <div className="mg-footer__cta-actions">
-              <Link href="/sponsoring" className="mg-btn mg-btn--primary mg-btn--lg">
-                Gönner werden
-              </Link>
-              <Link href="/partner" className="mg-btn mg-btn--glass mg-btn--lg">
-                Partner werden
-              </Link>
-            </div>
-          </Reveal>
-        </section>
-      ) : null}
-
+    <footer className="mg-footer" data-theme="dark">
       <div className="mg-footer__main mg-container">
-        {showContactForm ? <FooterContactForm /> : null}
-
         <nav className="mg-footer__cols" aria-label="Fusszeile">
           {COLUMNS.map((col) => (
             <div key={col.title} className="mg-footer__col">
@@ -116,13 +88,13 @@ export function SiteFooter({ showContactForm = true }: SiteFooterProps) {
             </div>
           ))}
         </nav>
-      </div>
-
-      <div className="mg-footer__mark mg-container" aria-hidden="true">
-        <MgLogo className="mg-footer__logo" withName={false} />
+        {showContactForm ? <FooterContactToggle /> : null}
       </div>
 
       <div className="mg-footer__bottom mg-container">
+        <Link href="/" className="mg-footer__home" aria-label="Zur Startseite">
+          <MgLogo className="mg-footer__logo" withName={false} />
+        </Link>
         <p>
           © {year} {siteContent.brand.name} · SwissPGA Golf Professional
         </p>

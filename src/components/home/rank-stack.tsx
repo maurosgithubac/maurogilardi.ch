@@ -47,7 +47,7 @@ export function RankStack() {
       <ol className="sc-cube__faces">
         {PANELS.map((p, i) => (
           <li key={p.year} className="sc-cube__face" data-part="face">
-            <Image src={p.image} alt={p.alt} fill sizes="100vw" className="hn-cover" style={{ objectPosition: p.pos }} />
+            <Image src={p.image} alt={p.alt} fill quality={85} sizes="100vw" className="hn-cover" style={{ objectPosition: p.pos }} />
             <div className="hn-rank__shade" aria-hidden="true" />
             <div className="hn-rank__content">
               <p className="hn-rank__num">

@@ -40,7 +40,7 @@ const START_M = lookAt(START_LAT, START_LON);
 
 /**
  * Titelbild und Tourkalender in einer Bewegung: Der Ball fliegt nach dem Abschlag auf die Kamera zu,
- * füllt das Bild und wird zur Weltkugel. Darunter laufen alle Termine seitlich durch.
+ * füllt das Bild und wird zur Weltkugel. Darunter steht das laufende oder nächste Turnier (bei mehreren Stopps laufen sie seitlich durch).
  * Ohne WebGL oder ohne JavaScript bleiben Titel und Terminliste normal lesbar.
  */
 export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
@@ -341,24 +341,35 @@ export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
         <div ref={tourRef} className="hn-tour">
           <div className="hn-tour__inner">
             <h2 className="hn-tour__title">{tourTitle}</h2>
-            <p className="hn-tour__count">{count} Termine</p>
-            <Link href="/kalender" className="mg-btn mg-btn--glass">
+            {count > 1 ? <p className="hn-tour__count">{count} Termine</p> : null}
+            <Link href="/kalender" className="mg-btn mg-btn--glass hn-tour__cta">
               Zum Kalender
             </Link>
           </div>
           {/* Alle Termine nebeneinander: am Handy wischen, am Computer weiterscrollen. Der Globus dreht mit. */}
-          <ol ref={trackRef} className="mg-globe-track hn-strip" aria-label="Alle Termine">
-            {stops.map((s, i) => (
-              <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
-                <button type="button" onClick={() => goTo(i)} aria-current={active === i + 1 ? "true" : undefined}>
-                  <span className="mg-globe-track__date">{s.dates}</span>
-                  <span className="mg-globe-track__name">{s.name}</span>
-                  <span>{s.place}</span>
-                </button>
-              </li>
-            ))}
+          <ol ref={trackRef} className={`mg-globe-track hn-strip${count === 1 ? " hn-strip--single" : ""}`} aria-label={count === 1 ? tourTitle : "Alle Termine"}>
+            {stops.map((s, i) =>
+              count === 1 ? (
+                // Ein einziges Turnier: Die Karte führt direkt zum Kalender
+                <li key={s.id} data-on="true">
+                  <Link href="/kalender">
+                    <span className="mg-globe-track__date">{s.dates}</span>
+                    <span className="mg-globe-track__name">{s.name}</span>
+                    <span>{s.place}</span>
+                  </Link>
+                </li>
+              ) : (
+                <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
+                  <button type="button" onClick={() => goTo(i)} aria-current={active === i + 1 ? "true" : undefined}>
+                    <span className="mg-globe-track__date">{s.dates}</span>
+                    <span className="mg-globe-track__name">{s.name}</span>
+                    <span>{s.place}</span>
+                  </button>
+                </li>
+              ),
+            )}
           </ol>
-          <div className="hn-tour__bar" aria-hidden="true">
+          <div className="hn-tour__bar" aria-hidden="true" hidden={count <= 1}>
             <span ref={barRef} />
           </div>
         </div>

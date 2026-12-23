@@ -10,7 +10,7 @@ import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
-import { seasonCampaign } from "@/content/campaign";
+import { seasonCampaign, seasonCosts } from "@/content/campaign";
 import { FundingStrip } from "@/components/funding-strip";
 import { goennerturnierPhotographers, goennerturnierPhotos } from "@/content/goennerturnier-photos";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
@@ -28,11 +28,7 @@ export const metadata: Metadata = saison2027Metadata;
 /** Kennzahlen aus dem Admin-Portal stündlich aktualisieren */
 export const revalidate = 3600;
 
-const COSTS = [
-  { title: "Turniere & Startgelder", text: "Eine volle Saison auf der HotelPlanner Tour, quer durch Europa." },
-  { title: "Reisen & Unterkunft", text: "Flüge, Auto, Hotels, oft mehrere Wochen am Stück unterwegs." },
-  { title: "Training & Coaching", text: "Technik, Athletik und Mental Coaching, damit ich bereit bin." },
-];
+const COSTS = seasonCosts;
 
 /** Kampagnenseite (Link in Instagram-Bio, Newsletter, Posts): eine Botschaft, ein Ziel. */
 export default async function Saison2027Page() {

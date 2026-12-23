@@ -315,11 +315,6 @@ html {
   border-radius: 0;
 }
 
-.mg-page .mg-footer__cta-title {
-  max-width: none;
-  letter-spacing: -0.04em;
-}
-
 .mg-footer__col-title {
   color: var(--mg-muted);
   font-weight: 500;

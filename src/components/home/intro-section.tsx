@@ -12,6 +12,7 @@ export function IntroSection() {
           src="/brand-assets/images/home/mauro-gilardi-portrait.jpg"
           alt="Porträt von Mauro Gilardi, Schweizer Golfprofi"
           fill
+          quality={85}
           sizes="100vw"
           style={{ objectPosition: "50% 22%" }}
         />
