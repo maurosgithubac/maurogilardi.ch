@@ -11,7 +11,7 @@ export type Vec3 = [number, number, number];
 export type Mat3 = [number, number, number, number, number, number, number, number, number];
 
 export const MAP_DIMPLES = 6000;
-export const MAX_STOPS = 12;
+export const MAX_STOPS = 40;
 const PHI = 1.618033988749895;
 
 /** Breite und Länge in Grad → Punkt auf der Einheitskugel (y = Norden) */
@@ -128,7 +128,7 @@ void main(){
     land=m*(1.-smoothstep(.93-aa,.97+aa,t))*uMap;
     for(int i=0;i<uN;i++){
       float same=step(distance(d.xyz,uS[i].xyz),.004);
-      red=max(red,same*(1.-smoothstep(.96-aa,1.+aa,t))*(.55+.45*uS[i].w)*uMap);
+      red=max(red,same*(1.-smoothstep(.96-aa,1.+aa,t))*(.88+.12*uS[i].w)*uMap);
       float gd=distance(P,uS[i].xyz)/rd2;
       glow=max(glow,uS[i].w*exp(-gd*gd*.12)*uMap);
     }

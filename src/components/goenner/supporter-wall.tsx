@@ -15,7 +15,7 @@ export async function SupporterWall() {
       <div className="mg-names__head mg-container">
         <p className="mg-names__title">Merci an alle Gönnerinnen und Gönner der MG Gönnervereinigung</p>
         <Link href="/sponsoring#modelle" className="mg-names__join" data-track="wall_join_click">
-          Werde Nummer {count + 1} <span className="mg-btn__arrow" aria-hidden="true">→</span>
+          Werde Nummer {count + 1}
         </Link>
       </div>
       <Marquee speed={1.6} direction={-1} aria-label="Gönnerinnen und Gönner, Teil 1">

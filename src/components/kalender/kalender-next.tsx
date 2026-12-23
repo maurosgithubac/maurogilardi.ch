@@ -9,7 +9,6 @@ export function KalenderNextBanner({ events, today }: { events: KalenderEvent[];
   return (
     <section className="kal-next" aria-label="Die nächsten Turniere">
       <div className="mg-container">
-        <p className="kal-next__eyebrow">Die nächsten Turniere</p>
         <div className="kal-next__grid">
           {upcoming.map((ev) => {
             const live = today !== null && ev.start <= today && today <= ev.end;
@@ -24,7 +23,7 @@ export function KalenderNextBanner({ events, today }: { events: KalenderEvent[];
                 </div>
                 <h3 className="kal-next__name">{ev.name}</h3>
                 <p className="kal-next__meta">
-                  {ev.dates} · {ev.place}
+                  {ev.dates}, {ev.place}
                   {ev.country ? `, ${ev.country}` : ""}
                 </p>
               </article>

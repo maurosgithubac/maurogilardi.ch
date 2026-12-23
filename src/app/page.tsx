@@ -5,7 +5,6 @@ import { HomeHero } from "@/components/home/home-hero";
 import { IntroSection } from "@/components/home/intro-section";
 import { RankStack } from "@/components/home/rank-stack";
 import { PuttSection } from "@/components/home/putt-section";
-import { ThanksWall } from "@/components/home/thanks-wall";
 import { PartnerSection } from "@/components/home/partner-section";
 import { JournalSection } from "@/components/home/journal-section";
 import type { HomePost } from "@/components/home/types";
@@ -36,14 +35,14 @@ async function loadPosts(): Promise<HomePost[]> {
       .eq("published", true)
       .lte("created_at", publishedAtOrBeforeIso())
       .order("created_at", { ascending: false })
-      .limit(4);
+      .limit(1);
     posts = (data as PostSource[]) ?? [];
   } catch {
     /* Supabase nicht konfiguriert oder Tabellen fehlen */
   }
 
   if (posts.length === 0) {
-    posts = visibleDemoPosts().slice(0, 4);
+    posts = visibleDemoPosts().slice(0, 1);
   }
 
   return posts.map((post) => ({
@@ -69,11 +68,10 @@ export default async function Home() {
         <IntroSection />
         <RankStack />
         <PuttSection />
-        <ThanksWall />
         <PartnerSection />
-        <JournalSection posts={posts} />
+        <JournalSection post={posts[0] ?? null} />
       </main>
-      <SiteFooter />
+      <SiteFooter showContactForm={false} />
     </div>
   );
 }

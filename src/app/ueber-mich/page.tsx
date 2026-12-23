@@ -8,8 +8,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { SupportStickyBar } from "@/components/support-sticky-bar";
 import { SiteHeader } from "@/components/site-header";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
-import { ScrollFillText } from "@/components/motion/scroll-fill-text";
-import { TiltCard } from "@/components/motion/tilt-card";
 import { CountUp } from "@/components/motion/count-up";
 import { uebermichMetadata, uebermichSchema } from "@/lib/seo/page-metadata";
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
@@ -25,7 +23,13 @@ const aboutFacts = [
 ];
 
 export default function UeberMichPage() {
-  const [lead, ...story] = siteContent.story;
+  const [lead, ...rest] = siteContent.story;
+  // Werdegang in ganzen Sätzen, Fakten wie in content/career.ts
+  const story = [
+    "Mit Golf angefangen habe ich 2005, lange neben Unihockey und Eishockey. 2012 fiel in Holland die Entscheidung: Golf ist mein Sport. 2017 gewann ich die Engadin International Amateur Championship, 2020 holten wir mit dem Schweizer Team Bronze an der Team-Europameisterschaft.",
+    "2022 wechselte ich zu den Profis, zuerst mit einer Teilzeitstelle in der Informatik nebenher. Im August 2024 habe ich gekündigt und ganz auf Golf gesetzt. 2025 kam der erste Sieg auf der Pro Golf Tour, 2026 der zweite und mit Rang 4 der Aufstieg in die HotelPlanner Tour.",
+    ...rest,
+  ];
   const { projectsShowcase } = siteContent;
 
   return (
@@ -35,12 +39,11 @@ export default function UeberMichPage() {
 
       <main id="inhalt">
         <PageHero
-          eyebrow="Über mich"
           title="Mauro Gilardi."
           lead={
             <>
-              <strong>Schweizer Golf Professional aus Graubünden.</strong> Karriere wie ein Unternehmen: Leistungssport,
-              Unternehmertum und klare Strukturen — mit einem Ziel: langfristiger Erfolg im Golf und darüber hinaus.
+              Schweizer Golfprofi aus Graubünden. Ich führe meine Karriere wie ein Unternehmen, mit einem Ziel: der DP World
+              Tour.
             </>
           }
           image={seoImages.portraitTournament}
@@ -62,12 +65,9 @@ export default function UeberMichPage() {
         <section className="mg-section" aria-labelledby="about-story-title">
           <div className="mg-container mg-about-story">
             <div className="mg-about-story__head">
-              <Reveal>
-                <p className="mg-eyebrow">Mein Weg</p>
-              </Reveal>
               <Reveal delay={0.05}>
                 <h2 id="about-story-title" className="mg-h2">
-                  In Kurzform.
+                  Mein Weg.
                 </h2>
               </Reveal>
               <Reveal delay={0.1} className="mg-about-portrait">
@@ -91,7 +91,7 @@ export default function UeberMichPage() {
               </Reveal>
             </div>
             <div className="mg-about-story__body">
-              <ScrollFillText className="mg-story__fill" text={lead} />
+              <p className="mg-story__fill">{lead}</p>
               {story.map((paragraph) => (
                 <Reveal key={paragraph.slice(0, 32)}>
                   <p className="mg-body mg-about-story__para">{paragraph}</p>
@@ -105,9 +105,6 @@ export default function UeberMichPage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split">
               <div>
-                <Reveal>
-                  <p className="mg-eyebrow">Neben der Tour</p>
-                </Reveal>
                 <Reveal delay={0.05}>
                   <h2 id="about-projects-title" className="mg-h2">
                     Sport, IT und Struktur.
@@ -141,15 +138,15 @@ export default function UeberMichPage() {
             <Stagger as="ul" className="mg-projects" stagger={0.07}>
               {projectsShowcase.projects.map((project) => (
                 <StaggerItem as="li" key={project.name}>
-                  <TiltCard className="mg-project">
+                  <div className="mg-project">
                     <a href={project.href} target="_blank" rel="noopener noreferrer" className="mg-project__link">
                       <span className="mg-project__type">{project.type}</span>
                       <h3 className="mg-project__name">
-                        {project.name} <span aria-hidden="true">↗</span>
+                        {project.name}
                       </h3>
                       <p className="mg-project__text">{project.text}</p>
                     </a>
-                  </TiltCard>
+                  </div>
                 </StaggerItem>
               ))}
             </Stagger>

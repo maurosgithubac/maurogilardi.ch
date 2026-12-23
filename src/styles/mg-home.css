@@ -150,9 +150,8 @@
   background: var(--mg-paper);
   color: var(--mg-ink);
   font-size: var(--mg-step--2);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 @media (min-width: 960px) {
@@ -196,7 +195,7 @@
 .mg-stat__value {
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-4);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 0.9;
   font-feature-settings: "tnum";
@@ -218,7 +217,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 .mg-logo-row {
@@ -415,7 +413,7 @@
 
 .mg-milestones__cell--feature .mg-milestone {
   /* Aktuell-Block wie im Dossier: dunkle Fläche, eine rote Linie */
-  background: linear-gradient(160deg, #1f1e1c, #121212);
+  background: linear-gradient(160deg, #161616, #121212);
   border-color: rgb(255 255 255 / 14%);
   border-top: 2px solid var(--mg-red);
 }
@@ -872,7 +870,7 @@
   position: relative;
   overflow: hidden;
   border-color: transparent;
-  background: linear-gradient(160deg, #1f1e1c 0%, #0b0b0b 100%);
+  background: linear-gradient(160deg, #161616 0%, #0b0b0b 100%);
   color: #fff;
 }
 
@@ -958,7 +956,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 .mg-names__row {
@@ -1240,11 +1237,10 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
 }
 
 .mg-funding__text strong {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .mg-funding__text strong span {
@@ -1361,12 +1357,11 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
 }
 
 .mg-funding-card__pct {
   font-size: var(--mg-step-2);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
 }
 

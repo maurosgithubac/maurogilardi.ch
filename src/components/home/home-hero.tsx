@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { TourFlight, type FlightStop } from "@/components/home/flight/tour-flight";
 import { seasonCampaign } from "@/content/campaign";
-import { distanceKm, HOME_BASE } from "@/content/pgtVenueCoordinates";
+import { HOME_BASE } from "@/content/pgtVenueCoordinates";
 import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
-import { getCommittedAnnualChf } from "@/lib/public-stats";
 import { todayIso } from "@/lib/season-status";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 
@@ -32,10 +31,8 @@ function dates(start: string, end: string): string {
   return `${sameMonth ? `${Number(start.slice(8))}.` : f(start, true)} bis ${f(end, true)}`;
 }
 
-const thousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’");
-
 export async function HomeHero() {
-  const [rows, committed] = await Promise.all([loadRows(), getCommittedAnnualChf()]);
+  const rows = await loadRows();
   const today = todayIso(new Date());
   const upcoming = rows.filter((r) => (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null).slice(0, MAX_STOPS);
   const stops: FlightStop[] = upcoming.map((r) => ({
@@ -47,26 +44,13 @@ export async function HomeHero() {
     lon: r.lon as number,
   }));
 
-  let km = 0;
-  let prev: { lat: number; lon: number } = HOME_BASE;
-  for (const s of stops) {
-    km += distanceKm(prev, s);
-    prev = s;
-  }
-  const tournaments = upcoming.filter((r) => r.kind !== "camp").length;
   const year = upcoming[0]?.start_date.slice(0, 4) ?? String(seasonCampaign.year);
-  const pct = committed == null || !seasonCampaign.showFunding ? null : Math.min(100, Math.round((committed / seasonCampaign.goalChf) * 100));
 
   return (
     <TourFlight
       home={HOME_BASE}
       stops={stops}
-      tourTitle={stops.length > 0 ? `So geht es ${year} weiter.` : "Der nächste Kalender folgt."}
-      tourText={
-        stops.length > 0
-          ? `${tournaments} ${tournaments === 1 ? "Turnier" : "Turniere"}, ${thousands(Math.round(km / 100) * 100)} Kilometer ab ${HOME_BASE.name}.`
-          : "Sobald die Tour die Termine veröffentlicht, stehen sie hier."
-      }
+      tourTitle={stops.length > 0 ? `Tour ${year}` : "Der nächste Kalender folgt."}
       photo={
         <Image
           src="/brand-assets/images/home/mauro-gilardi-abschlag-driver.jpg"
@@ -84,21 +68,10 @@ export async function HomeHero() {
             <span>Mauro</span> <span>Gilardi</span>
           </h1>
           <div className="hn-hero__side">
-            <p className="hn-hero__lead">
-              Schweizer Golfprofi. 2027 spiele ich auf der HotelPlanner Tour, eine Stufe unter der DP World Tour.
-            </p>
+            <p className="hn-hero__lead">Golfprofi. {seasonCampaign.year} auf der HotelPlanner Tour.</p>
             <Link href="/sponsoring" className="mg-btn mg-btn--accent mg-btn--lg" data-track="hero_cta">
               Gönner werden
             </Link>
-            {pct == null ? null : (
-              <a href="#unterstuetzen" className="hn-hero__fund" data-track="funding_hero_click">
-                  <span className="hn-hero__track" aria-hidden="true">
-                    <i style={{ left: `${pct}%` }} />
-                    <b style={{ width: `${pct}%` }} />
-                  </span>
-                  {pct} % der Saison {seasonCampaign.year} sind finanziert
-                </a>
-              )}
           </div>
         </div>
       }

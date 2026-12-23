@@ -1,766 +1,218 @@
-/* Kalender /kalender: Live-Status, Zeitleiste, Globus und Turnierkarten.
-   Farben und Abstände aus den mg-Tokens. Der Globus-Bereich ist dunkel. */
+/* Kalender: nächste Termine, Reise auf dem Golfball-Globus, Liste nach Monaten. */
 
-/* Live-Status */
-.kal-live {
-  padding-top: clamp(32px, 5vw, 56px);
-  background: var(--mg-paper);
-}
-
-.kal-live__card {
-  display: grid;
-  gap: 6px;
-  max-width: 760px;
-  margin-inline: auto;
-  padding: clamp(20px, 3vw, 30px);
-  border: 1px solid var(--mg-line);
-  border-left: 4px solid var(--mg-red);
-  border-radius: 18px;
-  background: var(--mg-surface);
-  box-shadow: 0 1px 2px rgb(11 11 11 / 4%), 0 12px 32px -18px rgb(11 11 11 / 22%);
-}
-
-.kal-live__eyebrow {
-  margin: 0;
-  color: var(--mg-red);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
-}
-
-.kal-live__title {
-  margin: 0;
-  font-size: clamp(22px, 3.2vw, 30px);
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.kal-live__where,
-.kal-live__when {
-  margin: 0;
-  color: var(--mg-muted);
-  font-size: 15px;
-}
-
-/* Zeitleiste */
-.kal-timeline {
-  padding-block: clamp(40px, 6vw, 64px) clamp(24px, 4vw, 40px);
-  background: var(--mg-paper);
-}
-
-.kal-tl {
-  position: relative;
-  height: 104px;
-  margin-inline: 12px;
-}
-
-.kal-tl__track {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--mg-line-strong), var(--mg-line-strong));
-  transform: translateY(-50%);
-  border-radius: 2px;
-}
-
-.kal-tl__today {
-  position: absolute;
-  top: 18px;
-  bottom: 18px;
-  width: 0;
-  border-left: 1px dashed var(--mg-ink-2);
-}
-
-.kal-tl__today::before {
-  content: "Heute";
-  position: absolute;
-  top: -18px;
-  left: -20px;
-  color: var(--mg-ink-2);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.kal-tl__item {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.kal-tl__dot {
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--mg-surface);
-  border: 2px solid var(--mg-ink-2);
-}
-
-.kal-tl__item[data-status="next"] .kal-tl__dot,
-.kal-tl__item[data-status="live"] .kal-tl__dot {
-  background: var(--mg-red);
-  border-color: var(--mg-red);
-  box-shadow: 0 0 0 6px var(--mg-red-soft);
-}
-
-.kal-tl__item[data-kind="camp"] .kal-tl__dot {
-  background: var(--mg-surface);
-  border-style: dashed;
-}
-
-.kal-tl__item[data-status="past"] .kal-tl__dot {
-  border-color: var(--mg-grey);
-  background: var(--mg-grey);
-}
-
-.kal-tl__label {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  justify-items: center;
-  gap: 0;
-  white-space: nowrap;
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.kal-tl__label strong {
-  font-weight: 700;
-}
-
-.kal-tl__label span {
-  color: var(--mg-muted);
-}
-
-.kal-tl__item[data-up="true"] .kal-tl__label {
-  bottom: 22px;
-}
-
-.kal-tl__item[data-up="false"] .kal-tl__label {
-  top: 22px;
-}
-
-/* Globus */
-.kal-globe {
-  padding-block: clamp(48px, 8vw, 96px);
-  background: var(--mg-ink);
-  color: var(--mg-paper);
-}
-
-.kal-globe__grid {
-  display: grid;
-  gap: clamp(28px, 4vw, 56px);
-  align-items: center;
-}
-
-@media (min-width: 960px) {
-  .kal-globe__grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-}
-
-.kal-eyebrow {
-  margin: 0 0 12px;
-  color: var(--mg-red-on-dark);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
-}
-
-.globe {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  margin-inline: auto;
-}
-
-.globe__canvas {
-  display: block;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-
-.globe__canvas:active {
-  cursor: grabbing;
-}
-
-.globe__tip {
-  position: absolute;
-  transform: translate(14px, -50%);
-  display: grid;
-  gap: 2px;
-  max-width: 240px;
-  padding: 10px 12px;
-  border: 1px solid rgb(250 249 246 / 15%);
-  border-radius: 10px;
-  background: rgb(11 11 11 / 92%);
-  font-size: 14px;
-  line-height: 1.35;
-  pointer-events: none;
-}
-
-.globe__tip span {
-  color: rgb(250 249 246 / 70%);
-}
-
-.globe__loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgb(250 249 246 / 60%);
-  font-size: 14px;
-}
-
-.kal-globe__panel {
-  display: grid;
-  gap: 20px;
-}
-
-.kal-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-
-.kal-stats > div {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  padding: 16px;
-  border: 1px solid rgb(250 249 246 / 12%);
-  border-radius: 14px;
-}
-
-.kal-stats__wide {
-  grid-column: 1 / -1;
-}
-
-.kal-stats dt {
-  color: rgb(250 249 246 / 60%);
-  font-size: 12px;
-  letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
-}
-
-.kal-stats dd {
-  margin: 0;
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 600;
-}
-
-.kal-stats small {
-  color: rgb(250 249 246 / 60%);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.kal-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: rgb(250 249 246 / 75%);
-  font-size: 14px;
-}
-
-.kal-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.kal-legend__dot {
-  display: inline-block;
-  width: 18px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--mg-red);
-}
-
-.kal-legend__dot[data-status="live"] {
-  background: #f5c451;
-}
-
-.kal-legend__dot[data-status="upcoming"] {
-  background: rgb(255 77 82 / 55%);
-}
-
-.kal-legend__dot[data-status="past"] {
-  background: rgb(250 249 246 / 30%);
-}
-
-.kal-legend__dot[data-status="return"] {
-  background: repeating-linear-gradient(90deg, rgb(250 249 246 / 45%) 0 4px, transparent 4px 9px);
-}
-
-.kal-note {
-  margin: 0;
-  color: rgb(250 249 246 / 55%);
-  font-size: 14px;
-}
-
-/* Kalender */
-.kal-calendar {
-  padding-block: clamp(56px, 8vw, 104px);
-  background: var(--mg-paper);
-}
-
-.kal-empty {
-  max-width: 60ch;
-  margin: 0 0 32px;
-  color: var(--mg-muted);
-  font-size: 17px;
-}
-
-.kal-month {
-  margin-bottom: clamp(36px, 5vw, 60px);
-}
-
-.kal-month__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--mg-line-strong);
-}
-
-.kal-month__head h2 {
-  margin: 0;
-  font-size: clamp(26px, 3.6vw, 38px);
-}
-
-.kal-month__head span {
-  color: var(--mg-muted);
-  font-size: 14px;
-}
-
-.kal-cards {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 760px) {
-  .kal-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.kal-card {
-  display: grid;
-  gap: 10px;
-  padding: 18px;
-  border: 1px solid var(--mg-line);
-  border-radius: 18px;
-  background: var(--mg-surface);
-  transition: border-color 200ms ease, transform 200ms ease;
-}
-
-.kal-card:hover {
-  border-color: var(--mg-line-strong);
-}
-
-.kal-card[data-status="past"] {
-  opacity: 0.6;
-}
-
-.kal-card[data-status="live"],
-.kal-card[data-status="next"] {
-  border-color: var(--mg-red);
-  box-shadow: 0 14px 30px -22px rgb(215 25 32 / 60%);
-}
-
-.kal-card__main {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 16px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.kal-card__main:disabled {
-  cursor: default;
-}
-
-.kal-card__main:focus-visible {
-  outline: 2px solid var(--mg-focus);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.kal-card__chip {
-  display: grid;
-  place-items: center;
-  align-self: start;
-  min-width: 68px;
-  padding: 10px 8px;
-  border-radius: 12px;
-  background: var(--mg-red-soft);
-  color: var(--mg-red);
-  font-size: 15px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.kal-card__text {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.kal-card__text strong {
-  font-size: 18px;
-  line-height: 1.25;
-}
-
-.kal-card__text > span:not(.kal-card__badge) {
-  color: var(--mg-muted);
-  font-size: 14px;
-}
-
-.kal-card__text .kal-card__place {
-  color: var(--mg-ink-2);
-}
-
-.kal-card__badge {
-  color: var(--mg-red);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.kal-card__badge:empty {
-  display: none;
-}
-
-.kal-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--mg-muted);
-  font-size: 13px;
-}
-
-.kal-card__meta a {
-  color: var(--mg-red);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.kal-card__meta a:focus-visible {
-  outline: 2px solid var(--mg-focus);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kal-card {
-    transition: none;
-  }
-}
-
-/* ——— Scroll-Erlebnis ——— */
-.kal-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 200;
-  background: var(--mg-red);
-  transform-origin: 0 50%;
-}
-
-[data-reveal] {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-[data-reveal].is-in {
-  opacity: 1;
-  transform: none;
-}
-
-/* Globus bleibt beim Scrollen im Bild, die Karten scrollen daneben */
-@media (min-width: 1100px) {
-  .kal-story {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: start;
-  }
-
-  .kal-story > .kal-globe {
-    position: sticky;
-    top: 84px;
-    height: calc(100vh - 108px);
-    overflow: hidden;
-    padding-block: 20px;
-  }
-
-  .kal-story > .kal-globe .kal-globe__grid {
-    grid-template-columns: minmax(0, 1fr);
-    height: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .kal-progress {
-    display: none;
-  }
-}
-
-/* ——— Reise: Globus, Strecke und Turnier scrollen zusammen ——— */
-.kj {
-  position: relative;
-  background: var(--mg-ink);
-  color: var(--mg-paper);
-}
-
-.kj--empty {
-  padding-block: 64px;
-}
-
-.kj__sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 320px;
-  grid-template-rows: minmax(0, 1fr);
-  gap: 24px;
-  padding: 92px clamp(16px, 3vw, 40px) 28px;
-  overflow: hidden;
-}
-
-.kj__rail {
-  align-self: center;
-}
-
-.kj__stops {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-  max-height: 60vh;
-  overflow: hidden;
-}
-
-.kj__stop {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: rgba(250, 249, 246, 0.35);
-  transition: color 0.4s ease;
-}
-
-.kj__stop.is-done {
-  color: rgba(250, 249, 246, 0.8);
-}
-
-.kj__stop.is-active {
-  color: var(--mg-red-on-dark);
-  font-weight: 700;
-}
-
-.kj__dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.kj__globe {
-  position: relative;
-  min-height: 0;
-}
-
-.kj__canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.kj__card {
-  align-self: center;
-}
-
-.kj__panel {
-  animation: kjIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes kjIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.kj__title {
-  margin: 8px 0;
-  font-family: var(--mg-font-display);
-  font-size: clamp(1.6rem, 2.4vw, 2.4rem);
-  line-height: 1.1;
-  color: var(--mg-paper);
-}
-
-.kj__meta {
-  margin: 4px 0;
-  font-size: 14px;
-  color: rgba(250, 249, 246, 0.7);
-}
-
-.kj__leg {
-  margin-top: 12px;
-  font-weight: 700;
-  color: var(--mg-red-on-dark);
-}
-
-.kj__link {
-  color: var(--mg-red-on-dark);
-  text-decoration: underline;
-}
-
-.kj__hint {
-  margin-top: 28px;
-  font-size: 12px;
-  color: rgba(250, 249, 246, 0.45);
-}
-
-@media (max-width: 899.98px) {
-  .kj__sticky {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 52vh auto;
-    padding: 84px 16px 16px;
-  }
-
-  .kj__rail {
-    display: none;
-  }
-
-  .kj__hint {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kj__panel {
-    animation: none;
-  }
-}
-
-/* ——— Banner: die nächsten zwei Turniere ——— */
+/* ——— Nächste Termine ——— */
 .kal-next {
-  padding-block: clamp(32px, 5vw, 56px);
-  background: var(--mg-paper);
-}
-
-.kal-next__eyebrow {
-  margin: 0 0 16px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--mg-red);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .kal-next__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.kal-next__card {
-  padding: 22px 24px;
-  border-radius: 20px;
-  background: var(--mg-surface);
-  border-left: 4px solid var(--mg-red);
-  box-shadow: 0 1px 0 var(--mg-line);
-}
-
-.kal-next__card.is-live {
-  background: var(--mg-ink);
-  color: var(--mg-paper);
+  gap: 2.5rem 4vw;
 }
 
 .kal-next__top {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.kal-next__kind {
-  color: var(--mg-red);
-}
-
-.kal-next__when {
+  gap: 1rem;
   color: var(--mg-muted);
 }
 
 .kal-next__card.is-live .kal-next__when {
-  color: var(--mg-red-on-dark);
+  color: var(--mg-red);
 }
 
 .kal-next__name {
-  margin: 10px 0 6px;
-  font-family: var(--mg-font-display);
-  font-size: clamp(1.25rem, 2vw, 1.7rem);
-  line-height: 1.15;
+  margin-block: 0.6rem;
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 3.6rem);
+  letter-spacing: -0.028em;
 }
 
 .kal-next__meta {
+  color: var(--mg-ink-2);
+  font-size: 1.05rem;
+}
+
+/* ——— Reise ——— */
+.kj {
+  position: relative;
+}
+
+.kj__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+
+.kj__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kj__inner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: var(--mg-header-h) max(var(--mg-gutter), (100% - var(--mg-max)) / 2) 0;
+}
+
+.kj__card {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  width: min(38rem, 37vw);
+  color: #fff;
+  font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+}
+
+.kj__meta {
+  color: #a6a6a6;
+}
+
+.kj .kj__title {
+  margin-block: 0.4rem 0.6rem;
+  font-size: clamp(2.2rem, 1.2rem + 2.9vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.036em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.kj__card .mg-btn {
+  margin-top: 1.1rem;
+}
+
+.kj__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.kj__bar span {
+  display: block;
+  height: 100%;
+  background: var(--mg-red);
+  transition: width 300ms ease;
+}
+
+@media (max-width: 899px) and (orientation: portrait) {
+  .kj__inner {
+    align-items: end;
+    padding-bottom: 2.5rem;
+    background: linear-gradient(0deg, #0b0b0b 36%, rgb(11 11 11 / 0%) 62%);
+  }
+
+  .kj__card {
+    width: 100%;
+    min-height: 17rem;
+    align-content: start;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .kj .kj__title {
+    font-size: 1.8rem;
+  }
+
+  .kj__card {
+    gap: 0.2rem;
+    font-size: 0.92rem;
+  }
+
+  .kj__card .mg-btn {
+    margin-top: 0.4rem;
+  }
+}
+
+/* ——— Liste ——— */
+.kal-calendar {
+  padding-block: var(--mg-section);
+}
+
+.kal-month {
+  display: grid;
+  gap: 1rem 4vw;
+  padding-block: clamp(2rem, 4vw, 4rem);
+  border-top: 1px solid var(--mg-ink);
+}
+
+.kal-calendar .kal-month__name {
+  font-size: clamp(2.4rem, 1.4rem + 3.6vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.038em;
+}
+
+.kal-list {
   margin: 0;
-  font-size: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.kal-row {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--mg-line);
+}
+
+.kal-row:first-child {
+  padding-top: 0.4rem;
+}
+
+.kal-row:last-child {
+  border-bottom: 0;
+}
+
+.kal-row__dates {
+  font-size: 1.1rem;
+}
+
+.kal-row__main {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.kal-row h3 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.9rem);
+  letter-spacing: -0.018em;
+}
+
+.kal-row__main p {
   color: var(--mg-muted);
 }
 
-.kal-next__card.is-live .kal-next__meta {
-  color: rgba(250, 249, 246, 0.7);
+.kal-row .mg-link-arrow {
+  justify-self: start;
 }
 
-@media (max-width: 640px) {
+.kal-row[data-status="next"] .kal-row__dates,
+.kal-row[data-status="live"] .kal-row__dates {
+  color: var(--mg-red);
+}
+
+.kal-row[data-status="past"] {
+  opacity: 0.55;
+}
+
+@media (min-width: 720px) {
   .kal-next__grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kal-row {
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 1080px) {
+  .kal-month {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }

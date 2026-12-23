@@ -9,7 +9,6 @@ import { CountUp } from "@/components/motion/count-up";
 import { ParallaxFloat } from "@/components/motion/parallax-media";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
-import { TiltCard } from "@/components/motion/tilt-card";
 import { careerStats } from "@/content/career";
 import { siteContent } from "@/content/siteContent";
 import { siteSponsorTiers, trimmedSponsorLogo } from "@/content/sponsorsSite";
@@ -25,7 +24,7 @@ export const revalidate = 3600;
 const OFFER = [
   {
     title: "Sichtbarkeit",
-    text: "Präsenz auf meiner Website und in meiner Kommunikation — Umfang je nach Paket.",
+    text: "Präsenz auf meiner Website und in meiner Kommunikation, Umfang je nach Paket.",
   },
   {
     title: "Erlebnisse",
@@ -37,7 +36,7 @@ const OFFER = [
   },
   {
     title: "Nach Absprache",
-    text: "Ziele, Leistungen und Budget legen wir gemeinsam fest — passend zu deinem Unternehmen.",
+    text: "Ziele, Leistungen und Budget legen wir gemeinsam fest, passend zu deinem Unternehmen.",
   },
 ];
 
@@ -52,15 +51,14 @@ export default async function PartnerPage() {
 
       <main id="inhalt">
         <PageHero
-          eyebrow="Für Unternehmen"
-          title="Sichtbar auf dem Weg zur DP World Tour."
-          lead="2027 starte ich auf der HotelPlanner Tour — eine Stufe unter der DP World Tour. Wer jetzt einsteigt, wächst mit."
+          title="Partner werden."
+          lead="2027 starte ich auf der HotelPlanner Tour, eine Stufe unter der DP World Tour. Wer jetzt einsteigt, wächst mit. Pakete ab 2’000 Franken im Jahr."
           image={seoImages.golfTeam}
           imageAlt={seoImageAlts.golfTeam}
           actions={
             <>
               <a href="#anfrage" className="mg-btn mg-btn--primary">
-                Gespräch vereinbaren <span className="mg-btn__arrow" aria-hidden="true">↓</span>
+                Gespräch vereinbaren
               </a>
               <Link href="/erfolge" className="mg-btn mg-btn--glass">
                 Meine Erfolge
@@ -75,7 +73,7 @@ export default async function PartnerPage() {
               <span className="mg-stat__value">
                 <CountUp to={careerStats.pgtRankingCurrent} suffix="." />
               </span>
-              <span className="mg-stat__label">Pro Golf Tour Ranking {careerStats.pgtRankingYear} — Aufstieg geschafft</span>
+              <span className="mg-stat__label">Pro Golf Tour Ranking {careerStats.pgtRankingYear}, Aufstieg geschafft</span>
             </StaggerItem>
             <StaggerItem as="li" className="mg-stat">
               <span className="mg-stat__value">
@@ -100,9 +98,6 @@ export default async function PartnerPage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split">
               <div>
-                <Reveal>
-                  <p className="mg-eyebrow">Was ich biete</p>
-                </Reveal>
                 <SplitText as="h2" id="offer-title" className="mg-h2" text="Partnerschaft mit Gegenwert." />
               </div>
               <Reveal delay={0.1}>
@@ -114,13 +109,12 @@ export default async function PartnerPage() {
             </header>
 
             <Stagger as="ul" className="mg-offer" stagger={0.08}>
-              {OFFER.map((o, i) => (
+              {OFFER.map((o) => (
                 <StaggerItem as="li" key={o.title}>
-                  <TiltCard className="mg-offer__card">
-                    <span className="mg-value__index mg-mono">0{i + 1}</span>
+                  <div className="mg-offer__card">
                     <h3 className="mg-h3">{o.title}</h3>
                     <p className="mg-body">{o.text}</p>
-                  </TiltCard>
+                  </div>
                 </StaggerItem>
               ))}
             </Stagger>
@@ -130,9 +124,6 @@ export default async function PartnerPage() {
         <section className="mg-section mg-partner-teaser mg-grain" data-theme="dark" aria-labelledby="why-me-title">
           <div className="mg-container mg-partner-teaser__grid">
             <div className="mg-partner-teaser__copy">
-              <Reveal>
-                <p className="mg-eyebrow">Warum ich</p>
-              </Reveal>
               <SplitText as="h2" id="why-me-title" className="mg-h2" text="Mehr als ein Logo auf dem Shirt." />
               <Reveal delay={0.1}>
                 <p className="mg-lead">{siteContent.story[1]}</p>
@@ -143,7 +134,7 @@ export default async function PartnerPage() {
                 <StaggerItem as="li">Eigene Gönnerstruktur mit jährlichem Gönnerturnier</StaggerItem>
               </Stagger>
             </div>
-            <ParallaxFloat className="mg-partner-teaser__media" distance={50}>
+            <ParallaxFloat className="mg-partner-teaser__media">
               <Image
                 src={seoImages.tournamentAction}
                 alt={seoImageAlts.tournamentAction}
@@ -158,9 +149,6 @@ export default async function PartnerPage() {
         <section className="mg-section" aria-labelledby="partners-title">
           <div className="mg-container">
             <header className="mg-section-head">
-              <Reveal>
-                <p className="mg-eyebrow">In guter Gesellschaft</p>
-              </Reveal>
               <Reveal delay={0.05}>
                 <h2 id="partners-title" className="mg-h2">
                   Wer schon dabei ist.
@@ -190,9 +178,6 @@ export default async function PartnerPage() {
         <section id="anfrage" className="mg-section mg-inquiry-section" aria-labelledby="partner-anfrage-title">
           <div className="mg-container mg-inquiry-layout">
             <div className="mg-inquiry-layout__intro">
-              <Reveal>
-                <p className="mg-eyebrow">Kontakt</p>
-              </Reveal>
               <Reveal delay={0.05}>
                 <h2 id="partner-anfrage-title" className="mg-h2">
                   Lass uns reden.

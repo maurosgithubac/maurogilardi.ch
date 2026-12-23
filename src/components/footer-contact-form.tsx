@@ -53,7 +53,6 @@ export function FooterContactForm() {
   return (
     <section id="kontakt" className="mg-contact" aria-labelledby="footer-contact-title">
       <div className="mg-contact__intro">
-        <p className="mg-eyebrow">Kontakt</p>
         <h2 id="footer-contact-title" className="mg-h3">
           Schreib mir
         </h2>
@@ -114,9 +113,6 @@ export function FooterContactForm() {
         <div className="mg-contact__actions">
           <button type="submit" className="mg-btn mg-btn--light" disabled={status === "loading"}>
             {status === "loading" ? "Wird gesendet…" : "Nachricht senden"}
-            <span className="mg-btn__arrow" aria-hidden="true">
-              →
-            </span>
           </button>
           <p
             className={`mg-form-status${status === "error" ? " mg-form-status--error" : ""}`}

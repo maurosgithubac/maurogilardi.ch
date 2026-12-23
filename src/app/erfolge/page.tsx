@@ -21,15 +21,14 @@ export default function ErfolgePage() {
 
       <main id="inhalt">
         <PageHero
-          eyebrow="Erfolge"
-          title="So bin ich bis hierhin gekommen."
-          lead="Von den ersten Schlägen 2005 bis zum Aufstieg in die HotelPlanner Tour — die Stationen, die für mich zählen."
+          title="Erfolge."
+          lead="Von den ersten Schlägen 2005 bis zum Aufstieg in die HotelPlanner Tour."
           image={seoImages.progolfTour}
           imageAlt={seoImageAlts.progolfTour}
           actions={
             <>
               <Link href="/blog/aufstieg-hotelplanner-tour" className="mg-btn mg-btn--primary">
-                Aufstieg 2026 <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Aufstieg 2026
               </Link>
               <Link href="/sponsoring" className="mg-btn mg-btn--glass">
                 Gönner werden
@@ -69,22 +68,14 @@ export default function ErfolgePage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split">
               <div>
-                <Reveal>
-                  <p className="mg-eyebrow">Zeitstrahl</p>
-                </Reveal>
                 <Reveal delay={0.05}>
                   <h2 id="erfolge-timeline-title" className="mg-h2">
-                    Erfolge und Meilensteine.
+                    Jahr für Jahr.
                   </h2>
                 </Reveal>
               </div>
               <Reveal delay={0.1}>
-                <p className="mg-lead">Oben das Aktuellste — weiter unten geht es zurück zu den Anfängen.</p>
-                <ul className="mg-phase-legend" aria-label="Phasen">
-                  <li data-phase="Professional">Professional</li>
-                  <li data-phase="Development">Development</li>
-                  <li data-phase="Foundation">Foundation</li>
-                </ul>
+                <p className="mg-lead">In drei Saisons auf der Pro Golf Tour ging es von Rang 50 über Rang 13 auf Rang 4. Hier steht, was in jedem Jahr passiert ist, das neuste zuerst.</p>
               </Reveal>
             </header>
 

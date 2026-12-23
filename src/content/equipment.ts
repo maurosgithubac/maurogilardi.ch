@@ -33,7 +33,7 @@ export const equipmentBag: EquipmentBagItem[] = [
     id: "rescue",
     slot: "Rescue 3",
     head: "Callaway Ai Smoke · 18°",
-    shaft: "Schaft — folgt",
+    shaft: "Folgt",
     imageSrc: "/brand-assets/images/rescue.png",
   },
   {

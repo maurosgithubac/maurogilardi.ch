@@ -46,9 +46,8 @@ export default async function KalenderPage() {
 
       <main id="inhalt">
         <PageHero
-          eyebrow={`${HOTELPLANNER_2027_SEASON_LABEL} · Kalender`}
-          title="Eine Saison. Eine Linie um die Welt."
-          lead={`Turnier für Turnier, am Stück gespielt. Die Reise startet und endet in ${HOME_BASE.name}.`}
+          title="Tour 2027."
+          lead={`Alle Termine auf der HotelPlanner Tour, Halt für Halt. Los geht es in ${HOME_BASE.name}.`}
           image={seoImages.progolfTour}
           imageAlt={seoImageAlts.progolfTour}
         />

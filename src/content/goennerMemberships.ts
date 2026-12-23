@@ -71,7 +71,7 @@ export const goennerMembershipTiers: MembershipTier[] = [
       { text: "Mindestbetrag ≥ 2'000 CHF pro Jahr", bold: true },
       { text: "Partnerschaft mit messbarer Sichtbarkeit für deine Marke" },
       { text: "Erwähnung auf der Website & in der Kommunikation (je nach Paket)" },
-      { text: "Individuelles Paket — Umfang und Leistungen stimmen wir persönlich ab", bold: true },
+      { text: "Individuelles Paket, Umfang und Leistungen stimmen wir persönlich ab", bold: true },
     ],
   },
 ];

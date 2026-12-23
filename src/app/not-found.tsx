@@ -29,29 +29,28 @@ export default function NotFound() {
           </Reveal>
 
           <div className="mg-notfound__copy">
-            <p className="mg-eyebrow">Seite nicht gefunden</p>
             <SplitText
               as="h1"
               id="notfound-title"
               className="mg-h2 mg-notfound__title"
               text="Der Ball liegt wohl im Rough."
-              onMount
-              delay={0.1}
+             
+             
             />
-            <Reveal y={16} delay={0.25}>
+            <Reveal y={16}>
               <p className="mg-lead mg-notfound__lead">
-                Diese Seite gibt es nicht – oder nicht mehr. Kein Problem: Drop ohne Strafschlag, und weiter geht’s
+                Diese Seite gibt es nicht oder nicht mehr. Kein Problem: Drop ohne Strafschlag, und weiter geht’s
                 auf dem Fairway.
               </p>
             </Reveal>
-            <Reveal y={16} delay={0.35} className="mg-notfound__actions">
+            <Reveal y={16} className="mg-notfound__actions">
               <Link href="/" className="mg-btn mg-btn--dark mg-btn--lg">
-                Zur Startseite <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Zur Startseite
               </Link>
             </Reveal>
           </div>
 
-          <Reveal as="div" y={16} delay={0.45} className="mg-notfound__next">
+          <Reveal as="div" y={16} className="mg-notfound__next">
             <h2 className="mg-notfound__next-title">Oder direkt weiter</h2>
             <ul className="mg-notfound__links">
               {NEXT_STEPS.map((item) => (
@@ -59,9 +58,6 @@ export default function NotFound() {
                   <Link href={item.href} className="mg-notfound__link">
                     <span className="mg-notfound__link-label">{item.label}</span>
                     <span className="mg-notfound__link-text">{item.text}</span>
-                    <span className="mg-btn__arrow mg-notfound__link-arrow" aria-hidden="true">
-                      →
-                    </span>
                   </Link>
                 </li>
               ))}

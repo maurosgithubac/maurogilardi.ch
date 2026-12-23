@@ -17,12 +17,12 @@ export const aboutFaqSections: AboutFaqSection[] = [
   {
     id: "ueber-mich",
     title: "Über Mauro Gilardi",
-    lead: "Persönliche Einordnung — inhaltlich konsistent zur Über-mich-Seite.",
+    lead: "Wer ich bin und was mir wichtig ist.",
     items: [
       {
         question: "Wer bin ich?",
         paragraphs: [
-          "Ich bin **Mauro Gilardi**, **SwissPGA Golf Professional**. Wie auf der Startseite: Ich bin Mauro — **Heimat, Bodenständigkeit und Familie sind mein Fundament**; hier auf der Seite **teile ich, was ich unterwegs erlebe**.",
+          "Ich bin **Mauro Gilardi**, **SwissPGA Golf Professional**. **Heimat, Bodenständigkeit und Familie sind mein Fundament.** Auf dieser Seite teile ich, was ich unterwegs erlebe.",
           "Ausführlicher Hintergrund, Projekte und Überzeugungen stehen unter [**Über mich**](/ueber-mich). Aktuelle Tourphasen ergänze ich im [**Blog**](/blog).",
         ],
       },

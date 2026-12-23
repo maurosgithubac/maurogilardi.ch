@@ -45,7 +45,7 @@ export function LiveBanner() {
           rel="noopener noreferrer"
           className="live-banner__link"
         >
-          Zum Turnier <span aria-hidden="true">→</span>
+          Zum Turnier
         </a>
       </div>
     </aside>

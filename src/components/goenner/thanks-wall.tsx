@@ -8,15 +8,15 @@ export async function ThanksWall() {
   if (names.length === 0) return null;
 
   return (
-    <section className="hn-thanks" aria-labelledby="hn-thanks-title">
-      <h2 id="hn-thanks-title" className="hn-h2">
+    <section className="mg-thanks" aria-labelledby="mg-thanks-title">
+      <h2 id="mg-thanks-title" className="mg-h2">
         Diese Leute bringen mich auf die Tour. Merci.
       </h2>
-      <ul className="hn-thanks__names">
+      <ul className="mg-thanks__names">
         {names.map((n, i) => (
           <li key={`${n}-${i}`}>{n}</li>
         ))}
-        <li className="hn-thanks__you">
+        <li className="mg-thanks__you">
           <Link href="/sponsoring#modelle" data-track="wall_join_click">
             Du als Nummer {count + 1}
           </Link>

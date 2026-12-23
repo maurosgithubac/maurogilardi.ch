@@ -41,7 +41,7 @@ export async function FundingStrip({ href = "/2027#modelle" }: { href?: string }
           <span style={{ width: `${pct}%` }} />
         </div>
         <Link href={href} className="mg-funding__cta" data-track="funding_strip_click">
-          Mithelfen <span className="mg-btn__arrow" aria-hidden="true">→</span>
+          Mithelfen
         </Link>
       </div>
     </section>
@@ -81,10 +81,7 @@ export async function FundingHeroCard({ href = "/2027#modelle" }: { href?: strin
           CHF {chf(committed)} <span className="mg-funding-card__muted">von {chf(goalChf)}</span>
         </span>
         <span className="mg-funding-card__cta">
-          {open > 0 ? `Noch ${chf(open)} — mithelfen` : "Merci — Ziel erreicht"}{" "}
-          <span className="mg-btn__arrow" aria-hidden="true">
-            →
-          </span>
+          {open > 0 ? `Noch ${chf(open)} — mithelfen` : "Merci — Ziel erreicht"}
         </span>
       </span>
     </Link>

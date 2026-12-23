@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Club100JoinButton } from "@/components/club100-join-button";
-import { TWINT_PAYLINK_URL } from "@/lib/twint";
 import { at, contourPaths, curvePath, GREEN_TALL, GREEN_WIDE, sampleCurve, type GreenShape } from "./green";
 
-export type PuttTier = { id: string; name: string; price: number; benefits: string[] };
+export type PuttTier = { id: string; name: string; price: number };
 
 type Props = {
   year: number;
@@ -49,8 +48,8 @@ function Green({ shape, pct, target, dots }: { shape: GreenShape; pct: number; t
       <defs>
         <radialGradient id={`hn-ball-${shape.id}`} cx="36%" cy="30%" r="75%">
           <stop offset="0" stopColor="#fff" />
-          <stop offset=".55" stopColor="#eef0ee" />
-          <stop offset="1" stopColor="#9aa39c" />
+          <stop offset=".55" stopColor="#ededed" />
+          <stop offset="1" stopColor="#8f8f8f" />
         </radialGradient>
       </defs>
       <g className="hn-green__contours">
@@ -65,14 +64,14 @@ function Green({ shape, pct, target, dots }: { shape: GreenShape; pct: number; t
         ))}
       </g>
       <g transform={`translate(${hole.x} ${hole.y}) scale(${tall ? 0.72 : 1})`}>
-        <ellipse rx="25" ry="13" fill="#03140c" />
-        <path d="M-25 0a25 13 0 0 0 50 0" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="1.5" />
-        <path d="M2 2 78 34" stroke="#03140c" strokeOpacity=".45" strokeWidth="5" strokeLinecap="round" />
+        <ellipse rx="25" ry="13" fill="#000" />
+        <path d="M-25 0a25 13 0 0 0 50 0" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="1.5" />
+        <path d="M2 2 78 34" stroke="#000" strokeOpacity=".45" strokeWidth="5" strokeLinecap="round" />
         <path d="M0 2V-168" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
         <path d="M2-168C28-182 52-154 92-166L84-112C52-100 28-128 2-114Z" fill="#d71920" />
       </g>
       <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)})`}>
-        <ellipse cx={R * 0.5} cy={R * 0.62} rx={R * 1.15} ry={R * 0.72} fill="#03140c" opacity=".5" />
+        <ellipse cx={R * 0.5} cy={R * 0.62} rx={R * 1.15} ry={R * 0.72} fill="#000" opacity=".5" />
         <circle r={R} fill={`url(#hn-ball-${shape.id})`} />
       </g>
     </svg>
@@ -133,10 +132,6 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
         <h2 id="support-title" className="hn-h2">
           {title}
         </h2>
-        <p>
-          Reisen, Startgelder, Training und Coaching: Eine Saison kostet mich rund {chf(goal)} Franken.
-          {committed != null && open > 0 ? ` Gönnerinnen und Gönner tragen für ${year} schon ${chf(committed)} davon.` : ""}
-        </p>
       </header>
 
       <div ref={ref} className="hn-putt__green">
@@ -146,12 +141,12 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
 
       <div className="hn-putt__panel">
         <fieldset className="hn-putt__tiers">
-          <legend>Wähle Dein Modell</legend>
+          <legend>Wähle dein Modell</legend>
           {tiers.map((t) => (
             <label key={t.id} className="hn-tier">
               <input type="radio" name="hn-tier" value={t.id} checked={t.id === pick} onChange={() => setPick(t.id)} />
               <span className="hn-tier__name">{t.name}</span>
-              <span className="hn-tier__price">{chf(t.price)} Franken im Jahr</span>
+              <span className="hn-tier__price">{chf(t.price)} im Jahr</span>
             </label>
           ))}
         </fieldset>
@@ -162,11 +157,6 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
               Noch {missing} {MEMBERS[tier.id] ?? tier.name}, dann fällt der Putt.
             </p>
           ) : null}
-          <ul className="hn-putt__benefits">
-            {tier.benefits.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
           <div className="hn-putt__actions">
             {tier.id === "hundert" ? (
               <Club100JoinButton className="mg-btn mg-btn--accent mg-btn--lg" track="club100_open">
@@ -177,11 +167,7 @@ export function PuttClient({ year, goal, committed, tiers }: Props) {
                 {tier.name} werden
               </Link>
             )}
-            <a href={TWINT_PAYLINK_URL} target="_blank" rel="noopener noreferrer" className="mg-btn mg-btn--glass mg-btn--lg" data-track="twint_click" data-track-label="home">
-              Freier Betrag mit TWINT
-            </a>
           </div>
-          {tier.benefits.some((b) => b.endsWith("*")) ? <p className="hn-putt__note">* Details und Termine stimme ich persönlich mit Dir ab.</p> : null}
         </div>
       </div>
     </>

@@ -91,7 +91,7 @@
 
 .mg-header[data-solid="true"] .mg-header__bar {
   width: min(68rem, 100%);
-  background: rgb(250 249 246 / 94%);
+  background: rgb(255 255 255 / 94%);
   border-color: rgb(11 11 11 / 8%);
   box-shadow: var(--mg-shadow-float);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
@@ -238,7 +238,7 @@
 .mg-header__sublink {
   display: block;
   padding: 0.6rem 0.85rem;
-  border-radius: 10px;
+  border-radius: 0;
   color: #0b0b0b;
   font-size: 0.9rem;
   text-decoration: none;
@@ -247,7 +247,7 @@
 
 .mg-header__sublink:hover,
 .mg-header__sublink[aria-current="page"] {
-  background: #f1efea;
+  background: #f2f2f2;
   color: #d71920;
 }
 
@@ -280,9 +280,8 @@
   background: transparent;
   color: inherit;
   font-size: var(--mg-step--2);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
   text-decoration: none;
 }
 
@@ -384,7 +383,7 @@
   padding: calc(var(--mg-header-h) + 2.5rem) var(--mg-gutter) calc(2rem + env(safe-area-inset-bottom));
   overflow-y: auto;
   background: #0b0b0b;
-  color: #faf9f6;
+  color: #ffffff;
 }
 
 .mg-mobile-nav__list {
@@ -424,7 +423,7 @@
 }
 
 .mg-mobile-nav__sub a {
-  color: rgb(250 249 246 / 70%);
+  color: rgb(255 255 255 / 70%);
   font-size: 0.95rem;
   text-decoration: none;
 }
@@ -506,7 +505,7 @@ main:has(> :last-child[data-theme="dark"]) + .mg-footer {
 
 .mg-footer__cta-title {
   font-size: var(--mg-step-5);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 0.92;
   max-width: 14ch;
@@ -542,7 +541,6 @@ main:has(> :last-child[data-theme="dark"]) + .mg-footer {
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 .mg-footer__col ul {
@@ -794,7 +792,7 @@ main:has(> :last-child[data-theme="dark"]) + .mg-footer {
   border: 1px solid rgb(255 255 255 / 10%);
   border-radius: var(--mg-r-lg);
   background: rgb(11 11 11 / 92%);
-  color: #faf9f6;
+  color: #ffffff;
   font-size: 0.82rem;
   line-height: 1.45;
   box-shadow: var(--mg-shadow-float);

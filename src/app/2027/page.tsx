@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SupporterWall } from "@/components/goenner/supporter-wall";
+import { ThanksWall } from "@/components/goenner/thanks-wall";
 import { TierGrid } from "@/components/goenner/tier-grid";
 import { GoennerturnierGallery } from "@/components/goenner/goennerturnier-gallery";
 import { PageHero } from "@/components/page-hero";
@@ -30,7 +30,7 @@ export const revalidate = 3600;
 
 const COSTS = [
   { title: "Turniere & Startgelder", text: "Eine volle Saison auf der HotelPlanner Tour, quer durch Europa." },
-  { title: "Reisen & Unterkunft", text: "Flüge, Auto, Hotels — oft mehrere Wochen am Stück unterwegs." },
+  { title: "Reisen & Unterkunft", text: "Flüge, Auto, Hotels, oft mehrere Wochen am Stück unterwegs." },
   { title: "Training & Coaching", text: "Technik, Athletik und Mental Coaching, damit ich bereit bin." },
 ];
 
@@ -45,15 +45,14 @@ export default async function Saison2027Page() {
       <SiteHeader variant="overlay" />
       <main id="inhalt">
         <PageHero
-          eyebrow={`Saison ${year}`}
-          title={`Mach meine Saison ${year} möglich.`}
-          lead="Der Aufstieg in die HotelPlanner Tour ist geschafft — eine Stufe unter der DP World Tour. Jetzt brauche ich ein Team, das die nächste Saison mitträgt."
+          title={`Saison ${year}.`}
+          lead="Der Aufstieg in die HotelPlanner Tour ist geschafft. Jetzt brauche ich ein Team, das die nächste Saison mitträgt."
           image={seoImages.heroPrimary}
           imageAlt={seoImageAlts.heroPrimary}
           actions={
             <>
               <a href="#modelle" className="mg-btn mg-btn--primary mg-btn--lg" data-track="campaign_cta" data-track-label="hero">
-                Gönner werden <span className="mg-btn__arrow" aria-hidden="true">↓</span>
+                Gönner werden
               </a>
               <Link href="/blog/aufstieg-hotelplanner-tour" className="mg-btn mg-btn--glass mg-btn--lg">
                 Zum Aufstieg
@@ -69,12 +68,9 @@ export default async function Saison2027Page() {
                 <VerticalVideo video={aufstiegVideo} trackLabel="campaign_2027" />
               </Reveal>
               <div>
-                <Reveal>
-                  <p className="mg-eyebrow">In 90 Sekunden</p>
-                </Reveal>
                 <Reveal delay={0.05}>
                   <h2 id="campaign-video-title" className="mg-h2">
-                    Wo ich stehe — und was jetzt kommt.
+                    Wo ich stehe und was jetzt kommt.
                   </h2>
                 </Reveal>
                 <Reveal delay={0.1}>
@@ -86,7 +82,7 @@ export default async function Saison2027Page() {
                 </Reveal>
                 <Reveal delay={0.15} className="mg-campaign-video__cta">
                   <a href="#modelle" className="mg-btn mg-btn--primary mg-btn--lg" data-track="campaign_cta" data-track-label="video">
-                    Gönner werden <span className="mg-btn__arrow" aria-hidden="true">↓</span>
+                    Gönner werden
                   </a>
                 </Reveal>
               </div>
@@ -99,25 +95,21 @@ export default async function Saison2027Page() {
         <section className="mg-section mg-section--tight" aria-labelledby="budget-title">
           <div className="mg-container mg-campaign-budget">
             <div>
-              <Reveal>
-                <p className="mg-eyebrow">Das Ziel</p>
-              </Reveal>
               <Reveal delay={0.05}>
                 <h2 id="budget-title" className="mg-h2">
-                  <CountUp to={goalChf} duration={1.6} /> CHF
+                  <CountUp to={goalChf} /> CHF
                 </h2>
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mg-lead">
-                  So viel kostet mich eine Saison. Getragen wird sie von Gönnern, Sponsoren und Partnern — Preisgeld ist
+                  So viel kostet mich eine Saison. Getragen wird sie von Gönnern, Sponsoren und Partnern. Preisgeld ist
                   Bonus.
                 </p>
               </Reveal>
             </div>
             <Stagger as="ul" className="mg-promises">
-              {COSTS.map((c, i) => (
+              {COSTS.map((c) => (
                 <StaggerItem as="li" key={c.title} className="mg-promise">
-                  <span className="mg-value__index mg-mono">0{i + 1}</span>
                   <h3 className="mg-value__title">{c.title}</h3>
                   <p className="mg-body">{c.text}</p>
                 </StaggerItem>
@@ -130,9 +122,6 @@ export default async function Saison2027Page() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split">
               <div>
-                <Reveal>
-                  <p className="mg-eyebrow">Dabei sein</p>
-                </Reveal>
                 <SplitText as="h2" id="campaign-models-title" className="mg-h2" text="Werde Teil meines Teams." />
               </div>
               <Reveal delay={0.1}>
@@ -146,7 +135,7 @@ export default async function Saison2027Page() {
             <Reveal className="mg-support__twint">
               <div>
                 <p className="mg-support__twint-title">Lieber einmalig?</p>
-                <p className="mg-body">Mit TWINT einen freien Betrag schicken — jeder Franken fliesst in die Saison {year}.</p>
+                <p className="mg-body">Mit TWINT einen freien Betrag schicken. Jeder Franken fliesst in die Saison {year}.</p>
               </div>
               <a
                 href={TWINT_PAYLINK_URL}
@@ -156,19 +145,17 @@ export default async function Saison2027Page() {
                 data-track="twint_click"
                 data-track-label="campaign"
               >
-                Mit TWINT unterstützen <span aria-hidden="true">↗</span>
+                Mit TWINT unterstützen
               </a>
             </Reveal>
           </div>
-          <SupporterWall />
         </section>
+
+        <ThanksWall />
 
         <section className="mg-section" aria-labelledby="campaign-turnier-title">
           <div className="mg-container">
             <header className="mg-section-head">
-              <Reveal>
-                <p className="mg-eyebrow">Was dich erwartet</p>
-              </Reveal>
               <Reveal delay={0.05}>
                 <h2 id="campaign-turnier-title" className="mg-h2">
                   Einmal im Jahr: das Gönnerturnier.

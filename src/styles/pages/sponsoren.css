@@ -42,7 +42,7 @@
   order: 1;
   margin: 0;
   font-size: var(--mg-step-3);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
@@ -73,7 +73,7 @@
 .mg-sponsor-tier__index {
   grid-row: span 3;
   font-size: var(--mg-step--1);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--mg-muted);
   font-variant-numeric: lining-nums tabular-nums;
   padding-top: 0.45rem;
@@ -81,7 +81,7 @@
 
 .mg-legacy-content .mg-sponsor-tier__title {
   font-size: var(--mg-step-2);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.1;
 }
@@ -196,7 +196,7 @@
 .mg-sponsor-tile__name {
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-0);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.25;
 }

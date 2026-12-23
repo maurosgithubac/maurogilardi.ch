@@ -45,7 +45,7 @@
 .mg-bag__stat-value {
   grid-area: value;
   font-size: var(--mg-step-3);
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--mg-ink);
 }
@@ -149,7 +149,6 @@
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
   color: var(--mg-muted);
 }
 
@@ -168,7 +167,7 @@
   display: grid;
   gap: 0.2rem;
   font-size: var(--mg-step-1);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.15;
 }

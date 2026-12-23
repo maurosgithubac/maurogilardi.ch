@@ -125,7 +125,7 @@ export default async function BlogPostPage({ params }: Props) {
         <article className="mg-article">
           <header className="mg-page-hero mg-article-hero mg-grain" data-theme="dark">
             {img ? (
-              <ParallaxMedia className="mg-hero__media" shift={10} zoom={1.08}>
+              <ParallaxMedia className="mg-hero__media">
                 <Image
                   src={img}
                   alt={`${post.title} – Beitragsbild`}
@@ -143,7 +143,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <span aria-hidden="true">/</span>
                 <time dateTime={post.created_at}>{dateLabel}</time>
               </nav>
-              <SplitText as="h1" text={post.title} className="mg-article__title" onMount stagger={0.04} />
+              <SplitText as="h1" text={post.title} className="mg-article__title" />
               {post.description ? (
                 <Reveal y={16} delay={0.25}>
                   <p className="mg-article__dek">{post.description}</p>
@@ -170,18 +170,17 @@ export default async function BlogPostPage({ params }: Props) {
                 <span>SwissPGA Golf Professional</span>
               </span>
               <Link href="/ueber-mich" className="mg-author__link">
-                Über mich <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Über mich
               </Link>
             </div>
           </div>
 
           <aside className="mg-article__end mg-container" aria-label="Unterstützen">
             <div className="mg-article__end-card mg-grain" data-theme="dark">
-              <p className="mg-eyebrow">Gefällt dir, was du liest?</p>
               <p className="mg-h3">Werde Teil meines Teams und begleite mich auf die HotelPlanner Tour.</p>
               <div className="mg-hero__actions">
                 <Link href="/2027" className="mg-btn mg-btn--primary" data-track="blog_end_cta">
-                  Gönner werden <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                  Gönner werden
                 </Link>
                 <Link href="/#newsletter" className="mg-btn mg-btn--glass">
                   Newsletter
@@ -196,13 +195,12 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="mg-container">
               <header className="mg-latest__head">
                 <div>
-                  <p className="mg-eyebrow">Weiterlesen</p>
                   <h2 id="related-title" className="mg-h2">
                     Weitere Beiträge.
                   </h2>
                 </div>
                 <Link href="/blog" className="mg-btn mg-btn--ghost">
-                  Alle Beiträge <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                  Alle Beiträge
                 </Link>
               </header>
               <Stagger as="ul" className="mg-post-grid" stagger={0.08}>

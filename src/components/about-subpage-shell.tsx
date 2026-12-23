@@ -25,7 +25,6 @@ export function AboutSubpageShell({ label, title, lead, heroSrc, heroAlt, childr
       <SiteHeader variant="overlay" />
       <main id="inhalt">
         <PageHero
-          eyebrow={label}
           title={title}
           lead={lead}
           image={heroSrc}

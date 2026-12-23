@@ -5,7 +5,6 @@ import { Reveal } from "@/components/motion/reveal";
 import { SplitText } from "@/components/motion/split-text";
 
 type Props = {
-  eyebrow: string;
   title: string;
   lead?: ReactNode;
   image: string;
@@ -16,10 +15,10 @@ type Props = {
 };
 
 /** Einheitlicher Seiten-Hero: Vollbild-Foto mit Parallax, Wort-Reveal im Titel, dunkler Verlauf. */
-export function PageHero({ eyebrow, title, lead, image, imageAlt, actions, focus }: Props) {
+export function PageHero({ title, lead, image, imageAlt, actions, focus }: Props) {
   return (
     <section className="mg-page-hero mg-grain" data-theme="dark">
-      <ParallaxMedia className="mg-hero__media" shift={10} zoom={1.08}>
+      <ParallaxMedia className="mg-hero__media">
         <Image
           src={image}
           alt={imageAlt}
@@ -32,8 +31,7 @@ export function PageHero({ eyebrow, title, lead, image, imageAlt, actions, focus
       </ParallaxMedia>
       <div className="mg-hero__scrim" aria-hidden="true" />
       <ScrollFadeOut className="mg-page-hero__content mg-container">
-        <p className="mg-eyebrow mg-hero__eyebrow">{eyebrow}</p>
-        <SplitText as="h1" text={title} className="mg-page-hero__title" onMount delay={0.1} stagger={0.05} />
+        <SplitText as="h1" text={title} className="mg-page-hero__title" />
         {lead ? (
           <Reveal y={16} delay={0.35}>
             <p className="mg-lead mg-hero__lead">{lead}</p>

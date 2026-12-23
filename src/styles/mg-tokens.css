@@ -8,24 +8,24 @@
   /* Farbe — hell */
   /* Palette aus dem Brand-System (Sponsoring-Dossier) */
   --mg-ink: #0b0b0b;
-  --mg-ink-2: #34322e;
-  --mg-muted: #66625b; /* dunkler als Dossier-Grau #8c8880 → AA-Kontrast für Fliesstext */
-  --mg-grey: #8c8880; /* nur für Deko/Linien-Labels */
-  --mg-paper: #faf9f6;
-  --mg-paper-2: #f1efea;
+  --mg-ink-2: #2e2e2e;
+  --mg-muted: #5f5f5f; /* dunkler als Dossier-Grau #8a8a8a → AA-Kontrast für Fliesstext */
+  --mg-grey: #8a8a8a; /* nur für Deko/Linien-Labels */
+  --mg-paper: #ffffff;
+  --mg-paper-2: #f4f4f4;
   --mg-surface: #ffffff;
-  --mg-hair: #e4e1da;
-  --mg-line: #e4e1da;
-  --mg-line-strong: #d3cfc6;
+  --mg-hair: #e2e2e2;
+  --mg-line: #e2e2e2;
+  --mg-line-strong: #bdbdbd;
   --mg-red: #d71920;
   --mg-red-hover: #b8141a;
   --mg-red-soft: rgb(215 25 32 / 8%);
   --mg-on-red: #ffffff;
   --mg-focus: rgb(215 25 32 / 45%);
-  --mg-red-on-dark: #ff4d52; /* kleines Rot auf Schwarz/Fotos mit AA-Kontrast */
+  --mg-red-on-dark: #ee2e35; /* kleines Rot auf Schwarz/Fotos mit AA-Kontrast */
   --mg-success: #135c33;
   --mg-success-bg: #e9f6ee;
-  --mg-tracking-eyebrow: 0.22em;
+  --mg-tracking-eyebrow: 0;
 
   /* Typo */
   /* Eine Markenschrift für alles: Playfair Display (Titel, Fliesstext, Zahlen, UI) */
@@ -33,37 +33,37 @@
   --mg-font-body: var(--font-playfair), "Playfair Display", Georgia, serif;
   --mg-font-mono: var(--mg-font-display); /* Zahlen: Playfair mit Tabellenziffern statt Mono */
 
-  --mg-step--2: 0.75rem;
-  --mg-step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --mg-step--2: 0.9rem;
+  --mg-step--1: clamp(0.95rem, 0.93rem + 0.1vw, 1rem);
   --mg-step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --mg-step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
   --mg-step-2: clamp(1.5rem, 1.25rem + 1.1vw, 2.2rem);
   --mg-step-3: clamp(2rem, 1.5rem + 2.3vw, 3.4rem);
-  --mg-step-4: clamp(2.6rem, 1.8rem + 4vw, 5.5rem);
+  --mg-step-4: clamp(2.5rem, 1.4rem + 4.4vw, 5.75rem);
   --mg-step-5: clamp(3.4rem, 1.6rem + 8.4vw, 10rem);
 
   /* Serifen-Laufweite: nur leicht enger, sonst kleben die Serifen */
-  --mg-tracking-display: -0.02em;
+  --mg-tracking-display: -0.03em;
   --mg-tracking-tight: -0.01em;
-  --mg-tracking-caps: 0.14em;
+  --mg-tracking-caps: 0;
 
   /* Layout */
-  --mg-max: 80rem;
+  --mg-max: 100rem; /* eine Breite für Kopfleiste, Inhalt und Fusszeile */
   --mg-max-text: 42rem;
-  --mg-gutter: clamp(1rem, 4vw, 2.5rem);
-  --mg-section: clamp(5rem, 10vw, 9.5rem);
+  --mg-gutter: clamp(1.25rem, 4.6vw, 5rem);
+  --mg-section: clamp(5rem, 11vw, 10.5rem);
   --mg-gap: clamp(0.75rem, 1.6vw, 1.25rem);
   --mg-header-h: 4.25rem;
 
   /* Radien */
-  --mg-r-sm: 8px;
-  --mg-r-md: 16px;
-  --mg-r-lg: 24px;
-  --mg-r-xl: 32px;
+  --mg-r-sm: 0;
+  --mg-r-md: 0;
+  --mg-r-lg: 0;
+  --mg-r-xl: 0;
   --mg-r-full: 999px;
 
   /* Schatten (nur zwei) */
-  --mg-shadow-card: 0 1px 2px rgb(11 11 11 / 4%), 0 8px 24px rgb(11 11 11 / 6%);
+  --mg-shadow-card: none;
   --mg-shadow-float: 0 2px 6px rgb(11 11 11 / 6%), 0 24px 60px rgb(11 11 11 / 14%);
 
   /* Motion */
@@ -79,9 +79,9 @@
 
 /* Dunkle Sektionen: Tokens tauschen, Rot bleibt */
 [data-theme="dark"] {
-  --mg-ink: #faf9f6;
-  --mg-ink-2: #d6d2ca;
-  --mg-muted: #a39f97;
+  --mg-ink: #ffffff;
+  --mg-ink-2: #dcdcdc;
+  --mg-muted: #a6a6a6;
   --mg-paper: #0b0b0b;
   --mg-paper-2: #151515;
   --mg-surface: #161616;
@@ -89,7 +89,6 @@
   --mg-line: rgb(255 255 255 / 10%);
   --mg-line-strong: rgb(255 255 255 / 18%);
   --mg-red-soft: rgb(215 25 32 / 16%);
-  --mg-shadow-card: 0 1px 0 rgb(255 255 255 / 6%) inset, 0 20px 50px rgb(0 0 0 / 35%);
   background: var(--mg-paper);
   color: var(--mg-ink);
 }
@@ -118,9 +117,9 @@ body {
 
 .mg-page :where(h1, h2, h3, h4) {
   font-family: var(--mg-font-display);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
-  line-height: 1.1;
+  line-height: 1.08;
   margin: 0;
   text-wrap: balance;
 }
@@ -133,7 +132,7 @@ body {
 :where(.mg-page) :focus-visible {
   outline: 2px solid var(--mg-red);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 ::selection {
@@ -218,7 +217,6 @@ body {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: var(--mg-tracking-eyebrow);
-  text-transform: uppercase;
   color: var(--mg-red);
 }
 
@@ -233,21 +231,20 @@ body {
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
   color: var(--mg-muted);
 }
 
 .mg-display {
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-5);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 0.98;
 }
 
 .mg-h2 {
   font-size: var(--mg-step-4);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 1.04;
 }
@@ -351,7 +348,7 @@ body {
 }
 
 .mg-btn--dark:hover {
-  --btn-bg: #22211f;
+  --btn-bg: #222222;
 }
 
 .mg-btn--light {
@@ -360,7 +357,7 @@ body {
 }
 
 .mg-btn--light:hover {
-  --btn-bg: #f1efea;
+  --btn-bg: #f2f2f2;
 }
 
 .mg-btn--ghost {
@@ -462,16 +459,6 @@ body {
   isolation: isolate;
 }
 
-.mg-grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 /* Roter Schein passt nicht zum Dossier (dunkle Seiten = Foto + Verlauf) — ausgeblendet */
 .mg-glow {

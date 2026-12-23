@@ -26,7 +26,7 @@
   max-width: 18ch;
   color: #fff;
   font-size: var(--mg-step-4);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 0.96;
 }
@@ -193,7 +193,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 .mg-project__name {
@@ -246,7 +245,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--mg-muted);
 }
 
@@ -335,7 +333,7 @@
 .mg-timeline__year-num {
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-3);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -480,14 +478,14 @@
   color: var(--mg-ink);
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-2);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-display);
   line-height: 1.1;
 }
 
 .mg-article__body .blog-post-body-strong {
   color: var(--mg-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .mg-article__body .blog-post-inline-figure {
@@ -695,7 +693,7 @@
 }
 
 .mg-option__title {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .mg-option__price {
@@ -1114,7 +1112,7 @@
 }
 
 .mg-tier__per-day {
-  color: rgb(250 249 246 / 70%);
+  color: rgb(255 255 255 / 70%);
   font-size: var(--mg-step--2);
   font-style: italic;
 }
@@ -1163,7 +1161,7 @@
   padding: 0.6rem 0.5rem 0.6rem 1.1rem;
   border-radius: var(--mg-r-full);
   background: rgb(11 11 11 / 94%);
-  color: #faf9f6;
+  color: #ffffff;
   box-shadow: var(--mg-shadow-float);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -1177,7 +1175,7 @@
 }
 
 .mg-support-bar__text span {
-  color: rgb(250 249 246 / 70%);
+  color: rgb(255 255 255 / 70%);
   font-size: var(--mg-step--2);
 }
 
@@ -1273,7 +1271,7 @@ html:has(.mg-cookie) .mg-support-bar {
 
 .mg-article-hero .mg-article__title {
   max-width: 24ch;
-  font-weight: 700;
+  font-weight: 500;
   color: #fff;
   font-size: var(--mg-step-3);
   line-height: 1.08;
@@ -1399,7 +1397,7 @@ html:has(.mg-cookie) .mg-support-bar {
 }
 
 .mg-article__end-card .mg-h3 {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Blog: ruhige Typo-Hierarchie (Titel step-3 · Zwischentitel step-1 · Text) */
@@ -1456,7 +1454,6 @@ html:has(.mg-cookie) .mg-support-bar {
 
 .mg-about-facts dt {
   color: var(--mg-ink-2);
-  text-transform: uppercase;
   letter-spacing: var(--mg-tracking-eyebrow);
   font-size: 0.72em;
   align-self: center;

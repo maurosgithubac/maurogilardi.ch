@@ -71,9 +71,6 @@ export function SiteFooter({ showContactForm = true }: SiteFooterProps) {
     <footer className="mg-footer mg-grain" data-theme="dark">
             {showContactForm ? (
         <section className="mg-footer__cta mg-container" aria-labelledby="mg-footer-cta-title">
-          <Reveal>
-            <p className="mg-eyebrow">Teil meines Teams</p>
-          </Reveal>
           <SplitText
             as="h2"
             id="mg-footer-cta-title"
@@ -86,7 +83,7 @@ export function SiteFooter({ showContactForm = true }: SiteFooterProps) {
             </p>
             <div className="mg-footer__cta-actions">
               <Link href="/sponsoring" className="mg-btn mg-btn--primary mg-btn--lg">
-                Gönner werden <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Gönner werden
               </Link>
               <Link href="/partner" className="mg-btn mg-btn--glass mg-btn--lg">
                 Partner werden
@@ -109,7 +106,6 @@ export function SiteFooter({ showContactForm = true }: SiteFooterProps) {
                     {link.external ? (
                       <a href={link.href} target="_blank" rel="noopener noreferrer">
                         {link.label}
-                        <span aria-hidden="true"> ↗</span>
                       </a>
                     ) : (
                       <Link href={link.href}>{link.label}</Link>

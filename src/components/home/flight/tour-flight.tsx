@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { apply, createBallRenderer, latLonToVec, lookAt, snapToDimple, type BallRenderer, type Vec3 } from "./ball-renderer";
+import { createBallRenderer, latLonToVec, lookAt, snapToDimple, type BallRenderer } from "@/components/ball/ball-renderer";
+import { clamp, drawRoute, easeInOut, mix, smooth } from "@/components/ball/route";
 
 export type FlightStop = {
   id: string;
@@ -20,7 +21,6 @@ type Props = {
   photo: ReactNode;
   intro: ReactNode;
   tourTitle: string;
-  tourText: string;
 };
 
 /** Längen in Bildschirmhöhen */
@@ -33,30 +33,12 @@ const LOGO_LAT = 14;
 const LOGO_LON = -152;
 const LOGO_M = lookAt(LOGO_LAT, LOGO_LON);
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (a: number, b: number, v: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-function slerp(a: Vec3, b: Vec3, t: number): Vec3 {
-  const d = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
-  const w = Math.acos(d);
-  if (w < 1e-4) return a;
-  const s = Math.sin(w);
-  const p = Math.sin((1 - t) * w) / s;
-  const q = Math.sin(t * w) / s;
-  return [a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q];
-}
-
 /**
  * Titelbild und Tourkalender in einer Bewegung: Der Ball fliegt nach dem Abschlag auf die Kamera zu,
  * füllt das Bild und wird zur Weltkugel, die sich von Termin zu Termin dreht.
  * Ohne WebGL oder ohne JavaScript bleiben Titel und Terminliste normal lesbar.
  */
-export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: Props) {
+export function TourFlight({ home, stops, photo, intro, tourTitle }: Props) {
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const ballRef = useRef<HTMLCanvasElement>(null);
@@ -118,57 +100,6 @@ export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: P
 
     /** Scrollposition in Bildschirmhöhen seit Beginn der Bühne */
     const target = () => clamp(-root.getBoundingClientRect().top / (h || 1), 0, lengthVh - 1);
-
-    function drawLines(m: ReturnType<typeof lookAt>, x: number, y: number, r: number, pos: number, alpha: number) {
-      const c = lineRef.current!;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, c.width, c.height);
-      if (alpha <= 0.01) return;
-      ctx.setTransform(lineDpr, 0, 0, lineDpr, 0, 0);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      for (let i = 0; i < dirs.length - 1; i++) {
-        const t = clamp(pos - i);
-        if (t <= 0) break;
-        const a = dirs[i];
-        const b = dirs[i + 1];
-        const angle = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
-        const lift = 0.05 + angle * 0.2;
-        const steps = 48;
-        ctx.beginPath();
-        let pen = false;
-        for (let s = 0; s <= steps * t; s++) {
-          const k = s / steps;
-          const v = slerp(a, b, k);
-          const up = 1 + Math.sin(Math.PI * k) * lift;
-          const e = apply(m, [v[0] * up, v[1] * up, v[2] * up]);
-          const hidden = e[2] < 0 && Math.hypot(e[0], e[1]) < 1;
-          if (hidden) {
-            pen = false;
-            continue;
-          }
-          const px = x + e[0] * r;
-          const py = y - e[1] * r;
-          if (pen) ctx.lineTo(px, py);
-          else ctx.moveTo(px, py);
-          pen = true;
-        }
-        ctx.strokeStyle = `rgba(215,25,32,${alpha * (i + 1 >= pos - 0.01 ? 1 : 0.5)})`;
-        ctx.lineWidth = Math.max(2, r * 0.0075);
-        ctx.stroke();
-      }
-      // Ziel-Ring
-      const near = Math.round(pos);
-      const settle = 1 - clamp(Math.abs(pos - near) * 5);
-      const e = apply(m, dirs[near]);
-      if (e[2] > 0 && settle > 0) {
-        ctx.beginPath();
-        ctx.arc(x + e[0] * r, y - e[1] * r, r * mix(0.11, 0.055, settle), 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(215,25,32,${alpha * settle})`;
-        ctx.lineWidth = Math.max(1.5, r * 0.006);
-        ctx.stroke();
-      }
-    }
 
     function frame(now: number) {
       raf = 0;
@@ -233,7 +164,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: P
       const vLon = mix(LOGO_LON - 360 + (Math.sin(drift * 1.6) * 11 - ptr.x * 20) * idle - (1 - launch) * 540, lon, Math.pow(spin, 1.15));
       const roll = mix(-0.16, 0, spin) + Math.sin(f * Math.PI) * 0.5;
       const m = !reduce ? lookAt(vLat, vLon, roll) : f > 0.5 ? lookAt(lat, lon) : LOGO_M;
-      const map = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.5, 0.74, f);
+      const map = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.5, 0.64, f);
       if (reduce) {
         const isMap = f > 0.5;
         r = isMap ? mapR : r0;
@@ -247,7 +178,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: P
         logoM: LOGO_M,
         stops: dirs.map((v, i) => ({ v, on: i <= pos + 0.05 ? clamp(1 - Math.abs(pos - i) * 1.4) : 0 })),
       });
-      drawLines(m, x, y, r, pos, reduce ? map : smooth(0.94, 1, f));
+      drawRoute(ctx, lineDpr, dirs, m, x, y, r, pos, reduce ? map : smooth(0.94, 1, f));
 
       // Foto, Titel und Terminliste
       const out = reduce ? (f > 0.5 ? 1 : 0) : smooth(0.02, 0.34, f);
@@ -344,7 +275,6 @@ export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: P
         <div ref={tourRef} className="hn-tour">
           <div className="hn-tour__inner">
             <h2 className="hn-tour__title">{tourTitle}</h2>
-            <p className="hn-tour__text">{tourText}</p>
             <ol className="hn-tour__list" aria-label="Nächste Termine">
               {stops.map((s, i) => (
                 <li key={s.id} data-on={active === i + 1 ? "true" : undefined}>
@@ -357,7 +287,7 @@ export function TourFlight({ home, stops, photo, intro, tourTitle, tourText }: P
               ))}
             </ol>
             <Link href="/kalender" className="mg-btn mg-btn--glass">
-              Ganzer Kalender
+              Kalender
             </Link>
           </div>
         </div>

@@ -45,9 +45,8 @@ export default async function BlogPage() {
       <SiteHeader variant="overlay" />
       <main id="inhalt">
         <PageHero
-          eyebrow="Blog"
           title="Tour-Tagebuch."
-          lead="Alles, was ich unterwegs erlebe — Turniere, Training, Entscheidungen. Ehrlich und aus erster Hand."
+          lead="Turniere, Training, Entscheidungen. Ehrlich und aus erster Hand."
           image={seoImages.tournamentAction}
           imageAlt={seoImageAlts.tournamentAction}
           actions={
@@ -60,7 +59,7 @@ export default async function BlogPage() {
         <section className="mg-section" aria-label="Blogbeiträge">
           <div className="mg-container">
             {!feature ? (
-              <p className="mg-lead">Noch keine Beiträge — sobald etwas da ist, findest du es hier.</p>
+              <p className="mg-lead">Noch keine Beiträge. Sobald etwas da ist, findest du es hier.</p>
             ) : (
               <>
                 <Reveal className="mg-blog-feature">
@@ -95,7 +94,7 @@ export default async function BlogPage() {
             <Reveal className="mg-blog-cta">
               <p className="mg-h3">Keinen Beitrag verpassen?</p>
               <Link href="/#newsletter" className="mg-btn mg-btn--primary">
-                Zum Newsletter <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Zum Newsletter
               </Link>
             </Reveal>
           </div>

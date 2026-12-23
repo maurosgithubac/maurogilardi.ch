@@ -3,7 +3,7 @@
 .live-banner {
   background: var(--mg-ink);
   color: var(--mg-paper);
-  border-bottom: 1px solid rgb(250 249 246 / 10%);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
 }
 
 .live-banner__inner {
@@ -24,9 +24,8 @@
   background: var(--mg-red);
   color: var(--mg-on-red);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .live-banner__dot {
@@ -48,7 +47,7 @@
 }
 
 .live-banner__meta {
-  color: rgb(250 249 246 / 65%);
+  color: rgb(255 255 255 / 65%);
   font-size: 13px;
 }
 
@@ -62,7 +61,7 @@
 .live-banner__link:focus-visible {
   outline: 2px solid var(--mg-red-on-dark);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 @keyframes live-banner-pulse {

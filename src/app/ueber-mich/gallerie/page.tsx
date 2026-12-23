@@ -33,8 +33,8 @@ export default async function UeberMichGalleriePage() {
       />
       <AboutSubpageShell
         label="Über mich"
-        title="Galerie"
-        lead="Einblicke in Turniere, Training und Momente neben dem Platz — die Sammlung wächst mit der Saison."
+        title="Galerie."
+        lead="Turniere, Training und Momente neben dem Platz."
         heroSrc={seoImages.coastCourse}
         heroAlt={seoImageAlts.coastCourse}
         heroFocus="55% 40%"
@@ -43,12 +43,11 @@ export default async function UeberMichGalleriePage() {
           <div className="mg-container">
             <Reveal as="header" y={20} className="mg-section-head mg-section-head--split mg-gallery-page__head">
               <div className="mg-gallery-page__intro">
-                <p className="mg-eyebrow">Impressionen</p>
                 <h2 id="gallery-title" className="mg-h3 mg-gallery-page__title">
                   Bilder von Tour, Training und Events
                 </h2>
                 <p className="mg-body mg-gallery-page__lead">
-                  Antippen zum Vergrössern — mit den Pfeiltasten blätterst du durch die Sammlung.
+                  Antippen zum Vergrössern, mit den Pfeiltasten blättern.
                 </p>
               </div>
               {files.length > 0 ? (

@@ -41,8 +41,8 @@ export default function UeberMichMediaPage() {
       />
       <AboutSubpageShell
         label="Über mich"
-        title="In den Medien"
-        lead="Presse, Portale und Tour-Seiten — durchsuchbar nach Quelle. Ich ergänze die Liste, sobald neue Berichte erscheinen."
+        title="Medien."
+        lead="Was andere über mich schreiben, sortiert nach Jahr und Quelle."
         heroSrc={seoImages.readingGreen}
         heroAlt={seoImageAlts.readingGreen}
         heroFocus="50% 40%"
@@ -51,19 +51,13 @@ export default function UeberMichMediaPage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split mg-press__head">
               <Reveal className="mg-press__head-main">
-                <p className="mg-eyebrow">Presse &amp; Portale</p>
                 <h2 id="press-title" className="mg-h2">
                   Berichte, Profile, Turnierseiten
                 </h2>
               </Reveal>
               <Reveal className="mg-press__head-aside" delay={0.1}>
                 <p className="mg-body">
-                  Verifizierbare Links — von aktuellen Tour-News bis ins <strong>Amateurlager</strong> (z. B.
-                  Team-EM 2020, Q-School 2022, Spitzensport-RS). Quellen: <strong>Swiss Golf</strong>,{" "}
-                  <strong>Golf.ch</strong>, <strong>Golf.de</strong>, <strong>Südostschweiz</strong>,{" "}
-                  <strong>Pro Golf Tour</strong>, <strong>Swiss PGA</strong>,{" "}
-                  <strong>Friends of Swiss Golf Talents</strong>, <strong>EGA</strong>, <strong>OWGR</strong> und
-                  mehr. Challenge / HotelPlanner werden vor allem über Swiss Golf und Golf.ch dokumentiert.
+                  Vom Amateurlager 2020 bis zum Aufstieg in die HotelPlanner Tour. Jeder Eintrag führt direkt zur Quelle.
                 </p>
               </Reveal>
             </header>
@@ -76,7 +70,6 @@ export default function UeberMichMediaPage() {
           <div className="mg-container">
             <Reveal className="mg-press-contact__panel">
               <div className="mg-press-contact__copy">
-                <p className="mg-eyebrow">Pressekontakt</p>
                 <h2 id="press-contact-title" className="mg-h3 mg-press-contact__title">
                   Anfragen von Medien
                 </h2>
@@ -88,9 +81,6 @@ export default function UeberMichMediaPage() {
               <div className="mg-press-contact__actions">
                 <a href={`mailto:${email}`} className="mg-btn mg-btn--primary mg-press-contact__mail">
                   <span className="mg-press-contact__mail-text">{email}</span>
-                  <span className="mg-btn__arrow" aria-hidden="true">
-                    →
-                  </span>
                 </a>
               </div>
             </Reveal>

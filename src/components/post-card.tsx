@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { TiltCard } from "@/components/motion/tilt-card";
 
 const dateFmt = new Intl.DateTimeFormat("de-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -20,7 +19,7 @@ type Props = {
 export function PostCard({ slug, title, description, createdAt, imageUrl, headingLevel = "h3", feature = false, priority = false }: Props) {
   const Heading = headingLevel;
   return (
-    <TiltCard className={`mg-post${feature ? " mg-post--feature" : ""}`} max={3}>
+    <div className={`mg-post${feature ? " mg-post--feature" : ""}`}>
       <Link href={`/blog/${slug}`} className="mg-post__link">
         <div className="mg-post__media">
           {imageUrl ? (
@@ -43,10 +42,10 @@ export function PostCard({ slug, title, description, createdAt, imageUrl, headin
           <Heading className="mg-post__title">{title}</Heading>
           {description ? <p className="mg-post__desc">{description}</p> : null}
           <span className="mg-post__more">
-            Weiterlesen <span className="mg-btn__arrow" aria-hidden="true">→</span>
+            Weiterlesen
           </span>
         </div>
       </Link>
-    </TiltCard>
+    </div>
   );
 }

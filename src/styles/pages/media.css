@@ -46,7 +46,7 @@
 
 .mg-press-stats .mg-press-stats__value {
   font-size: var(--mg-step-3);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
@@ -78,7 +78,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
 }
 
 /* Mobil: eine horizontale Chip-Leiste (scrollt innerhalb, nicht die Seite) */
@@ -206,7 +205,7 @@
   gap: 1rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--mg-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .mg-press-year__num {
@@ -263,7 +262,6 @@
   font-size: var(--mg-step--2);
   font-weight: 600;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .mg-press-row__period {
@@ -283,7 +281,7 @@
 .mg-press-row__title {
   font-family: var(--mg-font-display);
   font-size: var(--mg-step-1);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.25;
   overflow-wrap: anywhere;

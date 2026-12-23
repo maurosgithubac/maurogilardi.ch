@@ -37,7 +37,7 @@ export function PartnerInquiryForm() {
         setStatus({ kind: "error", text: data.error || "Etwas ist schiefgelaufen." });
         return;
       }
-      setStatus({ kind: "ok", text: data.message || "Danke für die Anfrage! Du erhältst in Kürze eine Bestätigung per E-Mail — ich melde mich innert weniger Tage." });
+      setStatus({ kind: "ok", text: data.message || "Danke für die Anfrage! Du erhältst in Kürze eine Bestätigung per E-Mail. Ich melde mich innert weniger Tage." });
       form.reset();
     } catch {
       setStatus({ kind: "error", text: "Verbindung fehlgeschlagen. Bitte versuch es nochmals." });
@@ -86,11 +86,8 @@ export function PartnerInquiryForm() {
       <div className="mg-inquiry__submit">
         <button type="submit" className="mg-btn mg-btn--primary mg-btn--lg" disabled={isSubmitting}>
           {isSubmitting ? "Wird gesendet…" : "Gespräch vereinbaren"}
-          <span className="mg-btn__arrow" aria-hidden="true">
-            →
-          </span>
         </button>
-        <p className="mg-modal__hint">Pakete ab 2&apos;000 CHF pro Jahr — Umfang und Leistungen stimmen wir gemeinsam ab.</p>
+        <p className="mg-modal__hint">Pakete ab 2&apos;000 CHF pro Jahr. Umfang und Leistungen stimmen wir gemeinsam ab.</p>
       </div>
       <p
         className={`mg-inquiry__status${status.kind === "error" ? " is-error" : ""}`}

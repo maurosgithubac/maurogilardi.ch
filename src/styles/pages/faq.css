@@ -70,7 +70,6 @@
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: var(--mg-tracking-caps);
-  text-transform: uppercase;
   color: var(--mg-muted);
 }
 
@@ -181,7 +180,7 @@
 
 .mg-faq__group-index {
   font-size: var(--mg-step-1);
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--mg-grey);
 }
@@ -193,7 +192,7 @@
 
 .mg-faq__group-title {
   font-size: var(--mg-step-2);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.1;
 }
@@ -235,7 +234,7 @@
 
 .mg-faq__question {
   font-size: var(--mg-step-1);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--mg-tracking-tight);
   line-height: 1.25;
   color: var(--mg-ink);
@@ -321,7 +320,7 @@
 
 .mg-faq__answer strong {
   color: var(--mg-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* Sanfte Höhenanimation, wo der Browser ::details-content kann (sonst sofort auf/zu) */

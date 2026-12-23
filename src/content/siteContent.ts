@@ -7,7 +7,7 @@ export const siteContent = {
     role: "SwissPGA Golf Professional",
     headline: "Von der Heimat auf die Tour.",
     intro:
-      "Ich bin Mauro, SwissPGA Pro. Heimat, Bodenständigkeit und Familie sind mein Fundament — hier auf der Seite teile ich, was ich unterwegs erlebe.",
+      "Ich bin Mauro, SwissPGA Pro. Heimat, Bodenständigkeit und Familie sind mein Fundament. Hier teile ich, was ich unterwegs erlebe.",
   },
   contact: {
     email: "mauro.gilardi@hotmail.com",
@@ -21,11 +21,11 @@ export const siteContent = {
   values: [
     {
       title: "Strukturiert statt zufällig",
-      text: "Ich arbeite mit klaren Prioritäten — damit du siehst, dass Profisport mehr ist als nur Talent.",
+      text: "Ich arbeite mit klaren Prioritäten, damit du siehst, dass Profisport mehr ist als nur Talent.",
     },
     {
       title: "Langfristig statt kurzfristig",
-      text: "Ich entscheide für mich lieber nachhaltig — auf dem Platz, persönlich und in meinen Projekten.",
+      text: "Ich entscheide für mich lieber nachhaltig: auf dem Platz, persönlich und in meinen Projekten.",
     },
     {
       title: "Authentisch statt inszeniert",
@@ -41,7 +41,7 @@ export const siteContent = {
   ],
   projectsShowcase: {
     intro:
-      "Neben der Tour engagiere ich mich im Verband und baue digitale Projekte — Sport, IT und Struktur greifen bei mir ineinander.",
+      "Neben der Tour engagiere ich mich im Verband und baue digitale Projekte. Sport, IT und Struktur greifen bei mir ineinander.",
     responsibilities: [
       "Head of SwissPGA Players Commission mit Fokus auf Spielerwohl, Plattformaufbau und Austausch unter Playing Professionals",
     ],
@@ -86,7 +86,7 @@ export const siteContent = {
     kpis: [
       { label: "Websites", value: "4" },
       { label: "Apps", value: "2" },
-      { label: "Verbandsfunktion", value: "1" },
+      { label: "Verbandsamt", value: "1" },
     ],
   },
   news: [
@@ -107,7 +107,7 @@ export const siteContent = {
     { title: "Sponsoren", text: "Marken, die mich auf der Tour sichtbar mittragen." },
     { title: "Arbeitgeber", text: "Leute und Firmen, ohne die mein Sport nicht möglich wäre." },
     { title: "Ausrüster / Ambassador", text: "Equipment, dem ich unter Druck vertraue." },
-    { title: "Supporter", text: "Menschen im Hintergrund — für mich mit grosser Wirkung." },
+    { title: "Supporter", text: "Menschen im Hintergrund, für mich mit grosser Wirkung." },
     { title: "Partner", text: "Mein Netzwerk aus Vertrauen, Qualität und langfristigem Blick." },
   ],
 };

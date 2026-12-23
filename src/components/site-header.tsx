@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { MgLogo } from "@/components/brand/mg-logo";
-import { Magnetic } from "@/components/motion/magnetic";
 import { MG_EASE } from "@/components/motion/motion-provider";
 import { hotelplanner2027Events, HOTELPLANNER_TOUR_URL, liveHotelplannerEvent } from "@/content/hotelplanner2027";
 import { useFocusTrap, useOverlayLock } from "@/lib/ui/use-overlay";
@@ -84,7 +83,7 @@ export function SiteHeader({ variant }: Props) {
   useFocusTrap(headerRef, menuOpen, closeMenu);
 
   const solid = variant === "document" || scrolled || menuOpen;
-  const tone = solid ? "light" : "dark";
+  const tone = "dark";
 
   return (
     <>
@@ -168,11 +167,11 @@ export function SiteHeader({ variant }: Props) {
                 <span className="mg-live-pill__event">{liveEvent.name}</span>
               </a>
             ) : null}
-            <Magnetic className="mg-header__cta">
+            <span className="mg-header__cta">
               <Link href="/sponsoring#anfrage" className="mg-btn mg-btn--accent mg-btn--sm" data-track="header_cta">
                 Gönner werden
               </Link>
-            </Magnetic>
+            </span>
             <button
               type="button"
               className="mg-burger"
@@ -242,7 +241,7 @@ export function SiteHeader({ variant }: Props) {
                 animate={{ opacity: 1, transition: { delay: 0.45 } }}
               >
                 <Link href="/sponsoring#anfrage" className="mg-btn mg-btn--accent mg-btn--lg" onClick={closeMenu}>
-                  Gönner werden <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                  Gönner werden
                 </Link>
                 <Link href="/#newsletter" className="mg-btn mg-btn--glass mg-btn--lg" onClick={closeMenu}>
                   Newsletter

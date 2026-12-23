@@ -1,0 +1,383 @@
+/*
+ * Gestaltungsregeln für alle öffentlichen Seiten. Wird zuletzt geladen.
+ * Schwarz, Weiss, Rot. Eine Schrift, eine Inhaltsbreite, gerade Kanten. Rot nur für die eine Aktion und für Markierungen.
+ */
+
+/* Alle Fotos schwarz-weiss */
+.mg-page img {
+  filter: grayscale(1) contrast(1.05);
+}
+
+.mg-page :where(.mg-h2, .mg-h3, .mg-display) {
+  line-height: 1;
+}
+
+/* ——— Kopfleiste: volle Breite, Inhalt bündig zur Seite ——— */
+.mg-header {
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  transition: background 220ms ease;
+}
+
+.mg-header[data-solid="true"] {
+  background: #0b0b0b;
+}
+
+.mg-header .mg-header__bar,
+.mg-header[data-solid="true"] .mg-header__bar {
+  width: min(var(--mg-max), 100% - var(--mg-gutter) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mg-header__nav {
+  justify-content: flex-end;
+}
+
+.mg-header__list {
+  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+}
+
+.mg-header__link,
+.mg-header__link[data-active="true"] {
+  padding: 0.5rem 0;
+  border-radius: 0;
+  background: none;
+  font-size: 1rem;
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+  transition: text-decoration-color 160ms ease;
+}
+
+.mg-header__link:hover {
+  text-decoration-color: #fff;
+}
+
+.mg-header__link[data-active="true"] {
+  text-decoration-color: var(--mg-red);
+}
+
+.mg-header__sub ul {
+  border: 0;
+  background: #0b0b0b;
+  box-shadow: none;
+}
+
+.mg-header__sublink {
+  border-radius: 0;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.mg-header__sublink:hover,
+.mg-header__sublink[aria-current="page"] {
+  background: #fff;
+  color: #0b0b0b;
+}
+
+.mg-header__actions {
+  margin-left: clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+@media (max-width: 1079px) {
+  .mg-header__actions {
+    margin-left: auto;
+  }
+}
+
+.mg-header .mg-burger,
+.mg-header[data-open="true"] .mg-burger {
+  margin-right: -0.7rem;
+  background: none;
+}
+
+.mg-burger span {
+  width: 1.5rem;
+  height: 2px;
+}
+
+.mg-header-spacer {
+  height: var(--mg-header-h);
+}
+
+html {
+  scroll-padding-top: var(--mg-header-h);
+}
+
+/* ——— Titelbild der Unterseiten ——— */
+.mg-page-hero {
+  min-height: min(86svh, 56rem);
+  padding-block: calc(var(--mg-header-h) + 5rem) clamp(2.25rem, 5vw, 4.5rem);
+}
+
+.mg-page-hero .mg-hero__scrim {
+  background:
+    linear-gradient(180deg, rgb(11 11 11 / 78%) 0, rgb(11 11 11 / 0%) 9rem),
+    linear-gradient(0deg, rgb(11 11 11 / 92%) 0, rgb(11 11 11 / 46%) 50%, rgb(11 11 11 / 22%) 100%);
+}
+
+.mg-page-hero__content {
+  gap: 1.75rem;
+}
+
+.mg-page .mg-page-hero__title,
+.mg-page .mg-article__title {
+  max-width: 14ch;
+  font-size: clamp(3.1rem, 1.4rem + 7.6vw, 9.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.mg-page .mg-article__title {
+  max-width: 18ch;
+  font-size: clamp(2.6rem, 1.4rem + 5.2vw, 7rem);
+}
+
+.mg-page-hero .mg-hero__lead {
+  max-width: 34em;
+  font-size: clamp(1.1rem, 1rem + 0.6vw, 1.5rem);
+  line-height: 1.45;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mg-page-hero .mg-parallax-layer {
+      animation: mg-hero-zoom linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes mg-hero-zoom {
+  to {
+    transform: scale(1.14);
+  }
+}
+
+/* ——— Artikel: angenehme Zeilenlänge, bündig zum Titel ——— */
+.mg-page .mg-article__column {
+  width: min(var(--mg-max), 100% - var(--mg-gutter) * 2);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.mg-page .mg-article__column > * {
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: 0 auto;
+}
+
+/* ——— Unternavigation «Über mich» ——— */
+.mg-subnav {
+  top: var(--mg-header-h);
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0 max(var(--mg-gutter), (100% - var(--mg-max)) / 2);
+  background: #fff;
+  border-bottom: 1px solid var(--mg-line);
+  pointer-events: auto;
+}
+
+.mg-subnav__list {
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mg-subnav__link {
+  padding: 1.05rem 0;
+  font-size: 1rem;
+}
+
+.mg-subnav__link[data-active="true"] {
+  color: var(--mg-ink);
+}
+
+.mg-subnav__pill {
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 0;
+  background: var(--mg-red);
+}
+
+.mg-legacy-content {
+  padding-top: 0;
+}
+
+/* ——— Flächen ohne Kartenlook ——— */
+.mg-card,
+.mg-offer__card,
+.mg-tier,
+.mg-project {
+  box-shadow: none;
+}
+
+.mg-partner-teaser {
+  width: 100%;
+  margin-inline: 0;
+  border-radius: 0;
+}
+
+.mg-chip--on-red,
+.mg-chip--ink {
+  border-radius: 0;
+}
+
+/* ——— Werdegang ——— */
+.mg-years {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-years__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 1rem 4vw;
+  padding-block: clamp(2.25rem, 4.6vw, 4.5rem);
+  border-top: 1px solid var(--mg-ink);
+}
+
+.mg-years__year {
+  font-size: clamp(3.4rem, 1.6rem + 7.4vw, 9rem);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+
+.mg-page .mg-years__title {
+  font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.7rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.mg-years__body ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--mg-ink-2);
+}
+
+@media (max-width: 719px) {
+  .mg-years__item {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* ——— Drei Punkte (Gönner, Saison) ——— */
+.mg-page .mg-promise {
+  grid-template-columns: minmax(8rem, 0.7fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  padding-block: 1.5rem;
+}
+
+.mg-page .mg-promise > * {
+  grid-column: auto;
+}
+
+.mg-accent {
+  font-style: normal;
+  font-weight: inherit;
+}
+
+@media (max-width: 719px) {
+  .mg-page .mg-promise {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mg-about-facts :is(dt, dd) {
+  font-size: 1.02rem;
+}
+
+/* ——— Fusszeile ——— */
+.mg-footer {
+  border-radius: 0;
+}
+
+.mg-page .mg-footer__cta-title {
+  max-width: none;
+  letter-spacing: -0.04em;
+}
+
+.mg-footer__col-title {
+  color: var(--mg-muted);
+  font-weight: 500;
+}
+
+.mg-footer__legal {
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+/* ——— Cookie-Hinweis: rechts, verdeckt weder Text noch Knopf ——— */
+.mg-cookie {
+  border: 0;
+}
+
+@media (min-width: 900px) {
+  .mg-cookie {
+    left: auto;
+    right: 0.75rem;
+  }
+}
+
+/* ——— Merci-Wand ——— */
+.mg-thanks {
+  padding: var(--mg-section) max(var(--mg-gutter), (100% - var(--mg-max)) / 2);
+}
+
+.mg-thanks .mg-h2 {
+  max-width: 11em;
+}
+
+.mg-thanks__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1.3rem, 0.9rem + 1.5vw, 2.6rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}
+
+.mg-thanks__names li {
+  transition: color 200ms ease;
+}
+
+.mg-thanks__names:hover li:not(:hover, .mg-thanks__you) {
+  color: #9a9a9a;
+}
+
+.mg-thanks__you a {
+  color: var(--mg-red);
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+}
+
+/* ——— Sponsoren: Kopf der Stufen untereinander ——— */
+.mg-page .mg-sponsor-tier__head {
+  grid-template-columns: 1fr;
+}

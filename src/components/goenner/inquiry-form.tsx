@@ -77,7 +77,7 @@ export function GoennerInquiryForm() {
         kind: "ok",
         text:
           payment === "twint"
-            ? "Danke, du bist dabei! In Kürze erhältst du eine Bestätigung per E-Mail — den Betrag kannst du direkt per TWINT senden."
+            ? "Danke, du bist dabei! In Kürze erhältst du eine Bestätigung per E-Mail. Den Betrag kannst du direkt per TWINT senden."
             : "Danke, du bist dabei! In den nächsten Minuten erhältst du eine E-Mail mit der Rechnung und dem QR-Code.",
       });
       form.reset();
@@ -169,9 +169,6 @@ export function GoennerInquiryForm() {
         <div className="mg-inquiry__submit">
           <button type="submit" className="mg-btn mg-btn--primary mg-btn--lg" disabled={isSubmitting}>
             {isSubmitting ? "Wird gesendet…" : "Jetzt beitreten"}
-            <span className="mg-btn__arrow" aria-hidden="true">
-              →
-            </span>
           </button>
           <p className="mg-modal__hint">* Golfklinik und Golfrunde: Details und Termine stimme ich persönlich mit dir ab.</p>
         </div>
@@ -201,7 +198,7 @@ export function GoennerInquiryForm() {
               data-track="twint_click"
               data-track-label="after_join"
             >
-              Jetzt per TWINT bezahlen <span aria-hidden="true">↗</span>
+              Jetzt per TWINT bezahlen
             </a>
           ) : null}
         </div>

@@ -26,10 +26,6 @@ function linkLabel(href: string | null): string | null {
   }
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
 function SponsorLink({ sponsor, children }: { sponsor: SiteSponsor; children: ReactNode }) {
   const { href, displayName } = sponsor;
   if (!href) {
@@ -66,9 +62,6 @@ function TierBlock({ block }: { block: SiteSponsorTier }) {
   return (
     <section className={`mg-sponsor-tier mg-sponsor-tier--${block.tier}`} aria-labelledby={titleId}>
       <Reveal className="mg-sponsor-tier__head">
-        <span className="mg-sponsor-tier__index mg-mono" aria-hidden="true">
-          {pad(block.tier)}
-        </span>
         <h3 id={titleId} className="mg-sponsor-tier__title">
           {block.title}
         </h3>
@@ -98,9 +91,6 @@ function TierBlock({ block }: { block: SiteSponsorTier }) {
                   {label ? (
                     <span className="mg-sponsor-tile__url">
                       {label}
-                      <span className="mg-sponsor-tile__arrow" aria-hidden="true">
-                        {s.href?.startsWith("/") ? "→" : "↗"}
-                      </span>
                     </span>
                   ) : null}
                 </span>
@@ -123,8 +113,8 @@ export default function UeberMichSponsorenPage() {
       />
       <AboutSubpageShell
         label="Über mich"
-        title="Meine Sponsoren"
-        lead="Hier siehst du, wer mich unterstützt — Danke an alle, die den Weg mitgehen."
+        title="Sponsoren."
+        lead="Danke an alle, die den Weg mitgehen."
         heroSrc={seoImages.swissGolfFlag}
         heroAlt={seoImageAlts.swissGolfFlag}
         heroFocus="60% 40%"
@@ -133,9 +123,8 @@ export default function UeberMichSponsorenPage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split mg-sponsors__head">
               <Reveal className="mg-sponsors__head-main">
-                <p className="mg-eyebrow">Netzwerk</p>
                 <h2 id="sponsors-title" className="mg-h2">
-                  Sponsoren im Überblick
+                  Wer mich trägt.
                 </h2>
               </Reveal>
               <Reveal className="mg-sponsors__head-aside" delay={0.1}>
@@ -167,17 +156,16 @@ export default function UeberMichSponsorenPage() {
           <div className="mg-container">
             <Reveal className="mg-sponsors-cta__panel">
               <div className="mg-sponsors-cta__copy">
-                <p className="mg-eyebrow">Für Unternehmen</p>
                 <h2 id="sponsors-cta-title" className="mg-h3 mg-sponsors-cta__title">
                   Partner werden
                 </h2>
                 <p className="mg-body">
-                  Interesse an Unterstützung oder Sponsoring? Melde dich — unverbindlich.
+                  Interesse an einem Sponsoring? Melde dich unverbindlich.
                 </p>
               </div>
               <div className="mg-sponsors-cta__actions">
                 <Link href="/partner" className="mg-btn mg-btn--primary">
-                  Partner werden <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                  Partner werden
                 </Link>
                 <Link href="/sponsoring" className="mg-btn mg-btn--ghost">
                   Gönner werden

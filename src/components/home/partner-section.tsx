@@ -18,21 +18,15 @@ export function PartnerSection() {
       </div>
       <div className="hn-partner__copy">
         <h2 id="partner-teaser-title" className="hn-h2">
-          Deine Firma auf der Tour, Dein Team auf dem Platz.
+          Deine Firma auf der Tour.
         </h2>
-        <div className="hn-prose">
-          <p>
-            Golfkliniken, Golfrunden und Anlässe für Dein Team, dazu Sichtbarkeit auf meiner Website und in meiner
-            Kommunikation. Das Paket stimmen wir persönlich auf Deine Ziele ab, ab 2’000 Franken im Jahr.
-          </p>
-        </div>
         <Link href="/partner" className="mg-btn mg-btn--light mg-btn--lg">
           Partner werden
         </Link>
       </div>
       {sponsors.length > 0 ? (
         <div className="hn-partner__logos">
-          <h3>Diese Partner sind schon dabei</h3>
+          <h3 className="mg-sr-only">Meine Partner</h3>
           <ul>
             {sponsors.map((s) => {
               const logo = <Image src={s.logo_url} alt={s.name} width={168} height={64} sizes="168px" />;

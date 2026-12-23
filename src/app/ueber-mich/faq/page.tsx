@@ -21,8 +21,8 @@ export default function UeberMichFaqPage() {
   return (
     <AboutSubpageShell
       label="Über mich"
-      title="FAQ"
-      lead="Antworten zu mir selbst, zu den Touren, Swiss Golf, Swiss PGA und wo du Zahlen sowie Termine nachliest."
+      title="Fragen."
+      lead="Zu mir, zu den Touren und dazu, wo du Zahlen und Termine findest."
       heroSrc={seoImages.ironSwing}
       heroAlt={seoImageAlts.ironSwing}
         heroFocus="50% 22%"
@@ -38,7 +38,6 @@ export default function UeberMichFaqPage() {
         <div className="mg-container mg-faq__layout">
           <aside className="mg-faq__aside">
             <Reveal className="mg-faq__intro">
-              <p className="mg-eyebrow">Häufige Fragen</p>
               <h2 id="mg-faq-heading" className="mg-h2 mg-faq__title">
                 Kurz gefragt, ehrlich beantwortet.
               </h2>
@@ -63,9 +62,6 @@ export default function UeberMichFaqPage() {
                 aria-labelledby={`faq-${section.id}-title`}
               >
                 <Reveal as="header" className="mg-faq__group-head">
-                  <span className="mg-faq__group-index" aria-hidden="true">
-                    {String(sectionIndex + 1).padStart(2, "0")}
-                  </span>
                   <div className="mg-faq__group-text">
                     <h2 id={`faq-${section.id}-title`} className="mg-faq__group-title">
                       {section.title}
@@ -103,7 +99,6 @@ export default function UeberMichFaqPage() {
         <div className="mg-container">
           <Reveal className="mg-faq-cta">
             <div className="mg-faq-cta__text">
-              <p className="mg-eyebrow">Noch Fragen offen?</p>
               <h2 id="mg-faq-cta-title" className="mg-h2 mg-faq-cta__title">
                 Schreib mir direkt.
               </h2>
@@ -115,9 +110,6 @@ export default function UeberMichFaqPage() {
             <div className="mg-faq-cta__actions">
               <a href="#kontakt" className="mg-btn mg-btn--dark mg-btn--lg">
                 Kontakt aufnehmen
-                <span className="mg-btn__arrow" aria-hidden="true">
-                  →
-                </span>
               </a>
               <Link href="/sponsoring" className="mg-btn mg-btn--ghost mg-btn--lg">
                 Sponsoring &amp; Gönner

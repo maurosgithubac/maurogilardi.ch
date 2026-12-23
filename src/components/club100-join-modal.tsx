@@ -76,7 +76,7 @@ export function Club100JoinModal({ open, onClose }: Props) {
       openTwintInNewTab();
       setStatus(
         data.message ||
-          "Danke! Deine Daten sind gespeichert — bitte schliesse die Zahlung von 100 CHF im TWINT-Tab ab. Eine Bestätigung per E-Mail ist unterwegs.",
+          "Danke! Deine Daten sind gespeichert. Bitte schliesse die Zahlung von 100 CHF im TWINT-Tab ab. Eine Bestätigung per E-Mail ist unterwegs.",
       );
       setStep("done");
     } catch {
@@ -120,7 +120,6 @@ export function Club100JoinModal({ open, onClose }: Props) {
             >
               <header className="mg-modal__head">
                 <div>
-                  <p className="mg-eyebrow">100er Club · 100 CHF / Jahr</p>
                   <h2 id={titleId} className="mg-h3">
                     {step === "contact"
                       ? "Willkommen im Team"
@@ -147,7 +146,7 @@ export function Club100JoinModal({ open, onClose }: Props) {
               {step === "contact" ? (
                 <form className="mg-modal__body" onSubmit={onSubmit}>
                   <p className="mg-body">
-                    Zuerst deine Kontaktdaten — danach öffnet sich TWINT in
+                    Zuerst deine Kontaktdaten, danach öffnet sich TWINT in
                     einem neuen Tab. Betrag: <strong>100 CHF</strong>.
                   </p>
                   <label className="mg-field">
@@ -175,7 +174,7 @@ export function Club100JoinModal({ open, onClose }: Props) {
                     <span>
                       Telefon{" "}
                       <span className="mg-optional">
-                        — für den WhatsApp-Supporterchat
+                        für den WhatsApp-Supporterchat
                       </span>
                     </span>
                     <input
@@ -228,7 +227,7 @@ export function Club100JoinModal({ open, onClose }: Props) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    TWINT öffnen <span aria-hidden="true">↗</span>
+                    TWINT öffnen
                   </a>
                   <button
                     type="button"

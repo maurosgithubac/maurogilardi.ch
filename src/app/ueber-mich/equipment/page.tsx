@@ -3,7 +3,6 @@ import Link from "next/link";
 import { AboutSubpageShell } from "@/components/about-subpage-shell";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
-import { TiltCard } from "@/components/motion/tilt-card";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { equipmentBag, equipmentTheGolfersMalans, type EquipmentBagItem } from "@/content/equipment";
 import { uebermichEquipmentMetadata } from "@/lib/seo/page-metadata";
@@ -57,8 +56,8 @@ export default function UeberMichEquipmentPage() {
       />
       <AboutSubpageShell
         label="Über mich"
-        title="Mein Bag"
-        lead="Was ich im Spiel dabei habe — und bei wem ich fitten gehe."
+        title="Mein Bag."
+        lead="Womit ich spiele und wer mich fittet."
         heroSrc={seoImages.puttingAction}
         heroAlt={seoImageAlts.puttingAction}
         heroFocus="60% 50%"
@@ -68,13 +67,12 @@ export default function UeberMichEquipmentPage() {
           <div className="mg-container">
             <header className="mg-section-head mg-section-head--split mg-bag__head">
               <Reveal className="mg-bag__head-main">
-                <p className="mg-eyebrow">Im Bag</p>
                 <h2 id="mg-bag-title" className="mg-h2">
                   Von Driver bis Putter.
                 </h2>
               </Reveal>
               <Reveal className="mg-bag__head-aside" delay={0.1}>
-                <p className="mg-lead">Kopf, Loft und Schaft — so ist mein Bag aktuell aufgebaut.</p>
+                <p className="mg-lead">Kopf, Loft und Schaft, so ist mein Bag aktuell aufgebaut.</p>
                 <dl className="mg-bag__stats">
                   <div className="mg-stat">
                     <dt className="mg-stat__label">Positionen im Bag</dt>
@@ -93,12 +91,11 @@ export default function UeberMichEquipmentPage() {
             </header>
 
             <Stagger as="ol" className="mg-bag__grid" stagger={0.07} aria-label="Schläger im Bag, vom Driver bis zum Putter">
-              {equipmentBag.map((item, index) => {
+              {equipmentBag.map((item) => {
                 const { brand, model, specs } = toSpecSheet(item);
-                const number = String(index + 1).padStart(2, "0");
                 return (
                   <StaggerItem as="li" key={item.id} className="mg-bag__item">
-                    <TiltCard className="mg-bag__card" max={3} lift={6}>
+                    <div className="mg-bag__card">
                       <article className="mg-bag__article" aria-labelledby={`mg-bag-${item.id}`}>
                         <div className="mg-bag__media">
                           {item.imageSrc ? (
@@ -115,9 +112,6 @@ export default function UeberMichEquipmentPage() {
                         </div>
                         <div className="mg-bag__body">
                           <p className="mg-bag__meta">
-                            <span className="mg-bag__index" aria-hidden="true">
-                              {number}
-                            </span>
                             <span className="mg-bag__slot">{item.slot}</span>
                           </p>
                           <h3 id={`mg-bag-${item.id}`} className="mg-bag__model">
@@ -136,16 +130,16 @@ export default function UeberMichEquipmentPage() {
                           ) : null}
                         </div>
                       </article>
-                    </TiltCard>
+                    </div>
                   </StaggerItem>
                 );
               })}
             </Stagger>
 
             <Reveal as="p" className="mg-bag__footnote">
-              <span className="mg-muted">Stand wie hier — nach Saison und Testing kann sich was ändern.</span>
+              <span className="mg-muted">Nach Saison und Testing kann sich etwas ändern.</span>
               <Link href="/ueber-mich/sponsoren" className="mg-link-arrow">
-                Zu meinen Sponsoren <span className="mg-btn__arrow" aria-hidden="true">→</span>
+                Zu meinen Sponsoren
               </Link>
             </Reveal>
           </div>
@@ -165,7 +159,6 @@ export default function UeberMichEquipmentPage() {
               </div>
             </Reveal>
             <Reveal className="mg-fitter__copy" delay={0.1}>
-              <p className="mg-eyebrow">Fitting &amp; Beratung</p>
               <h2 id="mg-fitter-title" className="mg-h2 mg-fitter__title">
                 {equipmentTheGolfersMalans.kicker}
               </h2>
@@ -183,9 +176,6 @@ export default function UeberMichEquipmentPage() {
                 rel="noopener noreferrer"
               >
                 {equipmentTheGolfersMalans.websiteLabel}
-                <span className="mg-btn__arrow" aria-hidden="true">
-                  ↗
-                </span>
                 <span className="mg-sr-only"> (öffnet in neuem Tab)</span>
               </a>
             </Reveal>

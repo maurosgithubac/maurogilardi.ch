@@ -9,7 +9,7 @@ export async function PuttSection() {
   const committed = seasonCampaign.showFunding ? await getCommittedAnnualChf() : null;
   const tiers: PuttTier[] = goennerMembershipTiers
     .filter((t) => IDS.includes(t.id))
-    .map((t) => ({ id: t.id, name: t.title, price: t.priceChf, benefits: t.benefits.map((b) => b.text) }));
+    .map((t) => ({ id: t.id, name: t.title, price: t.priceChf }));
 
   return (
     <section id="unterstuetzen" className="hn-putt" data-theme="dark" aria-labelledby="support-title">
