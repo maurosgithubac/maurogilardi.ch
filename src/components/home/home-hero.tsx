@@ -1,86 +1,107 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ParallaxMedia, ScrollFadeOut } from "@/components/motion/parallax-media";
-import { Reveal } from "@/components/motion/reveal";
-import { SplitText } from "@/components/motion/split-text";
-import { Magnetic } from "@/components/motion/magnetic";
-import { siteContent } from "@/content/siteContent";
-import { seoImageAlts, seoImages } from "@/lib/seo/constants";
-import { FundingHeroCard } from "@/components/funding-strip";
-import { VideoModalButton } from "@/components/video/video-modal-button";
-import { aufstiegVideo, isCampaignVideoFeatured } from "@/content/campaign-video";
+import { TourFlight, type FlightStop } from "@/components/home/flight/tour-flight";
+import { seasonCampaign } from "@/content/campaign";
+import { distanceKm, HOME_BASE } from "@/content/pgtVenueCoordinates";
+import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
+import { getCommittedAnnualChf } from "@/lib/public-stats";
+import { todayIso } from "@/lib/season-status";
+import { createSupabaseServerClient } from "@/lib/supabase-server";
+
+const MAX_STOPS = 6;
+
+/** Gleiche Quelle wie /kalender: Tabelle im Admin, sonst die festen Startwerte. */
+async function loadRows(): Promise<KalenderEventRow[]> {
+  try {
+    const { data, error } = await createSupabaseServerClient()
+      .from("kalender_events")
+      .select("id,name,start_date,end_date,location,country,lat,lon,kind,info_url")
+      .order("start_date", { ascending: true });
+    return error || !data ? fallbackRows() : (data as KalenderEventRow[]);
+  } catch {
+    return fallbackRows();
+  }
+}
+
+/** «21. bis 24. Januar» */
+function dates(start: string, end: string): string {
+  const f = (iso: string, month: boolean) =>
+    new Intl.DateTimeFormat("de-CH", { day: "numeric", ...(month ? { month: "long" } : {}), timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+  if (start === end) return f(start, true);
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return `${sameMonth ? `${Number(start.slice(8))}.` : f(start, true)} bis ${f(end, true)}`;
+}
+
+const thousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "’");
 
 export async function HomeHero() {
+  const [rows, committed] = await Promise.all([loadRows(), getCommittedAnnualChf()]);
+  const today = todayIso(new Date());
+  const upcoming = rows.filter((r) => (r.end_date || r.start_date) >= today && r.lat != null && r.lon != null).slice(0, MAX_STOPS);
+  const stops: FlightStop[] = upcoming.map((r) => ({
+    id: r.id,
+    name: r.name,
+    dates: dates(r.start_date, r.end_date || r.start_date),
+    place: [r.location, r.country].filter(Boolean).join(", "),
+    lat: r.lat as number,
+    lon: r.lon as number,
+  }));
+
+  let km = 0;
+  let prev: { lat: number; lon: number } = HOME_BASE;
+  for (const s of stops) {
+    km += distanceKm(prev, s);
+    prev = s;
+  }
+  const tournaments = upcoming.filter((r) => r.kind !== "camp").length;
+  const year = upcoming[0]?.start_date.slice(0, 4) ?? String(seasonCampaign.year);
+  const pct = committed == null || !seasonCampaign.showFunding ? null : Math.min(100, Math.round((committed / seasonCampaign.goalChf) * 100));
+
   return (
-    <section className="mg-hero mg-grain" data-theme="dark" aria-label="Start">
-      <ParallaxMedia className="mg-hero__media">
+    <TourFlight
+      home={HOME_BASE}
+      stops={stops}
+      tourTitle={stops.length > 0 ? `So geht es ${year} weiter.` : "Der nächste Kalender folgt."}
+      tourText={
+        stops.length > 0
+          ? `${tournaments} ${tournaments === 1 ? "Turnier" : "Turniere"}, ${thousands(Math.round(km / 100) * 100)} Kilometer ab ${HOME_BASE.name}.`
+          : "Sobald die Tour die Termine veröffentlicht, stehen sie hier."
+      }
+      photo={
         <Image
-          src={seoImages.heroPrimary}
-          alt={seoImageAlts.heroPrimary}
-          fill
+          src="/brand-assets/images/home/mauro-gilardi-abschlag-driver.jpg"
+          alt="Mauro Gilardi im Durchschwung nach einem Abschlag mit dem Driver"
+          width={1920}
+          height={1920}
           priority
-          sizes="100vw"
-          className="mg-hero__img"
+          sizes="(max-width: 900px) 135vw, 78vw"
+          className="hn-hero__img"
         />
-      </ParallaxMedia>
-      <div className="mg-hero__scrim" aria-hidden="true" />
-
-      <ScrollFadeOut className="mg-hero__content mg-container">
-        <Reveal y={16} delay={0.05}>
-          <Link href="/blog/aufstieg-hotelplanner-tour" className="mg-announce">
-            <span className="mg-announce__tag">Neu</span>
-            <span>Aufstieg in die HotelPlanner Tour geschafft</span>
-            <span className="mg-btn__arrow" aria-hidden="true">
-              →
-            </span>
-          </Link>
-        </Reveal>
-
-        <p className="mg-eyebrow mg-hero__eyebrow">{siteContent.brand.role}</p>
-        <SplitText as="h1" text={siteContent.brand.name} className="mg-display mg-hero__title" onMount delay={0.15} stagger={0.09} />
-
-        <div className="mg-hero__foot">
-          <Reveal y={20} delay={0.45}>
-            <p className="mg-lead mg-hero__lead">
-              Schweizer Golf Professional auf dem Weg zur DP World Tour. Hier folgst du mir auf der Tour — und kannst Teil
-              davon werden.
+      }
+      intro={
+        <div className="hn-hero">
+          <h1 className="hn-hero__title">
+            <span>Mauro</span> <span>Gilardi</span>
+          </h1>
+          <div className="hn-hero__side">
+            <p className="hn-hero__lead">
+              Schweizer Golfprofi. 2027 spiele ich auf der HotelPlanner Tour, eine Stufe unter der DP World Tour.
             </p>
-          </Reveal>
-          <Reveal y={20} delay={0.55} className="mg-hero__actions">
-            <Magnetic>
-              <Link href="/sponsoring" className="mg-btn mg-btn--primary mg-btn--lg" data-track="hero_cta">
-                Gönner werden <span className="mg-btn__arrow" aria-hidden="true">→</span>
-              </Link>
-            </Magnetic>
-            <a href="#story" className="mg-btn mg-btn--glass mg-btn--lg">
-              Meine Story
-            </a>
-          </Reveal>
+            <Link href="/sponsoring" className="mg-btn mg-btn--accent mg-btn--lg" data-track="hero_cta">
+              Gönner werden
+            </Link>
+            {pct == null ? null : (
+              <a href="#unterstuetzen" className="hn-hero__fund" data-track="funding_hero_click">
+                  <span className="hn-hero__track" aria-hidden="true">
+                    <i style={{ left: `${pct}%` }} />
+                    <b style={{ width: `${pct}%` }} />
+                  </span>
+                  {pct} % der Saison {seasonCampaign.year} sind finanziert
+                </a>
+              )}
+          </div>
         </div>
-
-        {isCampaignVideoFeatured() ? (
-          <Reveal y={16} delay={0.6} className="mg-hero__video">
-            <VideoModalButton video={aufstiegVideo} trackLabel="home_hero" className="mg-hero-video-btn">
-              <span className="mg-hero-video-btn__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                </svg>
-              </span>
-              <span>Video: Meine Saison 2027</span>
-              <span className="mg-hero-video-btn__time">{aufstiegVideo.durationLabel}</span>
-            </VideoModalButton>
-          </Reveal>
-        ) : null}
-
-        {/* Saisonfinanzierung direkt im Landing Screen */}
-        <Reveal y={16} delay={0.65} className="mg-hero__funding">
-          <FundingHeroCard />
-        </Reveal>
-      </ScrollFadeOut>
-
-      <a href="#story" className="mg-hero__scroll" aria-label="Weiter nach unten scrollen">
-        <span className="mg-hero__scroll-line" aria-hidden="true" />
-      </a>
-    </section>
+      }
+    />
   );
 }

@@ -91,7 +91,7 @@
 
 .mg-header[data-solid="true"] .mg-header__bar {
   width: min(68rem, 100%);
-  background: rgb(250 249 246 / 78%);
+  background: rgb(250 249 246 / 94%);
   border-color: rgb(11 11 11 / 8%);
   box-shadow: var(--mg-shadow-float);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);

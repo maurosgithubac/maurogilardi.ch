@@ -2,23 +2,22 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SeoPageJsonLd } from "@/components/seo-page-json-ld";
 import { HomeHero } from "@/components/home/home-hero";
-import { ProofBand } from "@/components/home/proof-band";
-import { StorySection } from "@/components/home/story-section";
-import { MilestonesSection } from "@/components/home/milestones-section";
-import { SeasonBento } from "@/components/home/season-bento";
-import { SupportSection } from "@/components/home/support-section";
-import { PartnerTeaser } from "@/components/home/partner-teaser";
-import { LatestPosts } from "@/components/home/latest-posts";
+import { IntroSection } from "@/components/home/intro-section";
+import { RankStack } from "@/components/home/rank-stack";
+import { PuttSection } from "@/components/home/putt-section";
+import { ThanksWall } from "@/components/home/thanks-wall";
+import { PartnerSection } from "@/components/home/partner-section";
+import { JournalSection } from "@/components/home/journal-section";
 import type { HomePost } from "@/components/home/types";
 import { visibleDemoPosts } from "@/content/demoPosts";
 import { publishedAtOrBeforeIso } from "@/lib/blog/visible-posts";
-import { getUpcomingPgtSeasonEvents } from "@/content/pgtSeasonEvents";
 import { LiveBanner } from "@/components/home/live-banner";
 import { blogImageUrl } from "@/lib/storage-public-url";
 import { HOME_PAGE_DESCRIPTION, homePageMetadata } from "@/lib/seo/page-metadata";
 import { homeWebPageJsonLd } from "@/lib/seo/webpage-jsonld";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import type { PostRow } from "@/types/content";
+import "@/styles/pages/home-neu.css";
 
 /** Homepage inkl. nächster Termine — 1 h Cache: Beiträge erscheinen spätestens nach 1 h */
 export const revalidate = 3600;
@@ -59,23 +58,20 @@ async function loadPosts(): Promise<HomePost[]> {
 
 export default async function Home() {
   const posts = await loadPosts();
-  const upcomingPgtEvents = getUpcomingPgtSeasonEvents(new Date());
-  const [latestPost, ...morePosts] = posts;
 
   return (
-    <div className="mg-page">
+    <div className="mg-page hn">
       <SeoPageJsonLd schema={homeWebPageJsonLd(HOME_PAGE_DESCRIPTION)} />
       <SiteHeader variant="overlay" />
       <LiveBanner />
       <main id="inhalt">
         <HomeHero />
-        <ProofBand />
-        <StorySection />
-        <MilestonesSection />
-        <SeasonBento events={upcomingPgtEvents} latestPost={latestPost ?? null} />
-        <SupportSection />
-        <PartnerTeaser />
-        <LatestPosts posts={morePosts.slice(0, 3)} />
+        <IntroSection />
+        <RankStack />
+        <PuttSection />
+        <ThanksWall />
+        <PartnerSection />
+        <JournalSection posts={posts} />
       </main>
       <SiteFooter />
     </div>
