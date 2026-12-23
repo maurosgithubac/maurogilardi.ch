@@ -45,3 +45,4 @@ Numbered scripts for the Supabase SQL Editor. **Higher number = newer. Newest fi
 | 029 | budget_subcategories (Unterkategorien, bestehende Einträge zugeordnet) |
 | 030 | tournament_archive (Turniere abschliessen und archivieren) |
 | 031 | security_hardening (RLS für newsletter_subscribers, anon ohne Tabellenrechte, Storage ohne Auflistung) |
+| 035 | expenses (Ausgaben: einzelne Buchungen mit Kategorien, Tags, Fix/Variabel, Golf/Privat) |

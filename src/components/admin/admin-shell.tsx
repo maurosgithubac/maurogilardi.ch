@@ -52,7 +52,7 @@ const INBOX_POLL_MS = 60_000;
 /** Zwei getrennte Oberflächen: Management (Termine, Turnier, Anfragen, Newsletter, Posts) und Finanzen (alles mit Geld). Gleiche Daten, eigene Navigation. */
 export type AdminMode = "betrieb" | "finanzen";
 
-const FIN_PREFIXES = ["/admin/finanzen", "/admin/rechnungen", "/admin/budget", "/admin/preisgelder"];
+const FIN_PREFIXES = ["/admin/finanzen", "/admin/rechnungen", "/admin/budget", "/admin/ausgaben", "/admin/preisgelder"];
 
 export function modeOf(path: string): AdminMode {
   // Gönner-Konto (Zahlungen, Beiträge) gehört zu Finanzen, die Anfragen-Inbox zum Management
@@ -198,6 +198,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
     { href: "/admin/kalender", label: "Termine", icon: <IconCalendar />, match: (p) => p.startsWith("/admin/kalender") },
     { href: "/admin/rechnungen", label: "Rechnung erstellen", icon: <IconCopy />, match: (p) => p.startsWith("/admin/rechnungen") },
     { href: "/admin/budget", label: "Budget", icon: <IconFlag />, match: (p) => p.startsWith("/admin/budget") },
+    { href: "/admin/ausgaben", label: "Ausgaben", icon: <IconCheck />, match: (p) => p.startsWith("/admin/ausgaben") },
     { href: "/admin/finanzen", label: "Cockpit", icon: <IconOverview />, match: (p) => p === "/admin/finanzen" },
     { href: "/admin/finanzen/matrix", label: "Zahlungen pro Kontakt", icon: <IconUsers />, match: (p) => p.startsWith("/admin/finanzen/matrix") },
     { href: "/admin/finanzen/zahlungen", label: "Zahlungen", icon: <IconCheck />, match: (p) => p.startsWith("/admin/finanzen/zahlungen") },
@@ -215,7 +216,7 @@ export function AdminShell({ children, inbox, next, currentPath }: Props) {
           { label: "Übersicht", hrefs: ["/admin/finanzen", "/admin/finanzen/export"] },
           { label: "Kontakte und Beiträge", hrefs: ["/admin/finanzen/kontakte", "/admin/finanzen/matrix", "/admin/finanzen/zahlungen"] },
           { label: "Rechnungen", hrefs: ["/admin/rechnungen", "/admin/finanzen/rechnungsverlauf"] },
-          { label: "Saison", hrefs: ["/admin/budget", "/admin/preisgelder"] },
+          { label: "Saison", hrefs: ["/admin/budget", "/admin/ausgaben", "/admin/preisgelder"] },
         ]
       : [
           { label: "Übersicht", hrefs: ["/admin"] },
