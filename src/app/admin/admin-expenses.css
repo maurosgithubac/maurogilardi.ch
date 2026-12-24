@@ -30,7 +30,7 @@
 /* ---------- Kennzahlen ---------- */
 .ex-kpis {
   display: grid;
-  grid-template-columns: 1.4fr repeat(3, 1fr) 1.3fr 1fr;
+  grid-template-columns: repeat(12, 1fr);
   gap: var(--ap-s-3);
   margin-bottom: var(--ap-s-4);
 }
@@ -53,6 +53,38 @@
 
 .ex-kpi p {
   margin: 0;
+}
+
+/* Reihe 1: Total und Bereiche, Reihe 2: Pauschalen, Fix/Variabel, Prüfstand */
+.ex-kpis > * {
+  grid-column: span 4;
+}
+
+.ex-kpis > :nth-child(-n + 4) {
+  grid-column: span 3;
+}
+
+.ex-flat-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin: 4px 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ex-flat-bar span {
+  flex-basis: 0;
+}
+
+.ex-flat-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ex-flat-line .ex-num {
+  margin-left: auto;
 }
 
 .ex-kpi--btn {
@@ -1156,8 +1188,13 @@
 }
 
 @media (max-width: 1280px) {
-  .ex-kpis {
-    grid-template-columns: repeat(3, 1fr);
+  .ex-kpis > *,
+  .ex-kpis > :nth-child(-n + 4) {
+    grid-column: span 6;
+  }
+
+  .ex-kpis > :last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1168,12 +1205,14 @@
 }
 
 @media (max-width: 560px) {
-  .ex-kpis {
-    grid-template-columns: 1fr 1fr;
+  .ex-kpis > .ex-kpi--main,
+  .ex-kpis > .ex-kpi--golf,
+  .ex-kpis > .ex-kpi--flat {
+    grid-column: 1 / -1;
   }
 
-  .ex-kpi--main {
-    grid-column: 1 / -1;
+  .ex-kpis > :last-child {
+    grid-column: span 6;
   }
 
   .ex-filter-row > * {

@@ -7,6 +7,7 @@ import { fmt } from "@/lib/budget";
 import {
   AREA_LABEL,
   COST_LABEL,
+  FLAT_RATE_SOURCE,
   MONTHS,
   PALETTE,
   type CategoryArea,
@@ -117,6 +118,20 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
     else sorted.sort((a, b) => (a.booked_on < b.booked_on ? 1 : a.booked_on > b.booked_on ? -1 : 0));
     return sorted;
   }, [base, catFilter, sort]);
+
+  // ---------- Pauschalen: ein Punkt in den Kennzahlen, darunter nach Kategorie ----------
+  const flatCats = useMemo(() => Array.from(new Set(rows.filter((r) => r.source === FLAT_RATE_SOURCE && r.category).map((r) => r.category))).sort((a, b) => a.localeCompare(b, "de")), [rows]);
+  const flat = useMemo(() => {
+    const byCat = new Map<string, number>();
+    let total = 0;
+    for (const r of filtered) {
+      if (!r.counted || r.source !== FLAT_RATE_SOURCE) continue;
+      total += r.amount_chf;
+      byCat.set(r.category, (byCat.get(r.category) ?? 0) + r.amount_chf);
+    }
+    return { total, byCat };
+  }, [filtered]);
+  const flatActive = flatCats.length > 0 && catFilter.length === flatCats.length && flatCats.every((c) => catFilter.includes(c));
 
   // ---------- Kennzahlen (nur gezählte) ----------
   const stats = useMemo(() => {
@@ -324,6 +339,24 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
             <p className="ex-kpi-hint">{stats.total > 0 ? Math.round((stats[a] / stats.total) * 100) : 0} %</p>
           </button>
         ))}
+        {flatCats.length ? (
+          <button type="button" className="ex-kpi ex-kpi--btn ex-kpi--flat" aria-pressed={flatActive} onClick={() => setCatFilter(flatActive ? [] : flatCats)}>
+            <p className="ex-kpi-label">Pauschalen (Steuerabzug)</p>
+            <p className="ex-kpi-value">{fmt(flat.total)}</p>
+            <span className="ex-flat-bar" aria-hidden="true">
+              {flatCats.map((c) => (
+                <span key={c} style={{ flexGrow: flat.byCat.get(c) ?? 0, background: catByName.get(c)?.color ?? "#9a9590" }} />
+              ))}
+            </span>
+            {flatCats.map((c) => (
+              <p key={c} className="ex-kpi-hint ex-flat-line">
+                <span className="ex-dot" style={{ background: catByName.get(c)?.color ?? "#9a9590" }} />
+                <span>{c}</span>
+                <span className="ex-num">{fmt(flat.byCat.get(c) ?? 0)}</span>
+              </p>
+            ))}
+          </button>
+        ) : null}
         <div className="ex-kpi">
           <p className="ex-kpi-label">Fix · Variabel</p>
           <div className="ex-split" aria-hidden="true">

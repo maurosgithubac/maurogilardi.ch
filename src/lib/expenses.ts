@@ -41,6 +41,12 @@ export const AREA_LABEL: Record<CategoryArea, string> = {
 
 export const COST_LABEL: Record<CostType, string> = { fix: "Fix", variabel: "Variabel" };
 
+/**
+ * Pauschalen (Kilometer, Verpflegung) sind berechnete Buchungen mit dieser Quelle.
+ * In den Kennzahlen zählen sie als ein Punkt, nach Kategorie bleiben sie getrennt.
+ */
+export const FLAT_RATE_SOURCE = "Pauschale";
+
 export const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
 /** Ruhige Farbpalette für neue Tags und Kategorien (weisse Schrift gut lesbar). */
