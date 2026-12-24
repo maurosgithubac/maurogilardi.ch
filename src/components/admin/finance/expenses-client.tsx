@@ -46,7 +46,10 @@ async function send(url: string, method: string, body: unknown) {
 }
 
 export function ExpensesClient({ initialRows, initialCategories, initialTags, setupMissing }: Props) {
-  const [rows, setRows] = useState(initialRows);
+  const [allRows, setRows] = useState(initialRows);
+  // Standard: nur Kosten der Selbständigkeit. Privates bleibt gespeichert und lässt sich einblenden.
+  const [showPrivate, setShowPrivate] = useState(false);
+  const rows = useMemo(() => (showPrivate ? allRows : allRows.filter((r) => r.area === "golf")), [allRows, showPrivate]);
   const [categories, setCategories] = useState(initialCategories);
   const [tags, setTags] = useState(initialTags);
 
@@ -218,7 +221,7 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
   async function bulk(payload: { set?: Partial<ExpenseRow>; addTag?: string; removeTag?: string }, label: string) {
     const ids = Array.from(selected);
     if (!ids.length) return;
-    const prev = rows;
+    const prev = allRows;
     setRows((cur) =>
       cur.map((r) => {
         if (!selected.has(r.id)) return r;
@@ -254,6 +257,12 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
   const selectedSum = useMemo(() => rows.filter((r) => selected.has(r.id)).reduce((s, r) => s + r.amount_chf, 0), [rows, selected]);
 
   const anyFilter = q || area !== "alle" || cost !== "alle" || month !== "alle" || catFilter.length || tagFilter.length || review !== "alle";
+  function togglePrivate(on: boolean) {
+    setShowPrivate(on);
+    setSelected(new Set());
+    setCatFilter([]);
+    if (!on) setArea("alle");
+  }
   function resetFilters() {
     setQ("");
     setArea("alle");
@@ -294,7 +303,7 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
       <AdminPageHeader
         eyebrow="Finanzen"
         title="Ausgaben"
-        description="Jede Buchung einzeln: Kategorie, Tags, Fix oder Variabel, Golf oder Privat. Änderungen werden sofort gespeichert."
+        description={showPrivate ? "Alle Buchungen, auch private. Änderungen werden sofort gespeichert." : "Kosten deiner Selbständigkeit, jede Buchung einzeln. Änderungen werden sofort gespeichert."}
         actions={
           <>
             <button type="button" className="ap-btn ap-btn--secondary" onClick={() => catDialog.current?.showModal()}>
@@ -311,7 +320,7 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
         <p className="ap-banner ap-banner--warn" role="status">
           Die Ausgaben-Tabellen fehlen noch. In Supabase ausführen: <code>supabase/035_expenses.sql</code>, danach die Import-Datei <code>036_ausgaben_2026_import.sql</code>.
         </p>
-      ) : rows.length === 0 ? (
+      ) : allRows.length === 0 ? (
         <p className="ap-banner ap-banner--warn" role="status">
           Noch keine Buchungen. Import-Datei <code>036_ausgaben_2026_import.sql</code> im Supabase SQL Editor ausführen.
         </p>
@@ -320,13 +329,13 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
       {/* Kennzahlen */}
       <section className="ex-kpis" aria-label="Kennzahlen der gefilterten Buchungen">
         <div className="ex-kpi ex-kpi--main">
-          <p className="ex-kpi-label">Total {years.length === 1 ? years[0] : ""}</p>
+          <p className="ex-kpi-label">{showPrivate ? "Total" : "Selbständigkeit"} {years.length === 1 ? years[0] : ""}</p>
           <p className="ex-kpi-value">CHF {fmt(stats.total)}</p>
           <p className="ex-kpi-hint">
             {stats.count} Buchungen · Ø {fmt(stats.total / monthsInView)} / Monat
           </p>
         </div>
-        {AREAS.map((a) => (
+        {(showPrivate ? AREAS : []).map((a) => (
           <button
             key={a}
             type="button"
@@ -422,13 +431,15 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
             <IconSearch size={16} />
             <input type="search" className="ap-input" placeholder="Suchen: Händler, Text, Betrag, Tag …" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
-          <div className="ap-segment" role="group" aria-label="Bereich">
-            {(["alle", ...AREAS] as AreaFilter[]).map((a) => (
-              <button key={a} type="button" className="ap-segment-btn" aria-pressed={area === a} onClick={() => setArea(a)}>
-                {a === "alle" ? "Alle" : AREA_LABEL[a]}
-              </button>
-            ))}
-          </div>
+          {showPrivate ? (
+            <div className="ap-segment" role="group" aria-label="Bereich">
+              {(["alle", ...AREAS] as AreaFilter[]).map((a) => (
+                <button key={a} type="button" className="ap-segment-btn" aria-pressed={area === a} onClick={() => setArea(a)}>
+                  {a === "alle" ? "Alle" : AREA_LABEL[a]}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="ap-segment" role="group" aria-label="Kostenart">
             {(["alle", "fix", "variabel"] as CostFilter[]).map((c) => (
               <button key={c} type="button" className="ap-segment-btn" aria-pressed={cost === c} onClick={() => setCost(c)}>
@@ -452,6 +463,10 @@ export function ExpensesClient({ initialRows, initialCategories, initialTags, se
           <label className="ex-toggle">
             <input type="checkbox" checked={showExcluded} onChange={(e) => setShowExcluded(e.target.checked)} />
             <span>Nicht gezählte zeigen</span>
+          </label>
+          <label className="ex-toggle">
+            <input type="checkbox" checked={showPrivate} onChange={(e) => togglePrivate(e.target.checked)} />
+            <span>Private zeigen</span>
           </label>
           <div className="ap-segment" role="group" aria-label="Sortierung">
             <button type="button" className="ap-segment-btn" aria-pressed={sort === "datum"} onClick={() => setSort("datum")}>
