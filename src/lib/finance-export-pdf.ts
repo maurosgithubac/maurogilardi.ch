@@ -13,9 +13,12 @@ import {
   round,
   summarize,
   type ExportCategory,
+  type ExportRow,
   type ExportScope,
   type ScopeSummary,
 } from "@/lib/finance-export";
+import { groupByDetail } from "@/lib/finance-export-files";
+import { buildTournaments } from "@/lib/finance-export-tournaments";
 
 /**
  * Jahresexport als PDF im Brand-Design.
@@ -270,9 +273,13 @@ function overview(scope: ExportScope, cats: ExportCategory[], sum: ScopeSummary,
 }
 
 function categoryBlock(c: ExportCategory, kindTotal: number): string {
-  const rows = c.rows
-    .map((r) => `<tr><td class="d num">${esc(dateCh(r.date))}</td><td class="l">${esc(r.label)}</td><td class="a num">${chf(r.amount)}</td></tr>`)
-    .join("");
+  const line = (r: ExportRow) => `<tr><td class="d num">${esc(dateCh(r.date))}</td><td class="l">${esc(r.label)}</td><td class="a num">${chf(r.amount)}</td></tr>`;
+  const groups = c.kind === "ausgaben" ? groupByDetail(c.rows) : [];
+  // Ausgaben nach Unterkategorie mit Zwischentotal, sonst einfache Liste
+  const rows =
+    groups.length > 1
+      ? groups.map((g) => `<tr class="sub"><td colspan="2">${esc(g.name)}</td><td class="a num">${chf(g.total)}</td></tr>${g.rows.map(line).join("")}`).join("")
+      : c.rows.map(line).join("");
   return `<section class="cat" style="--c:${c.color}">
     <div class="cat-head">
       <div class="cat-t"><h3 class="serif">${esc(c.label)}</h3><span>${c.rows.length} ${c.rows.length === 1 ? "Eintrag" : "Einträge"} · ${pct(c.total, kindTotal)}</span></div>
@@ -284,6 +291,24 @@ function categoryBlock(c: ExportCategory, kindTotal: number): string {
         ? `<table><tbody>${rows}</tbody></table>`
         : `<p class="empty">Keine Einträge in diesem Jahr.</p>`
     }
+  </section>`;
+}
+
+/** Ergebnis je Turnier oder Turnierreise */
+function tournaments(cats: ExportCategory[], year: number): string {
+  const { blocks, open, general } = buildTournaments(cats);
+  if (blocks.length === 0) return "";
+  const sum = (f: (b: (typeof blocks)[number]) => number) => round(blocks.reduce((s, b) => s + f(b), 0));
+  const openSum = round(open.reduce((s, l) => s + l.row.amount, 0));
+  const hasInc = cats.some((c) => c.kind === "einnahmen");
+  const cells = (inc: number, exp: number) => `${hasInc ? `<td class="a num">${chf(inc)}</td>` : ""}<td class="a num">${chf(exp)}</td>${hasInc ? `<td class="a num">${chf(inc - exp)}</td>` : ""}`;
+  return `<section class="page trn">
+    <div class="kind-head"><h2 class="serif">Turniere ${year}</h2><span>CHF</span></div>
+    <table><thead><tr><th>Turnier / Reise</th>${hasInc ? `<th class="a">Einnahmen</th>` : ""}<th class="a">Ausgaben</th>${hasInc ? `<th class="a">Ergebnis</th>` : ""}</tr></thead><tbody>
+    ${blocks.map((b) => `<tr><td class="l"><b>${esc(b.name)}</b>${b.events.length ? `<small>${esc(b.events.join(", "))}</small>` : ""}</td>${cells(b.income, b.expense)}</tr>`).join("")}
+    <tr class="sub"><td>Total Turniere</td>${cells(sum((b) => b.income), sum((b) => b.expense))}</tr>
+    </tbody></table>
+    <p class="trn-note">Dazu Ausgaben ohne Turnier (Training, Ausbildung, Allgemeines): CHF ${chf(general)}.${openSum ? ` Turnier noch offen: CHF ${chf(openSum)}.` : ""}</p>
   </section>`;
 }
 
@@ -322,7 +347,7 @@ function bodyHtml(year: number, categories: ExportCategory[], a: Assets): string
     .map((scope, i) => {
       const cats = categories.filter((c) => c.scope === scope);
       const sum = sums.find((s) => s.scope === scope)!;
-      return overview(scope, cats, sum, year, i + 1) + details(scope, cats, sum, year, i + 1);
+      return overview(scope, cats, sum, year, i + 1) + (scope === "golf" ? tournaments(cats, year) : "") + details(scope, cats, sum, year, i + 1);
     })
     .join("");
   return `<!DOCTYPE html><html lang="de-CH"><head><meta charset="utf-8"><style>
@@ -393,6 +418,12 @@ function bodyHtml(year: number, categories: ExportCategory[], a: Assets): string
   .d { width: 23mm; color: var(--muted); font-size: 8.5pt; }
   .l { padding-right: 4mm; }
   .a { width: 28mm; text-align: right; white-space: nowrap; }
+  .sub td { font-weight: 700; background: var(--warm); padding-left: 2mm; border-bottom-color: var(--ink); break-after: avoid; }
+  .sub td.a { padding-left: 0; padding-right: 0; }
+  .trn th { font-size: 7pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 0 2mm; border-bottom: 1px solid var(--ink); }
+  .trn th.a { text-align: right; }
+  .trn small { display: block; font-size: 7.5pt; color: var(--muted); }
+  .trn-note { color: var(--muted); font-size: 8.5pt; margin: 4mm 0 0; }
   .empty { color: var(--muted); margin: 2mm 0 0; }
   </style></head><body>${pages}</body></html>`;
 }

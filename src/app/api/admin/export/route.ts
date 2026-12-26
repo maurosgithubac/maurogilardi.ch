@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   const base = exportFileBase(year, categories, all);
 
   try {
-    const buffer = format === "xlsx" ? await buildExportXlsx(year, categories) : await buildExportPdf(year, categories);
+    const buffer = format === "xlsx" ? await buildExportXlsx(year, categories, data) : await buildExportPdf(year, categories);
     const filename = `${base}.${format}`;
     return new NextResponse(new Uint8Array(buffer), {
       headers: {

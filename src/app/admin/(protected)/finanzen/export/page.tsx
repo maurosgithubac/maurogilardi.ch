@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FinanceExportClient, type ExportCategorySummary } from "@/components/admin/finance/finance-export-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
+import { chf } from "@/lib/finance-export";
 import { exportYears, loadExportData } from "@/lib/finance-export-load";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export default async function AdminFinanzenExportPage({ searchParams }: { search
       <AdminPageHeader
         eyebrow="Finanzen"
         title="Jahresexport"
-        description="Wähle, was in den Export soll: Golf oder Privat, Einnahmen oder Ausgaben, einzelne Kategorien. Du bekommst ein PDF im Brand-Design oder eine Excel-Datei mit einem Blatt pro Kategorie."
+        description="Wähle, was in den Export soll: Golf oder Privat, Einnahmen oder Ausgaben, einzelne Kategorien. Du bekommst ein PDF im Brand-Design oder eine Excel-Datei mit Kategorien, Turnieren und offenen Punkten für die Steuern."
         actions={
           <div className="ap-segment" role="group" aria-label="Jahr wählen">
             {years.map((v) => (
@@ -45,6 +46,12 @@ export default async function AdminFinanzenExportPage({ searchParams }: { search
         }
       />
       {data.error ? <div className="ap-banner ap-banner--warn">Nicht alle Daten konnten geladen werden: {data.error}</div> : null}
+      {data.skippedBudget.length > 0 ? (
+        <div className="ap-banner ap-banner--warn">
+          Die Ausgaben {year} kommen von der Seite Ausgaben. Nur im Budget und darum nicht im Export:{" "}
+          {data.skippedBudget.map((b) => `${b.label} (CHF ${chf(b.amount)})`).join(", ")}
+        </div>
+      ) : null}
       <FinanceExportClient key={year} year={year} categories={categories} />
     </div>
   );

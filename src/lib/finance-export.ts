@@ -6,9 +6,13 @@
  * - Gönner-, Sponsoren- und Partnerzahlungen nach Zahlungsdatum (Geld auf dem Konto)
  * - Preisgelder und ProAms nach Turnierjahr
  * - Freie Rechnungen (ohne Gönner-Kontakt) nach Zahlungsdatum
- * - Ausgaben: einmalige im Buchungsjahr, wiederkehrende mit dem Anteil, der aufs Jahr fällt
+ * - Ausgaben: aus den Buchungen der Ausgabenseite (expense_transactions), sobald es für das Jahr welche gibt.
+ *   Es zählen nur Buchungen mit «gezählt». Das Budget bleibt dann draussen, sonst zählte vieles doppelt.
+ * - Jahre ohne Buchungen: aus dem Budget, einmalige im Buchungsjahr, wiederkehrende mit dem Anteil aufs Jahr
  */
 import { FREQUENCY_LABEL, GOLF_CATEGORIES, PRIVAT_CATEGORIES, categoryColor, monthlyAmounts, type BudgetEntryRow } from "@/lib/budget";
+import { FLAT_RATE_SOURCE, type ExpenseCategory, type ExpenseRow } from "@/lib/expenses";
+import { tournamentForDate, tournamentFromTags, tournamentIsOpen, tripStarts } from "@/lib/finance-export-tournaments";
 import type { GoennerPaymentRow } from "@/lib/goenner-finance";
 import { prizeKindOf, type PrizeMoneyRow } from "@/lib/prize-money";
 
@@ -22,6 +26,14 @@ export type ExportRow = {
   detail: string;
   note: string;
   amount: number;
+  /** Turnier oder Turnierreise */
+  tournament?: string | null;
+  /** Startgeld, Flug usw. ohne Turnier: noch zuordnen */
+  tournamentOpen?: boolean;
+  /** Berechnete Pauschale (Kilometer, Verpflegung) */
+  flatRate?: boolean;
+  /** Vor der Steuererklärung anschauen */
+  hint?: string;
 };
 
 export type ExportCategory = {
@@ -38,7 +50,16 @@ export type ExportCategory = {
   months: number[];
 };
 
-export type ExportData = { year: number; categories: ExportCategory[] };
+export type ExportData = {
+  year: number;
+  categories: ExportCategory[];
+  /** Woher die Ausgaben kommen */
+  expenseSource: "buchungen" | "budget";
+  /** Golf-Buchungen, die bewusst nicht gezählt werden (z. B. Benzin wegen Kilometerpauschale) */
+  uncounted: ExportRow[];
+  /** Einmalige Budget-Einträge des Jahres, die wegen der Buchungen nicht im Export sind */
+  skippedBudget: ExportRow[];
+};
 
 export const SCOPE_LABEL: Record<ExportScope, string> = { golf: "Golf", privat: "Privat" };
 export const KIND_LABEL: Record<ExportKind, string> = { einnahmen: "Einnahmen", ausgaben: "Ausgaben" };
@@ -66,6 +87,8 @@ export type ExportSource = {
   prizes: PrizeMoneyRow[];
   budget: BudgetEntryRow[];
   invoicePayments: ExportInvoicePayment[];
+  expenses: ExpenseRow[];
+  expenseCategories: ExpenseCategory[];
 };
 
 function emptyCategory(scope: ExportScope, kind: ExportKind, id: string, label: string, color: string): ExportCategory {
@@ -73,6 +96,44 @@ function emptyCategory(scope: ExportScope, kind: ExportKind, id: string, label: 
 }
 
 const byDate = (a: ExportRow, b: ExportRow) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label, "de-CH");
+
+/** «Kilometer (Fahrtenbuch)» → kilometer_fahrtenbuch */
+function categoryId(name: string): string {
+  const id = name
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .normalize("NFD")
+    .replace(/[^a-z]+/g, "_")
+    .replace(/^_|_$/g, "");
+  return id || "ohne_kategorie";
+}
+
+/** Bei manchen Bankbuchungen steht nur die Auftragsart statt des Empfängers. */
+const GENERIC_MERCHANT = /^(mobile-app-auftrag|e-banking-auftrag|zahlungsauftrag)?$/i;
+
+function expenseToRow(e: ExpenseRow): ExportRow {
+  const flatRate = e.source === FLAT_RATE_SOURCE;
+  const foreign = e.original_amount && e.original_currency && e.original_currency !== "CHF" ? `${e.original_currency} ${chf(e.original_amount)}` : "";
+  const hints = [
+    !e.reviewed ? "Noch nicht geprüft" : "",
+    /^offen/i.test(e.note) ? e.note : "",
+    /anlage/i.test(e.note) ? "Anschaffung: abschreiben statt ganz abziehen?" : "",
+  ].filter(Boolean);
+  const merchant = e.merchant.trim();
+  return {
+    date: e.booked_on,
+    label: GENERIC_MERCHANT.test(merchant) ? e.subcategory || e.category || "Ohne Beschreibung" : merchant,
+    detail: e.subcategory,
+    note: [flatRate ? e.description : e.source, foreign, e.note].filter(Boolean).join(" · "),
+    amount: e.amount_chf,
+    tournament: tournamentFromTags(e.tags),
+    tournamentOpen: tournamentIsOpen(e.category, e.tags),
+    flatRate,
+    hint: hints.join(" · "),
+  };
+}
 
 export function buildExportData(year: number, src: ExportSource): ExportData {
   const cats: ExportCategory[] = [];
@@ -106,6 +167,8 @@ export function buildExportData(year: number, src: ExportSource): ExportData {
       amount: Number(p.amount_chf) || 0,
     });
   }
+  const expenses = src.expenses.filter((e) => e.booked_on.startsWith(`${year}-`));
+  const trips = tripStarts(expenses);
   for (const r of src.prizes) {
     if (r.year !== year) continue;
     const cat = prizeKindOf(r) === "proam" ? "proam" : "preisgeld";
@@ -115,6 +178,8 @@ export function buildExportData(year: number, src: ExportSource): ExportData {
       detail: [r.tour, r.placement ? `Rang ${r.placement}` : ""].filter(Boolean).join(" · "),
       note: r.note ?? "",
       amount: Number(r.amount_chf) || 0,
+      tournament: tournamentForDate(r.event_date, trips),
+      hint: /bitte prüfen/i.test(r.note ?? "") ? "Turnier nach Datum zugeordnet" : !r.placement && !r.note && r.tournament === r.tour ? "Kein Turniername: wirklich Preisgeld?" : "",
     });
   }
   for (const i of src.invoicePayments) {
@@ -122,6 +187,36 @@ export function buildExportData(year: number, src: ExportSource): ExportData {
     income.get("rechnungen")!.rows.push({ date: i.date, label: i.recipient, detail: `Rechnung ${i.number}`, note: i.note, amount: i.amount });
   }
   income.forEach(add);
+
+  // Ausgaben aus den Buchungen, je Kategorie der Ausgabenseite
+  if (expenses.length > 0) {
+    const defs = new Map(src.expenseCategories.map((c) => [c.name, c]));
+    for (const scope of SCOPES) {
+      const map = new Map<string, ExportCategory>();
+      // «Gemischt» gehört zu keiner Seite, bis es aufgeteilt ist: solche Buchungen stehen bei «nicht gezählt».
+      for (const e of expenses.filter((x) => x.counted && x.area === scope)) {
+        const name = e.category || "Ohne Kategorie";
+        let c = map.get(name);
+        if (!c) {
+          c = emptyCategory(scope, "ausgaben", categoryId(name), name, defs.get(name)?.color ?? "#6b7077");
+          map.set(name, c);
+        }
+        c.rows.push(expenseToRow(e));
+        c.months[Number(e.booked_on.slice(5, 7)) - 1] += e.amount_chf;
+      }
+      const sort = (c: ExportCategory) => defs.get(c.label)?.sort ?? 9999;
+      [...map.values()].sort((a, b) => sort(a) - sort(b)).forEach(add);
+    }
+    const uncounted = expenses
+      .filter((e) => (!e.counted && e.area === "golf") || e.area === "gemischt")
+      .map((e) => ({ ...expenseToRow(e), detail: [e.category, e.subcategory].filter(Boolean).join(" · ") }))
+      .sort(byDate);
+    const skippedBudget = src.budget
+      .filter((b) => b.frequency === "einmalig" && b.entry_date.startsWith(`${year}-`))
+      .map((b) => ({ date: b.entry_date, label: b.label || "Ohne Beschreibung", detail: b.subcategory ?? "", note: "Budget", amount: Number(b.amount_chf) || 0 }))
+      .sort(byDate);
+    return { year, categories: cats, expenseSource: "buchungen", uncounted, skippedBudget };
+  }
 
   // Ausgaben Golf und Privat, je Budget-Kategorie
   for (const scope of SCOPES) {
@@ -153,7 +248,7 @@ export function buildExportData(year: number, src: ExportSource): ExportData {
     map.forEach(add);
   }
 
-  return { year, categories: cats };
+  return { year, categories: cats, expenseSource: "budget", uncounted: [], skippedBudget: [] };
 }
 
 export function round(n: number): number {
