@@ -16,7 +16,7 @@ import { goennerturnierPhotographers, goennerturnierPhotos } from "@/content/goe
 import { seoImageAlts, seoImages } from "@/lib/seo/constants";
 import { SAISON_2027_DESCRIPTION, saison2027Metadata } from "@/lib/seo/page-metadata";
 import { saison2027Graph } from "@/lib/seo/webpage-jsonld";
-import { TWINT_PAYLINK_URL } from "@/lib/twint";
+import { TwintGiftButton } from "@/components/twint-gift-button";
 import { getSupporterCount } from "@/lib/public-stats";
 import { VerticalVideo } from "@/components/video/vertical-video";
 import { aufstiegVideo, isCampaignVideoFeatured } from "@/content/campaign-video";
@@ -133,16 +133,7 @@ export default async function Saison2027Page() {
                 <p className="mg-support__twint-title">Lieber einmalig?</p>
                 <p className="mg-body">Mit TWINT einen freien Betrag schicken. Jeder Franken fliesst in die Saison {year}.</p>
               </div>
-              <a
-                href={TWINT_PAYLINK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mg-btn mg-btn--dark"
-                data-track="twint_click"
-                data-track-label="campaign"
-              >
-                Mit TWINT unterstützen
-              </a>
+              <TwintGiftButton trackLabel="campaign" />
             </Reveal>
           </div>
         </section>

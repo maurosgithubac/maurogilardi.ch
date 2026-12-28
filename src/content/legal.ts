@@ -93,7 +93,7 @@ export const datenschutzSections: LegalSection[] = [
     id: "formulare",
     title: "Newsletter & Kontaktformulare",
     paragraphs: [
-      "Wenn du dich für den Newsletter anmeldest, das Kontaktformular nutzt oder das Sponsoring-/Gönner-Formular absendest, verarbeite ich die von dir angegebenen Daten (z. B. Name, E-Mail, Nachricht) zur Bearbeitung deiner Anfrage.",
+      "Wenn du dich für den Newsletter anmeldest, das Kontaktformular nutzt, das Sponsoring-/Gönner-Formular absendest oder vor einem freien TWINT-Beitrag freiwillig Name und E-Mail angibst, verarbeite ich die von dir angegebenen Daten (z. B. Name, E-Mail, Nachricht) zur Bearbeitung deiner Anfrage.",
       "Die Newsletter-Anmeldung erfolgt über Beehiiv (Beehiiv Inc., USA) und zusätzlich in einer Datenbank bei Supabase (Schweiz). Kontaktnachrichten und Gönner-Anfragen werden per E-Mail über Resend (Resend Inc., USA) zugestellt; Gönner-Anfragen werden zusätzlich in Supabase gespeichert.",
     ],
     bullets: [

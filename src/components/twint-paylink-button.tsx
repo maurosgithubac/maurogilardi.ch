@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId } from "react";
-import { TWINT_PAYLINK_URL } from "@/lib/twint";
+import { TwintGiftButton } from "@/components/twint-gift-button";
 
 /** Feste Version statt "@2" — keine ungeprüften Updates von unpkg. */
 const PAYLINK_MODULE_URL = "https://unpkg.com/@raisenow/paylink-button@2.0.1/dist/TwintButton.js";
@@ -9,7 +9,7 @@ const PAYLINK_MODULE_URL = "https://unpkg.com/@raisenow/paylink-button@2.0.1/dis
 type Props = {
   kicker?: string;
   compact?: boolean;
-  /** "hero" = eigener Marken-Button (Link), "widget" = offizielles RaiseNow-Widget */
+  /** "hero" = eigener Marken-Button mit freiwilligen Kontaktangaben, "widget" = offizielles RaiseNow-Widget */
   variant?: "widget" | "hero";
 };
 
@@ -53,11 +53,7 @@ export function TwintPaylinkButton({
   }, [variant, containerId]);
 
   if (variant === "hero") {
-    return (
-      <a href={TWINT_PAYLINK_URL} className="mg-btn mg-btn--dark" target="_blank" rel="noopener noreferrer" data-track="twint_click">
-        Mit TWINT unterstützen
-      </a>
-    );
+    return <TwintGiftButton />;
   }
 
   return (
