@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// Nur Bilder aus dem eigenen Speicher optimieren, nicht aus fremden Supabase-Projekten.
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+  : "**.supabase.co";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Chromium für die PDF-Rechnung läuft als externes Paket (nicht bündeln).
@@ -63,7 +68,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.supabase.co",
+        hostname: supabaseHost,
         pathname: "/storage/v1/object/public/**",
       },
     ],

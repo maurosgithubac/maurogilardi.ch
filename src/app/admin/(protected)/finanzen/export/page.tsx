@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import Link from "next/link";
 import { FinanceExportClient, type ExportCategorySummary } from "@/components/admin/finance/finance-export-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
@@ -10,6 +11,7 @@ type SearchParams = Promise<{ year?: string }>;
 
 /** Jahresexport: Golf und Privat, Einnahmen und Ausgaben, je Kategorie als PDF oder Excel. */
 export default async function AdminFinanzenExportPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
   const sp = await searchParams;
   const years = exportYears();
   const y = Number(sp.year);

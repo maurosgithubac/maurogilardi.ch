@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { ManagementDashboard, type MgmtPost, type MgmtTournament } from "@/components/admin/management/management-dashboard";
 import { loadBeehiivStats, type NewsletterStats } from "@/lib/beehiiv-stats";
 import { loadUpcomingEvents } from "@/lib/kalender-upcoming";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Management: Termine, Gönnerturnier, Anfragen, Newsletter, Posts. Bewusst ohne Geldbeträge (die stehen unter Finanzen). */
 export default async function AdminManagementPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const [events, inquiriesRes, tournamentRes, postsRes, membersRes, newsletterRes, beehiiv] = await Promise.all([
     loadUpcomingEvents(8),

@@ -4,7 +4,7 @@ type JsonValue = Record<string, unknown>;
 
 /** JSON für <script> sicher serialisieren (kein vorzeitiges `</script>`). */
 export function serializeJsonLd(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\u003c");
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
 function stripContext(node: JsonValue): JsonValue {

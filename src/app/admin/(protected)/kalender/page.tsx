@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminKalenderClient } from "@/components/admin-kalender-client";
 import { fallbackRows, type KalenderEventRow } from "@/lib/kalender-events";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -5,6 +6,7 @@ import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 export const dynamic = "force-dynamic";
 
 export default async function AdminKalenderPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const { data, error } = await supabase
     .from("kalender_events")

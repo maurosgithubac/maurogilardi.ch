@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminRechnungenClient, type RecipientOption } from "@/components/admin-rechnungen-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { peekInvoiceNumber } from "@/lib/invoice-numbers";
@@ -12,6 +13,7 @@ function groupOf(category: string | null, membership: string): string {
 }
 
 export default async function AdminRechnungenPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const [membersRes, contactsRes, nextNumber] = await Promise.all([
     supabase

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { siteContent } from "@/content/siteContent";
 import { createResendClient } from "@/lib/resend";
+import { isValidEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 
 function clean(value: unknown, max: number): string {
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   if (!name && !email) {
     return NextResponse.json({ error: "Keine Angaben." }, { status: 400 });
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email && !isValidEmail(email)) {
     return NextResponse.json({ error: "Bitte gib eine gültige E-Mail ein." }, { status: 400 });
   }
 

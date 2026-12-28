@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import Link from "next/link";
 import { AdminGoennerMembersClient, type StatusFilter } from "@/components/admin-goenner-members-client";
 import type { CategoryFilter } from "@/components/admin/admin-ui";
@@ -12,6 +13,7 @@ type SearchParams = Promise<{ year?: string; status?: string; bereich?: string }
 
 /** Gönner, Sponsoren und Partner: Kategorie, Stufe, Jahresbeitrag, bezahlt/offen. Die bisherige Mitgliederliste, jetzt in Finanzen. */
 export default async function AdminFinanzenKontaktePage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
   const sp = await searchParams;
   const current = new Date().getFullYear();
   const y = Number(sp.year);

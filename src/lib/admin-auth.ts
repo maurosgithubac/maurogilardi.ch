@@ -1,9 +1,11 @@
+import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 
 /**
  * True when the request has a valid Supabase session and the user is listed in public.admin_users.
  */
-export async function isAdminSession(): Promise<boolean> {
+export const isAdminSession = cache(async (): Promise<boolean> => {
   try {
     const supabase = await createSupabaseUserServerClient();
     const {
@@ -18,4 +20,12 @@ export async function isAdminSession(): Promise<boolean> {
   } catch {
     return false;
   }
+});
+
+/**
+ * Am Anfang jeder Admin-Seite aufrufen. Der Check im Layout reicht nicht:
+ * Next.js lädt Seiten bei Teilanfragen (RSC) auch ohne ihr Layout.
+ */
+export async function requireAdmin(): Promise<void> {
+  if (!(await isAdminSession())) redirect("/admin/login");
 }

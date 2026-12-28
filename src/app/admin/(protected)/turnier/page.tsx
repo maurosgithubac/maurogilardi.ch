@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminTournamentClient } from "@/components/admin-tournament-client";
 import { isMissingTableError } from "@/lib/prize-money";
 import type { GoennerMemberRow } from "@/lib/goenner-finance";
@@ -5,6 +6,7 @@ import { isHundertMember, type TournamentInviteRow, type TournamentRow } from "@
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 
 export default async function AdminTournamentPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const [tournamentsRes, membersRes, invitesRes] = await Promise.all([
     supabase.from("tournaments").select("*").order("event_date", { ascending: false }),

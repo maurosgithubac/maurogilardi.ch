@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminBudgetClient } from "@/components/admin-budget-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import type { BudgetEntryRow } from "@/lib/budget";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 const BASE_COLUMNS = "id,entry_date,amount_chf,scope,category,label,frequency,ends_on";
 
 export default async function AdminBudgetPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const currentYear = new Date().getFullYear();
 

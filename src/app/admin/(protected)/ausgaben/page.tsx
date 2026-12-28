@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { ExpensesClient } from "@/components/admin/finance/expenses-client";
 import { EXPENSE_COLUMNS, type ExpenseCategory, type ExpenseRow, type ExpenseTag } from "@/lib/expenses";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -5,6 +6,7 @@ import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 export const dynamic = "force-dynamic";
 
 export default async function AdminAusgabenPage() {
+  await requireAdmin();
   const supabase = await createSupabaseUserServerClient();
   const [rowsRes, catRes, tagRes] = await Promise.all([
     supabase.from("expense_transactions").select(EXPENSE_COLUMNS).order("booked_on", { ascending: false }).order("created_at", { ascending: false }).limit(5000),

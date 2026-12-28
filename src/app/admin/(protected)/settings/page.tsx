@@ -1,9 +1,11 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminChangePasswordForm } from "@/components/admin-change-password-form";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 
 type SearchParams = Promise<{ pflicht?: string }>;
 
 export default async function AdminSettingsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
   const { pflicht } = await searchParams;
   const mustChange = pflicht === "1";
 

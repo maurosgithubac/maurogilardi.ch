@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { InvoiceHistory } from "@/components/admin/finance/invoice-history";
 import { isMissingInvoicesTable, type InvoiceEventRow, type InvoiceRow } from "@/lib/invoices";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -5,6 +6,7 @@ import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
 export const dynamic = "force-dynamic";
 
 export default async function AdminRechnungsverlaufPage({ searchParams }: { searchParams: Promise<{ nr?: string }> }) {
+  await requireAdmin();
   const { nr } = await searchParams;
   const supabase = await createSupabaseUserServerClient();
   const [invRes, evRes] = await Promise.all([

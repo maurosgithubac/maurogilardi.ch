@@ -1,9 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { subscribeEmailToBeehiiv } from "@/lib/beehiiv";
-
-export function isNewsletterEmailValid(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+import { isValidEmail } from "@/lib/email";
 
 function beehiivListIdsFromEnv(): string[] | undefined {
   const raw = process.env.BEEHIIV_NEWSLETTER_LIST_IDS?.trim();
@@ -31,7 +28,7 @@ export async function runNewsletterSubscribe(
   options?: { sendWelcomeEmail?: boolean; utmCampaign?: string },
 ): Promise<NewsletterSubscribeOutcome> {
   const email = String(emailRaw || "").trim().toLowerCase();
-  if (!isNewsletterEmailValid(email)) {
+  if (!isValidEmail(email)) {
     return { ok: false, error: "Bitte gib eine gültige E-Mail Adresse ein." };
   }
 

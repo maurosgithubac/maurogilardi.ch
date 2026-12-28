@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
 import { siteContent } from "@/content/siteContent";
 import { createResendClient } from "@/lib/resend";
+import { isValidEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { sendContactReceipt } from "@/lib/goenner-mails";
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 type Body = {
   name?: string;

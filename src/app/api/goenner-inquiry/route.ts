@@ -9,14 +9,11 @@ import {
 } from "@/content/goennerMemberships";
 import { siteContent } from "@/content/siteContent";
 import { createResendClient } from "@/lib/resend";
+import { isValidEmail } from "@/lib/email";
 import { readEnv } from "@/lib/env";
 import { runNewsletterSubscribe } from "@/lib/newsletter-subscribe";
 import type { CreateEmailOptions } from "resend";
 import { sendInvoiceMail, sendReceiptMail, type GoennerMailRow } from "@/lib/goenner-mails";
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 type Body = {
   membership_id?: string;

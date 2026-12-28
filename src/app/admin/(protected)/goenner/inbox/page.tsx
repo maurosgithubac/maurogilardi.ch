@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { AdminGoennerInquiriesClient, type InboxFilter } from "@/components/admin-goenner-inquiries-client";
 import { AdminPageHeader } from "@/components/admin/ui/admin-page-header";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -8,6 +9,7 @@ const FILTERS: InboxFilter[] = ["new", "open", "paid", "exited", "hundert", "all
 type SearchParams = Promise<{ filter?: string }>;
 
 export default async function AdminGoennerInboxPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
   const sp = await searchParams;
   const initialFilter = FILTERS.find((f) => f === sp.filter);
 

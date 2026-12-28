@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { StoryCreator, type PrizeOption, type StoryPrefill } from "@/components/admin/story/story-creator";
@@ -33,6 +34,7 @@ type SearchParams = Promise<{ event?: string; prize?: string }>;
 
 /** Post-Creator: pro Turnier drei Seiten im Branding. Mit ?event=<Kalender-ID> oder ?prize=<Preisgeld-ID> vorbefüllt. */
 export default async function AdminStoryCreatorPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
   const sp = await searchParams;
   const dir = path.join(process.cwd(), "public", "brand-assets", "gallerie");
   const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));

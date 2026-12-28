@@ -1,6 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+function isLocalPreview(pathname: string) {
+  return process.env.NODE_ENV === "development" && pathname.startsWith("/admin/dev-preview");
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -27,6 +31,18 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Ohne Login kommt nichts aus dem Admin zurück, auch keine Teilanfragen
+  const pathname = request.nextUrl.pathname;
+  if (!user && pathname !== "/admin/login" && pathname !== "/api/admin/logout" && !isLocalPreview(pathname)) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const login = request.nextUrl.clone();
+    login.pathname = "/admin/login";
+    login.search = "";
+    return NextResponse.redirect(login);
+  }
 
   // Neue Admin-Konten mit Startpasswort: erst eigenes Passwort setzen, dann weiter
   if (user?.user_metadata?.must_change_password === true) {

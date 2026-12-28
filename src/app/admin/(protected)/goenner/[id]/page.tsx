@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-auth";
 import { notFound } from "next/navigation";
 import { AdminGoennerMemberDetailClient } from "@/components/admin-goenner-member-detail-client";
 import { createSupabaseUserServerClient } from "@/lib/supabase/user-server";
@@ -6,6 +7,7 @@ import type { InvoiceRow } from "@/lib/invoices";
 import { loadAmountChanges } from "@/lib/goenner-amounts";
 
 export default async function AdminGoennerMemberPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const supabase = await createSupabaseUserServerClient();
   const { data: member } = await supabase.from("goenner_members").select("*").eq("id", id).maybeSingle();
